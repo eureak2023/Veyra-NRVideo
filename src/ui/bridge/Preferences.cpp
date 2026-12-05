@@ -2,6 +2,8 @@
 #include "../QmlPlayerBridge_p.h"
 #include "veyra/ui/InterfaceRenderer.h"
 #include "../LoginStartup.h"
+#include "../FileAssociation.h"
+#include <shlobj.h>
 #include "../GameSubController.h"
 #include "../GameSubSubtitlePolicy.h"
 #include <QColor>
@@ -180,6 +182,39 @@ void QmlPlayerBridge::setLaunchAtLogin(bool enabled) {
     else if (status != ERROR_SUCCESS)
         emit notice(tr("没能更改 Windows 启动项（错误 %1）").arg(status), true);
     emit launchAtLoginChanged();
+}
+namespace {
+const std::filesystem::path& fileAssociationExecutable() {
+    static const auto target = file_association::executableForPlayer(wideOf(QCoreApplication::applicationFilePath()));
+    return target;
+}
+} // namespace
+bool QmlPlayerBridge::fileAssociationRegistered() const {
+    return file_association::isRegistered(HKEY_CURRENT_USER, fileAssociationExecutable());
+}
+void QmlPlayerBridge::setFileAssociation(bool registered) {
+    const auto& executable = fileAssociationExecutable();
+    const auto status = registered
+        ? file_association::registerFor(HKEY_CURRENT_USER, executable, wideOf(tr("Veyra 视频")),
+                                        wideOf(tr("Veyra 实时 GPU 画质增强视频播放器")))
+        : file_association::unregister(HKEY_CURRENT_USER, executable);
+    // Explorer re-reads associations (icons, Open with) only after this notification.
+    SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
+    veyra::log::info("ui-file-association", std::format("registered={} status={} exe={}", registered, status,
+                                                        runtime::pathUtf8(executable)));
+    if (status != ERROR_SUCCESS)
+        emit notice(tr("没能更改视频文件关联（错误 %1）").arg(status), true);
+    else if (registered) {
+        emit notice(tr("已在 Windows 中注册 Veyra。请在打开的“默认应用”设置里把 Veyra 设为视频的默认播放器。"), false);
+        openDefaultAppsSettings();
+    } else
+        emit notice(tr("已解除 Veyra 的视频文件关联。"), false);
+    emit fileAssociationChanged();
+}
+void QmlPlayerBridge::openDefaultAppsSettings() {
+    // Windows 11 opens Veyra's own page; older builds ignore the query and show the list.
+    if (!QDesktopServices::openUrl(QUrl(QStringLiteral("ms-settings:defaultapps?registeredAppUser=Veyra"))))
+        emit notice(tr("无法打开 Windows 默认应用设置"), true);
 }
 // GPU priority (2.2.3 stabilisation). "Auto" (and an unset profile): High in a window, Realtime
 // in fullscreen (user, 2026-11-29). Windowed Realtime under full load starved every other

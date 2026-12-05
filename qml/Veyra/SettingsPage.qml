@@ -444,6 +444,34 @@ VPage {
                             }
                         }
                         VRow {
+                            label: qsTr("视频文件关联")
+                            hint: veyra.fileAssociationRegistered
+                                  ? qsTr("已注册：MP4、MKV、AVI 等视频可用 Veyra 打开。Windows 只允许在“默认应用”设置里选择默认播放器。")
+                                  : qsTr("把 Veyra 注册到 Windows 的“打开方式”和“默认应用”，双击视频即可用 Veyra 播放")
+                            hintBelow: true
+                            RowLayout {
+                                spacing: 6
+                                VButton {
+                                    objectName: "set-file-association"
+                                    text: veyra.fileAssociationRegistered ? qsTr("重新注册") : qsTr("注册")
+                                    onClicked: veyra.setFileAssociation(true)
+                                }
+                                VButton {
+                                    objectName: "set-default-apps"
+                                    text: qsTr("默认应用设置")
+                                    ghost: true
+                                    onClicked: veyra.openDefaultAppsSettings()
+                                }
+                                VButton {
+                                    objectName: "set-file-association-remove"
+                                    visible: veyra.fileAssociationRegistered
+                                    text: qsTr("解除")
+                                    ghost: true
+                                    onClicked: veyra.setFileAssociation(false)
+                                }
+                            }
+                        }
+                        VRow {
                             label: qsTr("记住播放位置")
                             hint: qsTr("重新打开同一个文件时从上次位置继续")
                             VSwitch {

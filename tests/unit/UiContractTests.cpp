@@ -17,6 +17,7 @@
 #include "veyra/ui/InterfaceRenderer.h"
 #include "../../src/ui/StartupFullscreenRequest.h"
 #include "../../src/ui/LoginStartup.h"
+#include "../../src/ui/FileAssociation.h"
 #include <iostream>
 #include <vector>
 #include <stdexcept>
@@ -99,6 +100,71 @@ void loginStartupContracts(const std::filesystem::path& output) {
     require(startup::setEnabled(key, longPath, true) == ERROR_FILENAME_EXCED_RANGE && entry() == ERROR_FILE_NOT_FOUND,
             "commands beyond the Windows Run limit are reported and never saved");
     std::cout << "PASS login startup: process-private hive, Unicode launcher, ownership, on/off, missing file and path limit\n";
+}
+
+void fileAssociationContracts(const std::filesystem::path& output) {
+    namespace fs = std::filesystem;
+    namespace assoc = veyra::ui::file_association;
+    const auto dir = fs::absolute(output).lexically_normal().make_preferred() /
+        (L"file-association-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64()));
+    const auto player = dir / L"Veyra 播放器" / L"veyra_qml_ui.exe";
+    const auto moved = dir / L"Moved" / L"veyra_qml_ui.exe";
+    fs::create_directories(player.parent_path());
+    fs::create_directories(moved.parent_path());
+    std::ofstream(player, std::ios::binary).put('v');
+    std::ofstream(moved, std::ios::binary).put('v');
+    require(assoc::executableForPlayer(player) == player, "a standalone player registers itself");
+    require(assoc::openCommandFor(player) == L"\"" + player.wstring() + L"\" \"%1\"", "the open command quotes exe and file");
+
+    struct PrivateHive {
+        HKEY handle = nullptr;
+        ~PrivateHive() { if (handle) RegCloseKey(handle); }
+    } hive;
+    require(RegLoadAppKeyW((dir / L"private.hiv").c_str(), &hive.handle, KEY_ALL_ACCESS, REG_PROCESS_APPKEY, 0) == ERROR_SUCCESS,
+            "open a process-private test hive on disk");
+    const auto key = hive.handle;
+    const auto read = [&](const std::wstring& sub, const wchar_t* name) {
+        wchar_t buffer[1024]{}; DWORD bytes = sizeof(buffer);
+        return RegGetValueW(key, sub.c_str(), name, RRF_RT_REG_SZ, nullptr, buffer, &bytes) == ERROR_SUCCESS
+            ? std::wstring(buffer) : std::wstring(L"<missing>");
+    };
+    const auto hasValue = [&](const std::wstring& sub, const wchar_t* name) {
+        return RegGetValueW(key, sub.c_str(), name, RRF_RT_ANY, nullptr, nullptr, nullptr) == ERROR_SUCCESS;
+    };
+    const std::wstring classes = assoc::classesKey;
+
+    // Another program's association for .mkv must survive both register and unregister.
+    require(RegSetKeyValueW(key, (classes + L".mkv").c_str(), nullptr, REG_SZ, L"Other.mkv", 20) == ERROR_SUCCESS &&
+            RegSetKeyValueW(key, (classes + L".mkv\\OpenWithProgids").c_str(), L"Other.Prog", REG_NONE, nullptr, 0) == ERROR_SUCCESS,
+            "seed another program's .mkv association");
+    require(!assoc::isRegistered(key, player), "a fresh hive has no Veyra association");
+    require(assoc::registerFor(key, player, L"Veyra video", L"Veyra player") == ERROR_SUCCESS &&
+            assoc::registerFor(key, player, L"Veyra video", L"Veyra player") == ERROR_SUCCESS && assoc::isRegistered(key, player),
+            "register writes the open command and is idempotent");
+    require(read(classes + assoc::progId + L"\\shell\\open\\command", nullptr) == assoc::openCommandFor(player),
+            "the ProgID opens this copy");
+    for (const auto extension : assoc::videoExtensions) {
+        const std::wstring ext(extension);
+        require(hasValue(classes + ext + L"\\OpenWithProgids", assoc::progId), "every video type lists Veyra in Open with");
+        require(read(std::wstring(assoc::capabilitiesKey) + L"\\FileAssociations", ext.c_str()) == assoc::progId,
+                "every video type is a Default apps capability");
+    }
+    require(read(assoc::registeredAppsKey, assoc::appName) == assoc::capabilitiesKey, "Veyra appears in Default apps");
+    require(read(classes + L".mkv", nullptr) == L"Other.mkv", "register never takes an extension's own default");
+    require(!assoc::isRegistered(key, moved), "another copy is not the registered one");
+    require(assoc::registerFor(key, moved, L"Veyra video", L"Veyra player") == ERROR_SUCCESS && assoc::isRegistered(key, moved) &&
+            !assoc::isRegistered(key, player), "registering a moved package re-points the command");
+    require(assoc::registerFor(key, dir / L"missing.exe", L"Veyra video", L"Veyra player") == ERROR_FILE_NOT_FOUND &&
+            assoc::isRegistered(key, moved), "a missing executable is never registered");
+
+    require(assoc::unregister(key, moved) == ERROR_SUCCESS && assoc::unregister(key, moved) == ERROR_SUCCESS &&
+            !assoc::isRegistered(key, moved), "unregister removes Veyra and is idempotent");
+    for (const auto extension : assoc::videoExtensions)
+        require(!hasValue(classes + std::wstring(extension) + L"\\OpenWithProgids", assoc::progId), "Open with entries are removed");
+    require(!hasValue(assoc::registeredAppsKey, assoc::appName), "the Default apps registration is removed");
+    require(read(classes + L".mkv", nullptr) == L"Other.mkv" && hasValue(classes + L".mkv\\OpenWithProgids", L"Other.Prog"),
+            "another program's association is left alone");
+    std::cout << "PASS file association: private hive, Open with, Default apps capabilities, re-point, missing exe, clean removal\n";
 }
 
 void startupFullscreenContracts() {
@@ -387,6 +453,7 @@ int wmain(int argc,wchar_t** argv){try{
     outputRateContracts();
     startupFullscreenContracts();
     if (argc > 1) loginStartupContracts(argv[1]);
+    if (argc > 1) fileAssociationContracts(argv[1]);
     interfaceRendererContracts();
     {
         engine::EnhancementSettings fresh;

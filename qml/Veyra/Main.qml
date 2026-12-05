@@ -122,7 +122,8 @@ Window {
     }
     // .vy.cine transition: height .7s var(--spring-soft)
     Behavior on height {
-        enabled: root.cinema && !root.screenSized
+        // A 1-4 video-size key jumps straight to its size, like a player's zoom keys.
+        enabled: root.cinema && !root.screenSized && !root.videoScaleResizing
         NumberAnimation { duration: Theme.d(700); easing.bezierCurve: Theme.springSoft }
     }
     onWidthChanged: {
@@ -1248,6 +1249,62 @@ Window {
     Shortcut { sequence: veyra.shortcuts.volumeUp || ""; enabled: !dialogs.captureGuideOpen && dialogs.dialog === "" && !root.keyInText && !root.capturingShortcut; onActivated: veyra.volume = Math.min(veyra.maximumVolume, veyra.volume + 0.05) }
     Shortcut { sequence: veyra.shortcuts.volumeDown || ""; enabled: !dialogs.captureGuideOpen && dialogs.dialog === "" && !root.keyInText && !root.capturingShortcut; onActivated: veyra.volume = Math.max(0, veyra.volume - 0.05) }
     Shortcut { sequence: veyra.shortcuts.mute || ""; enabled: !screenCrop.editing && dialogs.dialog === "" && !root.capturingShortcut; onActivated: veyra.muted = !veyra.muted }
+    // 1 / 2 / 3 / 4 size the simple player's window to 0.5x / 1x (original pixels) /
+    // 1.5x / 2x of the video. The picture height follows the video's displayed height
+    // in physical pixels, so a non-square-pixel film keeps its shape; a size larger than
+    // the screen is fitted to it. From fullscreen or maximized the window is restored first.
+    property real pendingVideoScale: 0
+    property bool videoScaleResizing: false
+    function sizeWindowToVideo(scale) {
+        if (!cinema || !veyra.hasSource || veyra.sourceWidth <= 0 || veyra.sourceHeight <= 0) return
+        if (screenSized) {
+            pendingVideoScale = scale
+            if (fullscreen) toggleFullscreen()
+            else visibility = Window.Windowed
+            return
+        }
+        pendingVideoScale = 0
+        const quarterTurns = Math.round(((veyra.sourceRotation || 0) + (veyra.previewRotation || 0)) / 90)
+        const displayedHeight = Math.abs(quarterTurns) % 2 === 1 ? veyra.sourceWidth : veyra.sourceHeight
+        const dpr = Math.max(0.5, Screen.devicePixelRatio)
+        const a = root.screenArea
+        let h = displayedHeight * scale / dpr
+        let w = h * filmAspect
+        const fit = Math.min(1, (a.width - 16) / w, maxPictureHeight / h)
+        w = Math.max(minimumWidth, Math.round(w * fit))
+        // The window's width property updates only after the platform resize, so the
+        // height comes from the new width here rather than from pictureHeight.
+        const ph = Math.min(Math.round(w / filmAspect), maxPictureHeight)
+        const cx = x + width / 2, cy = y + height / 2
+        videoScaleResizing = true
+        widthBeforeNarrow = 0
+        width = w
+        height = ph
+        videoScaleResizing = false
+        x = Math.round(Math.max(a.x, Math.min(cx - w / 2, a.x + a.width - w)))
+        y = Math.round(Math.max(a.y, Math.min(cy - ph / 2, a.y + a.height - ph - 8)))
+        Qt.callLater(videoHost.syncRect)
+        toast.show(fit < 1 ? qsTr("画面大小 %1 倍（超出屏幕，已缩小到屏幕大小）").arg(scale)
+                           : qsTr("画面大小 %1 倍").arg(scale), false)
+        veyra.logUi("ui-window", "video scale=" + scale + " fit=" + fit.toFixed(3) + " size=" + w + "x" + ph + " dpr=" + dpr)
+    }
+    onScreenSizedChanged: if (!screenSized && pendingVideoScale > 0) {
+        const scale = pendingVideoScale
+        Qt.callLater(() => root.sizeWindowToVideo(scale))
+    }
+    Repeater {
+        model: [{ key: "1", scale: 0.5 }, { key: "2", scale: 1 }, { key: "3", scale: 1.5 }, { key: "4", scale: 2 }]
+        Item {
+            required property var modelData
+            Shortcut {
+                sequence: modelData.key
+                autoRepeat: false
+                enabled: root.cinema && veyra.hasSource && !root.keyInText && !root.capturingShortcut
+                         && !screenCrop.editing && dialogs.dialog === "" && !root.fullLocked
+                onActivated: root.sizeWindowToVideo(modelData.scale)
+            }
+        }
+    }
     Shortcut { sequence: veyra.shortcuts.prevTrack || ""; autoRepeat: false; enabled: root.playlistActionEnabled; onActivated: veyra.playAdjacentTrack(-1) }
     Shortcut { sequence: veyra.shortcuts.nextTrack || ""; autoRepeat: false; enabled: root.playlistActionEnabled; onActivated: veyra.playAdjacentTrack(1) }
     Shortcut { sequence: veyra.shortcuts.rotateVideo || ""; autoRepeat: false; enabled: !screenCrop.editing && dialogs.dialog === "" && !root.capturingShortcut; onActivated: veyra.rotatePictureClockwise() }

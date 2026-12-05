@@ -4047,20 +4047,6 @@
       "tr": "HDMI bit akışı doğrudan geçişi"
     },
     {
-      "zh": "HDMI 采集设备",
-      "src": "qml/CineBar.qml",
-      "zh-TW": "HDMI 擷取裝置",
-      "en": "HDMI capture device",
-      "ja": "HDMI キャプチャーデバイス",
-      "ko": "HDMI 캡처 장치",
-      "es": "Dispositivo de captura HDMI",
-      "fr": "Appareil de capture HDMI",
-      "de": "HDMI-Aufnahmegerät",
-      "pt-BR": "Dispositivo de captura HDMI",
-      "ru": "Устройство захвата HDMI",
-      "tr": "HDMI yakalama cihazı"
-    },
-    {
       "zh": "HDR 10bit 不支持此系统编码路径（仅 8bit NV12）",
       "src": "src/sink/MfVideoEncoder.cpp",
       "zh-TW": "HDR 10bit 不支援此系統編碼路徑（僅 8bit NV12）",
@@ -5727,20 +5713,6 @@
       "tr": "PS4, H.264 kullanır"
     },
     {
-      "zh": "PS5 / PS4 串流",
-      "src": "qml/HomePage.qml",
-      "zh-TW": "PS5 / PS4 串流",
-      "en": "PS5 / PS4 Streaming",
-      "ja": "PS5 / PS4 ストリーミング",
-      "ko": "PS5 / PS4 스트리밍",
-      "es": "Transmisión PS5 / PS4",
-      "fr": "Streaming PS5 / PS4",
-      "de": "PS5- / PS4-Streaming",
-      "pt-BR": "Streaming PS5 / PS4",
-      "ru": "Стриминг PS5 / PS4",
-      "tr": "PS5 / PS4 Yayını"
-    },
-    {
       "zh": "PS5 / Switch / Xbox 推荐：固定 60→30 去重 + 2X 补帧 + 准心保护",
       "src": "src/ui/bridge/Chain.cpp",
       "zh-TW": "PS5 / Switch / Xbox 推薦：固定 60→30 去重 + 2X 補幀 + 準心保護",
@@ -5770,7 +5742,7 @@
     },
     {
       "zh": "PS5 串流",
-      "src": "qml/CineBar.qml",
+      "src": "qml/SettingsPage.qml",
       "zh-TW": "PS5 串流",
       "en": "PS5 streaming",
       "ja": "PS5 ストリーミング",
@@ -5795,20 +5767,6 @@
       "pt-BR": "PS5 Transmissão · %1",
       "ru": "PS5 стриминг · %1",
       "tr": "PS5 yayını · %1"
-    },
-    {
-      "zh": "PS5 串流…",
-      "src": "qml/MinimalPage.qml",
-      "zh-TW": "PS5 串流…",
-      "en": "PS5 streaming…",
-      "ja": "PS5 ストリーミング…",
-      "ko": "PS5 스트리밍…",
-      "es": "Streaming de PS5…",
-      "fr": "Streaming PS5…",
-      "de": "PS5-Streaming…",
-      "pt-BR": "Streaming do PS5…",
-      "ru": "Трансляция PS5…",
-      "tr": "PS5 yayını…"
     },
     {
       "zh": "PS5 串流已停止，可以重新连接。",
@@ -6271,20 +6229,6 @@
       "pt-BR": "PSN Remoto",
       "ru": "PSN удалённо",
       "tr": "PSN Uzak"
-    },
-    {
-      "zh": "PSN 远程 / 局域网",
-      "src": "qml/HomePage.qml",
-      "zh-TW": "PSN 遠端 / 區域網路",
-      "en": "PSN Remote / LAN",
-      "ja": "PSN リモート / LAN",
-      "ko": "PSN 원격 / LAN",
-      "es": "PSN remoto / LAN",
-      "fr": "PSN à distance / LAN",
-      "de": "PSN Remote / LAN",
-      "pt-BR": "PSN Remoto / LAN",
-      "ru": "PSN удалённо / LAN",
-      "tr": "PSN Uzak / LAN"
     },
     {
       "zh": "PSN 远程连接 / 局域网 · 凭据加密保存在本机",
@@ -7673,6 +7617,20 @@
       "tr": "Veyra bitmiş bir görüntüyle çalışır; bu da DLSS SR'nin burada yapabileceklerini sınırlar. NVIDIA ekran kartında ben **RTX Video Süper Çözünürlük · Standart · Orta** ayarını tercih ediyorum. GPU bütçesinden büyük bir pay almadan görüntüyü netleştirir."
     },
     {
+      "zh": "Veyra 实时 GPU 画质增强视频播放器",
+      "src": "src/ui/bridge/Preferences.cpp",
+      "zh-TW": "Veyra 即時 GPU 畫質增強影片播放器",
+      "en": "Veyra real-time GPU-enhanced video player",
+      "ja": "Veyra リアルタイム GPU 画質向上ビデオプレーヤー",
+      "ko": "Veyra 실시간 GPU 화질 향상 동영상 플레이어",
+      "es": "Veyra, reproductor de vídeo con mejora por GPU en tiempo real",
+      "fr": "Veyra, lecteur vidéo avec amélioration GPU en temps réel",
+      "de": "Veyra – Videoplayer mit GPU-Echtzeitverbesserung",
+      "pt-BR": "Veyra, player de vídeo com aprimoramento por GPU em tempo real",
+      "ru": "Veyra — видеоплеер с улучшением изображения на GPU в реальном времени",
+      "tr": "Veyra gerçek zamanlı GPU iyileştirmeli video oynatıcı"
+    },
+    {
       "zh": "Veyra 已更新",
       "src": "src/ui/PortableUpdate.cpp",
       "zh-TW": "Veyra 已更新",
@@ -7811,6 +7769,20 @@
       "pt-BR": "Instruções do Virtual Speaker Veyra",
       "ru": "Инструкции виртуального спикера Veyra",
       "tr": "Veyra Sanal Hoparlör talimatları"
+    },
+    {
+      "zh": "Veyra 视频",
+      "src": "src/ui/bridge/Preferences.cpp",
+      "zh-TW": "Veyra 影片",
+      "en": "Veyra video",
+      "ja": "Veyra ビデオ",
+      "ko": "Veyra 동영상",
+      "es": "Vídeo de Veyra",
+      "fr": "Vidéo Veyra",
+      "de": "Veyra-Video",
+      "pt-BR": "Vídeo do Veyra",
+      "ru": "Видео Veyra",
+      "tr": "Veyra videosu"
     },
     {
       "zh": "Veyra 调谐预设",
@@ -8388,7 +8360,7 @@
     },
     {
       "zh": "Xbox 串流",
-      "src": "qml/CineBar.qml",
+      "src": "qml/SettingsPage.qml",
       "zh-TW": "Xbox 串流",
       "en": "Xbox streaming",
       "ja": "Xbox ストリーミング",
@@ -8413,20 +8385,6 @@
       "pt-BR": "Xbox Transmissão · %1",
       "ru": "Xbox стриминг · %1",
       "tr": "Xbox yayını · %1"
-    },
-    {
-      "zh": "Xbox 串流…",
-      "src": "qml/MinimalPage.qml",
-      "zh-TW": "Xbox 串流…",
-      "en": "Xbox streaming…",
-      "ja": "Xbox ストリーミング…",
-      "ko": "Xbox 스트리밍…",
-      "es": "Streaming de Xbox…",
-      "fr": "Streaming Xbox…",
-      "de": "Xbox-Streaming…",
-      "pt-BR": "Streaming do Xbox…",
-      "ru": "Трансляция Xbox…",
-      "tr": "Xbox yayını…"
     },
     {
       "zh": "Xbox 串流中断（{}），正在重连 {}/3…",
@@ -9197,20 +9155,6 @@
       "pt-BR": ". Verifique o proxy do Windows, o modo Clash TUN ou o roteamento do acelerador (desative temporariamente o adaptador TUN ou mude para o motor de transporte V2 aprimorado nas configurações do Xbox).",
       "ru": ". Проверьте прокси Windows, режим Clash TUN или маршрутизацию ускорителя (временно отключите адаптер TUN или переключитесь на улучшенный транспорт V2 в настройках Xbox).",
       "tr": ". Windows proxy, Clash TUN modu veya hızlandırıcı yönlendirme ayarlarını kontrol edin (TUN sanal bağdaştırıcısını geçici olarak kapatın veya Xbox ayarlarından V2 Gelişmiş aktarım motoruna geçin)."
-    },
-    {
-      "zh": "「像素格式」会列出当前分辨率和帧率下可以用的选项。这几种常见格式的区别如下。",
-      "src": "qml/OnboardingGuide.qml",
-      "zh-TW": "「像素格式」會列出目前解析度和幀率下可用的選項。以下是幾種常見格式的差異。",
-      "en": "Pixel format lists the options available at the selected resolution and frame rate. Here is what the common formats carry.",
-      "ja": "「ピクセルフォーマット」には、選択した解像度とフレームレートで使える形式が表示されます。主な形式には次の違いがあります。",
-      "ko": "‘픽셀 형식’에 현재 해상도와 프레임률에서 사용 가능한 옵션이 표시됩니다. 자주 쓰는 형식의 차이는 다음과 같습니다.",
-      "es": "Formato de píxel muestra las opciones disponibles para la resolución y la frecuencia que has elegido. Estos son los formatos más comunes.",
-      "fr": "Format de pixel affiche les options disponibles à la résolution et à la fréquence d’images choisies. Voici les différences entre ces formats courants.",
-      "de": "Unter Pixelformat stehen die Formate zur Auswahl, die bei der gewählten Auflösung und Bildrate verfügbar sind. So unterscheiden sich die gängigen Formate.",
-      "pt-BR": "Formato de pixel mostra as opções disponíveis na resolução e na taxa escolhidas. Veja as diferenças entre os formatos mais comuns.",
-      "ru": "Под пунктом «Формат пикселей» показаны варианты, доступные для выбранного разрешения и частоты кадров. У распространённых форматов есть следующие различия.",
-      "tr": "Piksel formatı, seçilen çözünürlük ve kare hızında kullanılabilen seçenekleri listeler. Yaygın formatların taşıdıkları şunlardır."
     },
     {
       "zh": "一键保流畅：关闭补帧",
@@ -11705,20 +11649,6 @@
       "tr": "Sunucu başka bir cihazla eşleşiyor; kısa süre sonra tekrar deneyin."
     },
     {
-      "zh": "主机正在输出 HDR10 时，选 P010、Y210 或 P210，再把这里设为「HDR · PQ」。NV12、YUY2 和 RGB24 走「SDR · 709」。修改后重新连接才生效。",
-      "src": "qml/OnboardingGuide.qml",
-      "zh-TW": "主機正在輸出 HDR10 時，選擇 P010、Y210 或 P210，再將這裡設為「HDR · PQ」。NV12、YUY2 和 RGB24 請選「SDR · 709」。變更後重新連線才會生效。",
-      "en": "When your console is outputting HDR10, choose P010, Y210, or P210 and set the input to HDR · PQ. Use SDR · 709 for NV12, YUY2, or RGB24. Reconnect to apply the change.",
-      "ja": "ゲーム機が HDR10 を出力している場合は P010、Y210、P210 のいずれか を選び、ここを「HDR · PQ」に設定します。NV12、YUY2、RGB24 は「SDR · 709」を使います。変更は再接続すると反映されます。",
-      "ko": "콘솔이 HDR10을 출력 중이면 P010, Y210, P210 중 하나을 선택하고 입력을 ‘HDR · PQ’로 설정하세요. NV12, YUY2, RGB24에는 ‘SDR · 709’를 사용하세요. 변경 후 다시 연결해야 적용됩니다.",
-      "es": "Si la consola emite en HDR10, selecciona P010, Y210 o P210 y ajusta la entrada a HDR · PQ. Usa SDR · 709 para NV12, YUY2 y RGB24. Vuelve a conectar para aplicar el cambio.",
-      "fr": "Si la console émet en HDR10, choisissez P010, Y210 ou P210 et réglez l’entrée sur HDR · PQ. Avec NV12, YUY2 ou RGB24, choisissez SDR · 709. Reconnectez la source pour appliquer le changement.",
-      "de": "Wenn deine Konsole HDR10 ausgibt, wähle P010, Y210 oder P210 und stelle den Eingang auf HDR · PQ. Verwende mit NV12, YUY2 oder RGB24 die Einstellung SDR · 709. Stelle die Verbindung erneut her, um die Änderung anzuwenden.",
-      "pt-BR": "Se o console estiver enviando HDR10, selecione P010, Y210 ou P210 e ajuste a entrada para HDR · PQ. Use SDR · 709 com NV12, YUY2 ou RGB24. Reconecte a fonte para aplicar a alteração.",
-      "ru": "Если консоль выдаёт HDR10, выберите P010, Y210 или P210 и установите HDR · PQ. Для NV12, YUY2 и RGB24 используйте SDR · 709. Чтобы применить изменения, подключите источник заново.",
-      "tr": "Konsolunuz HDR10 gönderirken P010, Y210 veya P210 seçin ve girişi HDR · PQ yapın. NV12, YUY2 veya RGB24 için SDR · 709 kullanın. Değişikliği uygulamak için yeniden bağlanın."
-    },
-    {
       "zh": "主机正在运行另一个游戏。先选它继续，或点「退出游戏」结束它（未保存的进度会丢失），再开始新的。",
       "src": "src/ui/MoonlightModel.cpp",
       "zh-TW": "主機正在執行另一個遊戲。先選它繼續，或點「退出遊戲」結束它（未儲存的進度會丟失），再開始新的。",
@@ -12683,34 +12613,6 @@
       "pt-BR": "Remover da playlist; manter arquivo",
       "ru": "Убрать из плейлиста; файл оставить",
       "tr": "Oynatma listesinden kaldır; dosya kalsın"
-    },
-    {
-      "zh": "从这张采集卡列出的分辨率里选你要用的那一档。帧率列表会随这项选择更新。",
-      "src": "qml/OnboardingGuide.qml",
-      "zh-TW": "從擷取卡支援的解析度中選擇要使用的項目。幀率清單會跟著更新。",
-      "en": "Pick one of the resolutions your capture card reports. The list of frame rates updates with your selection.",
-      "ja": "キャプチャーカードが対応する解像度の中から選びます。選択に応じてフレームレートの一覧が更新されます。",
-      "ko": "캡처 카드가 지원하는 해상도 중 원하는 항목을 고르세요. 선택에 따라 프레임률 목록이 업데이트됩니다.",
-      "es": "Selecciona una resolución de las que admite la capturadora. La lista de frecuencias de fotogramas se actualiza según tu elección.",
-      "fr": "Sélectionnez l’une des résolutions prises en charge par la carte. La liste des fréquences d’images s’actualise en fonction de ce choix.",
-      "de": "Wähle eine von der Capture-Karte unterstützte Auflösung. Die Liste der Bildraten passt sich an deine Auswahl an.",
-      "pt-BR": "Selecione uma das resoluções compatíveis com a placa. A lista de taxas de quadros é atualizada conforme a sua escolha.",
-      "ru": "Выберите одно из разрешений, поддерживаемых картой захвата. Список частот кадров обновится в соответствии с вашим выбором.",
-      "tr": "Yakalama kartınızın bildirdiği çözünürlüklerden birini seçin. Kare hızı listesi seçiminize göre güncellenir."
-    },
-    {
-      "zh": "从采集卡开始",
-      "src": "qml/OnboardingGuide.qml",
-      "zh-TW": "從擷取卡開始",
-      "en": "Start with your capture card",
-      "ja": "キャプチャーカードから始める",
-      "ko": "캡처 카드로 시작",
-      "es": "Empieza con tu capturadora",
-      "fr": "Commencez avec votre carte d’acquisition",
-      "de": "Mit der Capture-Karte beginnen",
-      "pt-BR": "Comece com a placa de captura",
-      "ru": "Начните с карты захвата",
-      "tr": "Yakalama kartınızla başlayın"
     },
     {
       "zh": "以下轨道当前封装无法保留，导出时跳过",
@@ -20778,20 +20680,6 @@
       "tr": "Optik akış · hareket tahmini altında Tekrarlanan kareleri kaldır'ı açıp Otomatik kaldırma'yı seçin. Veyra görüntüleri karşılaştırır ve tekrarları atlar, böylece kare üretimi farklı kaynak kareler kullanır. Oyunun kare hızı değişse bile görüntüyü kontrol eder."
     },
     {
-      "zh": "在「视频输入设备」里选你实际连接的采集卡。选定后会读取它支持的采集档位。",
-      "src": "qml/OnboardingGuide.qml",
-      "zh-TW": "在「影片輸入裝置」選擇你實際連接的擷取卡，接著就能看到它支援的擷取規格。",
-      "en": "Under Video input device, pick the capture card you connected. Veyra will list the capture modes it supports.",
-      "ja": "「映像入力デバイス」で接続したキャプチャーカードを選ぶと、対応するキャプチャーモードが表示されます。",
-      "ko": "‘영상 입력 장치’에서 연결한 캡처 카드를 선택하세요. Veyra에 카드가 지원하는 캡처 모드가 표시됩니다.",
-      "es": "En Dispositivo de entrada de vídeo, selecciona la capturadora que has conectado. Veyra mostrará los modos de captura compatibles.",
-      "fr": "Dans Appareil d'entrée vidéo, sélectionnez la carte d’acquisition que vous avez connectée. Veyra affiche les modes de capture qu’elle prend en charge.",
-      "de": "Wähle unter Video-Eingabegerät die angeschlossene Capture-Karte aus. Veyra zeigt dann deren unterstützte Aufnahmemodi an.",
-      "pt-BR": "Em Dispositivo de entrada de vídeo, selecione a placa que você conectou. O Veyra mostra os modos de captura compatíveis com ela.",
-      "ru": "В разделе «Устройство видеовхода» выберите подключённую карту захвата. Veyra покажет поддерживаемые режимы захвата.",
-      "tr": "Video giriş cihazı altında bağladığınız yakalama kartını seçin. Veyra desteklediği yakalama modlarını listeler."
-    },
-    {
       "zh": "在「连接」里配对一次，以后可以直接连接。",
       "src": "qml/ControllerConnectionPage.qml",
       "zh-TW": "在「連線」中配對一次，以後可以直接連線。",
@@ -21112,20 +21000,6 @@
       "pt-BR": "Mostra os FPS enviados, os FPS de exibição e o 1% Low real no vídeo (no modo Permitir tearing ou XeSS, os FPS de exibição e o 1% Low mostram --). Pressione %1 em tela cheia para alternar.",
       "ru": "Показывает FPS передачи, реальный FPS экрана и реальный 1% Low поверх видео (в режиме «Разрешить разрывы кадра» или XeSS экранный FPS и 1% Low показывают --). В полноэкранном режиме нажмите %1 для переключения.",
       "tr": "Videoda gönderim FPS, ekran FPS ve gerçek ekran 1% Low değerlerini gösterir (Yırtılmaya izin ver veya XeSS modunda ekran FPS ve 1% Low -- olur). Tam ekranda açıp kapatmak için %1 tuşuna basın."
-    },
-    {
-      "zh": "在首页打开「采集卡」，进入 HDMI 画面的采集设置。",
-      "src": "qml/OnboardingGuide.qml",
-      "zh-TW": "在首頁開啟「擷取卡」，進入 HDMI 畫面的擷取設定。",
-      "en": "On the home page, open Capture card to set up your HDMI input.",
-      "ja": "ホームで「キャプチャーカード」を開き、HDMI 映像のキャプチャーを設定します。",
-      "ko": "홈에서 ‘캡처 카드’를 열어 HDMI 영상 캡처를 설정하세요.",
-      "es": "En la pantalla de inicio, abre Capturadora para configurar la captura de la señal HDMI.",
-      "fr": "Sur l’accueil, ouvrez Carte d'acquisition pour configurer la capture du signal HDMI.",
-      "de": "Öffne auf der Startseite Capture-Karte, um die Aufnahme des HDMI-Signals einzurichten.",
-      "pt-BR": "Na tela inicial, abra Placa de captura para configurar a captura do sinal HDMI.",
-      "ru": "На главной странице откройте «Карта захвата», чтобы настроить захват сигнала HDMI.",
-      "tr": "HDMI girişinizi ayarlamak için ana sayfada Yakalama kartı'nı açın."
     },
     {
       "zh": "地址格式不对。",
@@ -22400,20 +22274,6 @@
       "pt-BR": "Se você ligar o DLSS5 (NR), defina o limite da taxa de quadros em 60: DLSS5 então tem menos quadros para processar e menos carga",
       "ru": "Если вы включаете DLSS5 (NR), установите ограничение частоты кадров до 60: DLSS5, тогда будет меньше кадров для обработки и меньше нагрузки.",
       "tr": "DLSS5'i (NR) açarsanız kare hızı sınırını 60 yapın: DLSS5'in işleyeceği kare azalır, yük düşer"
-    },
-    {
-      "zh": "如果设备提供 60 FPS，优先选它。59.94 FPS 也是常见的近 60 档。游戏本身跑 30 FPS，也可以按 60 FPS 采集。",
-      "src": "qml/OnboardingGuide.qml",
-      "zh-TW": "如果裝置支援 60 FPS，優先選它。59.94 FPS 也是常見的近 60 幀選項。即使遊戲本身只有 30 FPS，也可以用 60 FPS 擷取。",
-      "en": "Use 60 FPS if your card offers it. 59.94 FPS is another common option close to 60. You can capture at 60 FPS even if the game runs at 30 FPS.",
-      "ja": "対応していれば 60 FPS を選びます。59.94 FPS も一般的な 60 FPS に近い選択肢です。ゲームが 30 FPS でも 60 FPS でキャプチャーできます。",
-      "ko": "장치가 60 FPS를 지원하면 우선 선택하세요. 59.94 FPS도 흔히 쓰이는 60 FPS에 가까운 옵션입니다. 게임이 30 FPS여도 60 FPS로 캡처할 수 있습니다.",
-      "es": "Usa 60 FPS si tu capturadora los admite. 59,94 FPS es otra opción habitual cercana a 60. Puedes capturar a 60 FPS aunque el juego funcione a 30 FPS.",
-      "fr": "Utilisez 60 i/s si la carte le permet. 59,94 i/s est une autre option courante proche de 60. Vous pouvez capturer à 60 i/s même si le jeu tourne à 30 i/s.",
-      "de": "Wähle möglichst 60 FPS, wenn deine Capture-Karte diese Bildrate anbietet. 59,94 FPS ist eine gängige Option nahe 60. Auch Spiele mit 30 FPS lassen sich mit 60 FPS aufnehmen.",
-      "pt-BR": "Use 60 FPS se a placa oferecer essa opção. 59,94 FPS é outra opção comum próxima de 60. Mesmo se o jogo rodar a 30 FPS, você pode capturar a 60 FPS.",
-      "ru": "Выберите 60 кадров/с, если карта это позволяет. 59,94 кадра/с — другой распространённый вариант, близкий к 60. Можно захватывать с частотой 60 кадров/с, даже если игра работает на 30.",
-      "tr": "Kartınız sunuyorsa 60 FPS kullanın. 59,94 FPS de 60'a yakın yaygın bir seçenektir. Oyun 30 FPS'de çalışsa bile 60 FPS'de yakalayabilirsiniz."
     },
     {
       "zh": "始终在所有画质效果之后",
@@ -24684,20 +24544,6 @@
       "tr": "LAN"
     },
     {
-      "zh": "局域网串流",
-      "src": "qml/CineBar.qml",
-      "zh-TW": "區域網路串流",
-      "en": "LAN streaming",
-      "ja": "LAN ストリーミング",
-      "ko": "LAN 스트리밍",
-      "es": "Streaming por LAN",
-      "fr": "Streaming en réseau local",
-      "de": "LAN-Streaming",
-      "pt-BR": "Streaming na rede local",
-      "ru": "Трансляция по локальной сети",
-      "tr": "Yerel ağ yayını"
-    },
-    {
       "zh": "局部对比变化",
       "src": "qml/NrLayerEditor.qml",
       "zh-TW": "局部對比變化",
@@ -25944,6 +25790,20 @@
       "tr": "Sunucuyla eşleştirildi"
     },
     {
+      "zh": "已在 Windows 中注册 Veyra。请在打开的“默认应用”设置里把 Veyra 设为视频的默认播放器。",
+      "src": "src/ui/bridge/Preferences.cpp",
+      "zh-TW": "已在 Windows 中註冊 Veyra。請在開啟的「預設應用程式」設定裡把 Veyra 設為影片的預設播放器。",
+      "en": "Veyra is registered with Windows. In the Default apps settings that opened, set Veyra as the default video player.",
+      "ja": "Veyra を Windows に登録しました。開いた「既定のアプリ」設定で、Veyra をビデオの既定のプレーヤーに設定してください。",
+      "ko": "Windows에 Veyra를 등록했습니다. 열린 '기본 앱' 설정에서 Veyra를 동영상 기본 플레이어로 지정하세요.",
+      "es": "Veyra se ha registrado en Windows. En la configuración de Aplicaciones predeterminadas que se abrió, elige Veyra como reproductor de vídeo predeterminado.",
+      "fr": "Veyra est enregistré dans Windows. Dans les paramètres Applications par défaut qui viennent de s'ouvrir, choisissez Veyra comme lecteur vidéo par défaut.",
+      "de": "Veyra ist in Windows registriert. Legen Sie Veyra in den geöffneten Einstellungen für Standard-Apps als Standard-Videoplayer fest.",
+      "pt-BR": "O Veyra foi registrado no Windows. Nas configurações de Aplicativos padrão que foram abertas, defina o Veyra como player de vídeo padrão.",
+      "ru": "Veyra зарегистрирован в Windows. В открывшихся параметрах «Приложения по умолчанию» выберите Veyra видеопроигрывателем по умолчанию.",
+      "tr": "Veyra Windows'a kaydedildi. Açılan Varsayılan uygulamalar ayarlarında Veyra'yı varsayılan video oynatıcısı olarak seçin."
+    },
+    {
       "zh": "已在「采集卡」里打开 PS5 手柄控制：连接采集卡时只用远程游玩传手柄",
       "src": "qml/Ps5SourceDialog.qml",
       "zh-TW": "已在「擷取卡」裡打開 PS5 手把控制：連接擷取卡時只用遠程遊玩傳手把",
@@ -26756,6 +26616,20 @@
       "tr": "Kumanda algılandı"
     },
     {
+      "zh": "已注册：MP4、MKV、AVI 等视频可用 Veyra 打开。Windows 只允许在“默认应用”设置里选择默认播放器。",
+      "src": "qml/SettingsPage.qml",
+      "zh-TW": "已註冊：MP4、MKV、AVI 等影片可用 Veyra 開啟。Windows 只允許在「預設應用程式」設定裡選擇預設播放器。",
+      "en": "Registered: MP4, MKV, AVI and other videos can be opened with Veyra. Windows only lets you choose the default player in Default apps settings.",
+      "ja": "登録済み：MP4、MKV、AVI などのビデオを Veyra で開けます。既定のプレーヤーは Windows の「既定のアプリ」設定でのみ選べます。",
+      "ko": "등록됨: MP4, MKV, AVI 등의 동영상을 Veyra로 열 수 있습니다. 기본 플레이어는 Windows '기본 앱' 설정에서만 지정할 수 있습니다.",
+      "es": "Registrado: los vídeos MP4, MKV, AVI y otros se pueden abrir con Veyra. Windows solo permite elegir el reproductor predeterminado en Aplicaciones predeterminadas.",
+      "fr": "Enregistré : les vidéos MP4, MKV, AVI et autres peuvent s'ouvrir avec Veyra. Windows ne permet de choisir le lecteur par défaut que dans Applications par défaut.",
+      "de": "Registriert: MP4-, MKV-, AVI- und andere Videos lassen sich mit Veyra öffnen. Den Standardplayer legt Windows nur in den Einstellungen für Standard-Apps fest.",
+      "pt-BR": "Registrado: vídeos MP4, MKV, AVI e outros podem ser abertos com o Veyra. O Windows só permite escolher o player padrão em Aplicativos padrão.",
+      "ru": "Зарегистрировано: видео MP4, MKV, AVI и другие можно открывать в Veyra. Проигрыватель по умолчанию Windows позволяет выбрать только в параметрах «Приложения по умолчанию».",
+      "tr": "Kayıtlı: MP4, MKV, AVI ve diğer videolar Veyra ile açılabilir. Windows varsayılan oynatıcıyı yalnızca Varsayılan uygulamalar ayarlarında seçtirir."
+    },
+    {
       "zh": "已添加 %1 项 · 列表共 %2 项",
       "src": "src/ui/PlaylistModel.cpp",
       "zh-TW": "已新增 %1 項 · 清單共 %2 項",
@@ -27104,6 +26978,20 @@
       "pt-BR": "Tela cheia desbloqueada",
       "ru": "Полноэкранный режим разблокирован",
       "tr": "Tam ekran kilidi açıldı"
+    },
+    {
+      "zh": "已解除 Veyra 的视频文件关联。",
+      "src": "src/ui/bridge/Preferences.cpp",
+      "zh-TW": "已解除 Veyra 的影片檔案關聯。",
+      "en": "Veyra's video file association has been removed.",
+      "ja": "Veyra のビデオファイルの関連付けを解除しました。",
+      "ko": "Veyra의 동영상 파일 연결을 해제했습니다.",
+      "es": "Se ha quitado la asociación de archivos de vídeo de Veyra.",
+      "fr": "L'association des fichiers vidéo à Veyra a été supprimée.",
+      "de": "Die Videodatei-Zuordnung von Veyra wurde entfernt.",
+      "pt-BR": "A associação de arquivos de vídeo do Veyra foi removida.",
+      "ru": "Сопоставление видеофайлов с Veyra удалено.",
+      "tr": "Veyra'nın video dosyası ilişkilendirmesi kaldırıldı."
     },
     {
       "zh": "已记住 %1 台显示设备的曲线配置，切换显示器时自动套用",
@@ -32440,6 +32328,20 @@
       "tr": "SDR görüntüyü HDR'ye dönüştürür"
     },
     {
+      "zh": "把 Veyra 注册到 Windows 的“打开方式”和“默认应用”，双击视频即可用 Veyra 播放",
+      "src": "qml/SettingsPage.qml",
+      "zh-TW": "把 Veyra 註冊到 Windows 的「開啟檔案」和「預設應用程式」，按兩下影片即可用 Veyra 播放",
+      "en": "Register Veyra in Windows \"Open with\" and Default apps so double-clicking a video plays it in Veyra",
+      "ja": "Veyra を Windows の「プログラムから開く」と「既定のアプリ」に登録し、ビデオをダブルクリックで Veyra 再生できるようにします",
+      "ko": "Veyra를 Windows '연결 프로그램'과 '기본 앱'에 등록해 동영상을 더블클릭하면 Veyra로 재생합니다",
+      "es": "Registra Veyra en «Abrir con» y Aplicaciones predeterminadas de Windows para reproducir vídeos con doble clic",
+      "fr": "Enregistrer Veyra dans « Ouvrir avec » et Applications par défaut de Windows pour lire une vidéo d'un double-clic",
+      "de": "Veyra unter „Öffnen mit“ und den Standard-Apps von Windows registrieren, damit ein Doppelklick Videos in Veyra abspielt",
+      "pt-BR": "Registra o Veyra em \"Abrir com\" e Aplicativos padrão do Windows para reproduzir vídeos com clique duplo",
+      "ru": "Зарегистрировать Veyra в списке «Открыть с помощью» и в приложениях по умолчанию Windows, чтобы видео открывались двойным щелчком",
+      "tr": "Veyra'yı Windows \"Birlikte aç\" ve Varsayılan uygulamalara kaydedin; videoya çift tıklayınca Veyra'da oynatılır"
+    },
+    {
       "zh": "把一个窗口或整块显示器作为片源",
       "src": "qml/ScreenSourceDialog.qml",
       "zh-TW": "把一個視窗或整塊顯示器作為片源",
@@ -36316,6 +36218,20 @@
       "pt-BR": "Não foi possível abrir os dispositivos de gravação Windows. Abra a guia Gravação no Painel de Controle de Som.",
       "ru": "Не удалось открыть Windows записывающие устройства. Откройте вкладку «Запись» в панели управления звуком.",
       "tr": "Windows kayıt cihazları açılamadı. Ses Denetim Masası'nda Kayıt sekmesini açın."
+    },
+    {
+      "zh": "无法打开 Windows 默认应用设置",
+      "src": "src/ui/bridge/Preferences.cpp",
+      "zh-TW": "無法開啟 Windows 預設應用程式設定",
+      "en": "Couldn't open Windows Default apps settings",
+      "ja": "Windows の「既定のアプリ」設定を開けませんでした",
+      "ko": "Windows 기본 앱 설정을 열 수 없습니다",
+      "es": "No se pudo abrir la configuración de Aplicaciones predeterminadas de Windows",
+      "fr": "Impossible d'ouvrir les paramètres Applications par défaut de Windows",
+      "de": "Die Windows-Einstellungen für Standard-Apps konnten nicht geöffnet werden",
+      "pt-BR": "Não foi possível abrir as configurações de Aplicativos padrão do Windows",
+      "ru": "Не удалось открыть параметры «Приложения по умолчанию» Windows",
+      "tr": "Windows Varsayılan uygulamalar ayarları açılamadı"
     },
     {
       "zh": "无法打开媒体",
@@ -43696,6 +43612,20 @@
       "tr": "Windows başlangıç kaydı değiştirilemedi (hata %1)"
     },
     {
+      "zh": "没能更改视频文件关联（错误 %1）",
+      "src": "src/ui/bridge/Preferences.cpp",
+      "zh-TW": "未能變更影片檔案關聯（錯誤 %1）",
+      "en": "Couldn't change the video file association (error %1)",
+      "ja": "ビデオファイルの関連付けを変更できませんでした（エラー %1）",
+      "ko": "동영상 파일 연결을 변경하지 못했습니다(오류 %1)",
+      "es": "No se pudo cambiar la asociación de archivos de vídeo (error %1)",
+      "fr": "Impossible de modifier l'association des fichiers vidéo (erreur %1)",
+      "de": "Die Videodatei-Zuordnung konnte nicht geändert werden (Fehler %1)",
+      "pt-BR": "Não foi possível alterar a associação de arquivos de vídeo (erro %1)",
+      "ru": "Не удалось изменить сопоставление видеофайлов (ошибка %1)",
+      "tr": "Video dosyası ilişkilendirmesi değiştirilemedi (hata %1)"
+    },
+    {
       "zh": "没能继续上次的 PC 串流，请在 PC 串流窗口里重新选择",
       "src": "src/ui/bridge/View.cpp",
       "zh-TW": "沒能繼續上次的 PC 串流，請在 PC 串流視窗裡重新選擇",
@@ -43764,6 +43694,20 @@
       "pt-BR": "Tempo de aumento do acelerador / freio",
       "ru": "Время нарастания газа / тормоза",
       "tr": "Gaz / fren artış süresi"
+    },
+    {
+      "zh": "注册",
+      "src": "qml/SettingsPage.qml",
+      "zh-TW": "註冊",
+      "en": "Register",
+      "ja": "登録",
+      "ko": "등록",
+      "es": "Registrar",
+      "fr": "Enregistrer",
+      "de": "Registrieren",
+      "pt-BR": "Registrar",
+      "ru": "Зарегистрировать",
+      "tr": "Kaydet"
     },
     {
       "zh": "洋红",
@@ -46214,6 +46158,34 @@
       "pt-BR": "Predefinição de tom visual",
       "ru": "Пресет характера картинки",
       "tr": "Görsel Ton Ön Ayarı"
+    },
+    {
+      "zh": "画面大小 %1 倍",
+      "src": "qml/Main.qml",
+      "zh-TW": "畫面大小 %1 倍",
+      "en": "Picture size %1×",
+      "ja": "画面サイズ %1 倍",
+      "ko": "화면 크기 %1배",
+      "es": "Tamaño de imagen %1×",
+      "fr": "Taille de l'image %1×",
+      "de": "Bildgröße %1×",
+      "pt-BR": "Tamanho da imagem %1×",
+      "ru": "Размер изображения %1×",
+      "tr": "Görüntü boyutu %1×"
+    },
+    {
+      "zh": "画面大小 %1 倍（超出屏幕，已缩小到屏幕大小）",
+      "src": "qml/Main.qml",
+      "zh-TW": "畫面大小 %1 倍（超出螢幕，已縮小到螢幕大小）",
+      "en": "Picture size %1× (larger than the screen, fitted to it)",
+      "ja": "画面サイズ %1 倍（画面より大きいため、画面に合わせて縮小しました）",
+      "ko": "화면 크기 %1배 (화면보다 커서 화면 크기에 맞게 줄였습니다)",
+      "es": "Tamaño de imagen %1× (más grande que la pantalla; ajustado a ella)",
+      "fr": "Taille de l'image %1× (plus grande que l'écran ; ajustée à l'écran)",
+      "de": "Bildgröße %1× (größer als der Bildschirm, daran angepasst)",
+      "pt-BR": "Tamanho da imagem %1× (maior que a tela; ajustado a ela)",
+      "ru": "Размер изображения %1× (больше экрана, уменьшено до размера экрана)",
+      "tr": "Görüntü boyutu %1× (ekrandan büyük, ekrana sığdırıldı)"
     },
     {
       "zh": "画面对比 · 补帧暂停",
@@ -53776,6 +53748,20 @@
       "tr": "Video dosyaları (*.mp4 *.mkv *.mov *.avi *.webm *.ts *.m2ts);;Tüm dosyalar (*)"
     },
     {
+      "zh": "视频文件关联",
+      "src": "qml/SettingsPage.qml",
+      "zh-TW": "影片檔案關聯",
+      "en": "Video file association",
+      "ja": "ビデオファイルの関連付け",
+      "ko": "동영상 파일 연결",
+      "es": "Asociación de archivos de vídeo",
+      "fr": "Association des fichiers vidéo",
+      "de": "Videodatei-Zuordnung",
+      "pt-BR": "Associação de arquivos de vídeo",
+      "ru": "Сопоставление видеофайлов",
+      "tr": "Video dosyası ilişkilendirmesi"
+    },
+    {
       "zh": "视频文件按片源帧率补帧，不需要去除重复帧",
       "src": "qml/AutoTuneDialog.qml",
       "zh-TW": "影片檔案按片源幀率補幀，不需要去除重複幀",
@@ -54068,6 +54054,20 @@
       "pt-BR": "Ganho total de conexões de salto",
       "ru": "Общее усиление skip-связей декодера",
       "tr": "Kod Çözücü Atlama Bağlantısı Ana Kazancı"
+    },
+    {
+      "zh": "解除",
+      "src": "qml/SettingsPage.qml",
+      "zh-TW": "解除",
+      "en": "Remove",
+      "ja": "解除",
+      "ko": "해제",
+      "es": "Quitar",
+      "fr": "Supprimer",
+      "de": "Entfernen",
+      "pt-BR": "Remover",
+      "ru": "Удалить",
+      "tr": "Kaldır"
     },
     {
       "zh": "触及硬上限 %1% · 高光压缩区 %2% · 暗部提升区 %3%",
@@ -54740,20 +54740,6 @@
       "pt-BR": "Não foi possível drenar a apresentação para restaurar as configurações. A reprodução parou.",
       "ru": "Не удалось слить презентацию для восстановления настроек. Воспроизведение прекратилось.",
       "tr": "Ayarları geri yüklemek için sunum boşaltılamadı. Oynatma durdu."
-    },
-    {
-      "zh": "设置输入色彩",
-      "src": "qml/OnboardingGuide.qml",
-      "zh-TW": "設定輸入色彩",
-      "en": "Set the input color",
-      "ja": "入力の色設定を選択",
-      "ko": "입력 색상 설정",
-      "es": "Configura el color de entrada",
-      "fr": "Réglez les couleurs d’entrée",
-      "de": "Eingabefarben einstellen",
-      "pt-BR": "Ajuste a cor de entrada",
-      "ru": "Настройте цвет входного сигнала",
-      "tr": "Giriş rengini ayarla"
     },
     {
       "zh": "访问被拒绝。请在 Windows 隐私设置中允许桌面应用访问摄像头和麦克风。",
@@ -56756,20 +56742,6 @@
       "pt-BR": "Conta",
       "ru": "Учётная запись",
       "tr": "Hesap"
-    },
-    {
-      "zh": "账号登录 · 实验",
-      "src": "qml/CineBar.qml",
-      "zh-TW": "帳號登入 · 實驗",
-      "en": "Account sign-in · experimental",
-      "ja": "アカウントでサインイン · 実験的",
-      "ko": "계정 로그인 · 실험 기능",
-      "es": "Inicio de sesión con cuenta · experimental",
-      "fr": "Connexion au compte · expérimental",
-      "de": "Kontoanmeldung · experimentell",
-      "pt-BR": "Login com conta · experimental",
-      "ru": "Вход в учётную запись · экспериментально",
-      "tr": "Hesapla oturum açma · deneysel"
     },
     {
       "zh": "质感工作台",
@@ -59684,20 +59656,6 @@
       "tr": "Bağlan ve başlat"
     },
     {
-      "zh": "连接并开始采集",
-      "src": "qml/OnboardingGuide.qml",
-      "zh-TW": "連線並開始擷取",
-      "en": "Connect and start capture",
-      "ja": "接続してキャプチャーを開始",
-      "ko": "연결하여 캡처 시작",
-      "es": "Conecta e inicia la captura",
-      "fr": "Connectez la source pour démarrer la capture",
-      "de": "Verbinden und Aufnahme starten",
-      "pt-BR": "Conecte a fonte e inicie a captura",
-      "ru": "Подключите источник и начните захват",
-      "tr": "Bağlan ve yakalamayı başlat"
-    },
-    {
       "zh": "连接方式",
       "src": "qml/Ps5SourceDialog.qml",
       "zh-TW": "連線方式",
@@ -59978,20 +59936,6 @@
       "tr": "Taşımak için bir bölge seçin. Çerçeveler kayıtlara ve dışa aktarmalara dahil edilmez."
     },
     {
-      "zh": "选好设备和格式后，在这里连接。先确认预览有画面、采集帧率符合预期，再看专业模式里的增强选项。",
-      "src": "qml/OnboardingGuide.qml",
-      "zh-TW": "選好裝置和格式後，在這裡連線。先確認預覽有畫面、擷取幀率符合預期，再看專業模式的增強選項。",
-      "en": "After you choose a device and format, connect here. Check that the preview has a picture and the capture rate looks right, then explore enhancements in Pro mode.",
-      "ja": "デバイスと形式を選んだら、ここで接続します。プレビューに映像が出て、想定したフレームレートで取り込めていることを確認してから、プロモードで画質を調整します。",
-      "ko": "장치와 형식을 고른 후 여기서 연결하세요. 미리보기에 영상이 표시되고 캡처 프레임률이 예상과 일치하는지 확인한 뒤 전문가 모드에서 화질 개선 기능을 살펴보세요.",
-      "es": "Tras elegir el dispositivo y el formato, conecta aquí. Comprueba que hay imagen en la vista previa y que la frecuencia de captura es la esperada. Luego puedes explorar las mejoras del modo profesional.",
-      "fr": "Après avoir choisi le périphérique et le format, connectez la source ici. Vérifiez que l’aperçu montre bien une image et que la fréquence de capture est celle attendue, puis explorez les améliorations en mode Pro.",
-      "de": "Nachdem du Gerät und Format gewählt hast, stellst du hier die Verbindung her. Prüfe das Bild in der Vorschau und die Aufnahmebildrate. Danach kannst du im Pro-Modus die Bildverbesserungen ausprobieren.",
-      "pt-BR": "Depois de escolher o dispositivo e o formato, conecte a fonte aqui. Confira a imagem na prévia e a taxa de captura. Em seguida, explore as melhorias no modo Pro.",
-      "ru": "Выбрав устройство и формат, подключите источник здесь. Проверьте, что в предпросмотре есть изображение, а частота захвата соответствует ожиданиям. Затем откройте настройки улучшения в профессиональном режиме.",
-      "tr": "Bir cihaz ve format seçtikten sonra buradan bağlanın. Önizlemede görüntü olduğunu ve yakalama hızının doğru göründüğünü kontrol edin, sonra Pro modunda iyileştirmeleri keşfedin."
-    },
-    {
       "zh": "选择",
       "src": "qml/ControllerFeelPage.qml",
       "zh-TW": "選擇",
@@ -60046,20 +59990,6 @@
       "pt-BR": "Selecionar console",
       "ru": "Выбрать консоль",
       "tr": "Konsol seç"
-    },
-    {
-      "zh": "选择你接入的采集卡",
-      "src": "qml/OnboardingGuide.qml",
-      "zh-TW": "選擇已連接的擷取卡",
-      "en": "Choose your capture card",
-      "ja": "キャプチャーカードを選択",
-      "ko": "연결한 캡처 카드 선택",
-      "es": "Elige tu capturadora",
-      "fr": "Choisissez votre carte d’acquisition",
-      "de": "Capture-Karte auswählen",
-      "pt-BR": "Escolha a placa de captura",
-      "ru": "Выберите карту захвата",
-      "tr": "Yakalama kartınızı seçin"
     },
     {
       "zh": "选择保存目录…",
@@ -60200,34 +60130,6 @@
       "pt-BR": "Escolher faixas",
       "ru": "Выбрать дорожки",
       "tr": "Parçaları seç"
-    },
-    {
-      "zh": "选择采集分辨率",
-      "src": "qml/OnboardingGuide.qml",
-      "zh-TW": "選擇擷取解析度",
-      "en": "Choose a capture resolution",
-      "ja": "キャプチャー解像度を選択",
-      "ko": "캡처 해상도 선택",
-      "es": "Elige la resolución de captura",
-      "fr": "Choisissez la résolution de capture",
-      "de": "Aufnahmeauflösung auswählen",
-      "pt-BR": "Escolha a resolução de captura",
-      "ru": "Выберите разрешение захвата",
-      "tr": "Bir yakalama çözünürlüğü seçin"
-    },
-    {
-      "zh": "选择采集格式",
-      "src": "qml/OnboardingGuide.qml",
-      "zh-TW": "選擇擷取格式",
-      "en": "Choose a capture format",
-      "ja": "キャプチャー形式を選択",
-      "ko": "캡처 형식 선택",
-      "es": "Elige el formato de captura",
-      "fr": "Choisissez le format de capture",
-      "de": "Aufnahmeformat auswählen",
-      "pt-BR": "Escolha o formato de captura",
-      "ru": "Выберите формат захвата",
-      "tr": "Bir yakalama formatı seçin"
     },
     {
       "zh": "选档方式：两种选法写的是同一条曲线，切换只影响界面上怎么叫它",
@@ -61000,20 +60902,6 @@
       "tr": "Yakalama kartı ayarları"
     },
     {
-      "zh": "采集卡设置…",
-      "src": "qml/MinimalPage.qml",
-      "zh-TW": "擷取卡設定…",
-      "en": "Capture card settings…",
-      "ja": "キャプチャーカードの設定…",
-      "ko": "캡처 카드 설정…",
-      "es": "Ajustes de la capturadora…",
-      "fr": "Réglages de la carte d'acquisition…",
-      "de": "Capture-Karten-Einstellungen…",
-      "pt-BR": "Configurações da placa de captura…",
-      "ru": "Настройки карты захвата…",
-      "tr": "Yakalama kartı ayarları…"
-    },
-    {
       "zh": "采集卡返回的像素格式与所选格式不符，请重新选择采集格式。",
       "src": "src/source/CaptureCardSource.cpp",
       "zh-TW": "擷取卡返回的像素格式與所選格式不符，請重新選擇擷取格式。",
@@ -61180,20 +61068,6 @@
       "pt-BR": "Falha na captura ({}, 0x{:08X}). {}",
       "ru": "Сбой захвата ({}, 0x{:08X}). {}",
       "tr": "Yakalama başarısız ({}, 0x{:08X}). {}"
-    },
-    {
-      "zh": "采集帧率优先选 60 FPS",
-      "src": "qml/OnboardingGuide.qml",
-      "zh-TW": "擷取幀率優先選 60 FPS",
-      "en": "Prefer 60 FPS for capture",
-      "ja": "キャプチャーは 60 FPS を優先",
-      "ko": "캡처는 60 FPS 우선",
-      "es": "Prioriza los 60 FPS al capturar",
-      "fr": "Privilégiez 60 i/s pour la capture",
-      "de": "60 FPS bei der Aufnahme bevorzugen",
-      "pt-BR": "Dê preferência a 60 FPS na captura",
-      "ru": "Для захвата предпочтительны 60 кадров/с",
-      "tr": "Yakalamada 60 FPS'yi tercih edin"
     },
     {
       "zh": "采集帧率请输入 1–1000 的数字（可带小数），或 0 沿用设备默认",
@@ -61726,6 +61600,20 @@
       "pt-BR": "Remontar controle",
       "ru": "Переподключить геймпад",
       "tr": "Kumandayı yeniden bağla"
+    },
+    {
+      "zh": "重新注册",
+      "src": "qml/SettingsPage.qml",
+      "zh-TW": "重新註冊",
+      "en": "Register again",
+      "ja": "再登録",
+      "ko": "다시 등록",
+      "es": "Volver a registrar",
+      "fr": "Réenregistrer",
+      "de": "Erneut registrieren",
+      "pt-BR": "Registrar novamente",
+      "ru": "Зарегистрировать снова",
+      "tr": "Yeniden kaydet"
     },
     {
       "zh": "重新连接后生效。1440p 需要 Xbox Series X|S、支持的系统版本，以及 1440p 或 4K 主机显示设置。实际分辨率请查看串流统计。",
@@ -66206,6 +66094,20 @@
       "pt-BR": "O som toca apenas nesta PC por omissão",
       "ru": "Звук играет только на этом PC по умолчанию",
       "tr": "Ses varsayılan olarak yalnızca bu PC'de çalar"
+    },
+    {
+      "zh": "默认应用设置",
+      "src": "qml/SettingsPage.qml",
+      "zh-TW": "預設應用程式設定",
+      "en": "Default apps settings",
+      "ja": "既定のアプリの設定",
+      "ko": "기본 앱 설정",
+      "es": "Aplicaciones predeterminadas",
+      "fr": "Applications par défaut",
+      "de": "Standard-Apps",
+      "pt-BR": "Aplicativos padrão",
+      "ru": "Приложения по умолчанию",
+      "tr": "Varsayılan uygulamalar"
     },
     {
       "zh": "默认开启 · 高/中档使用 DirectML + HLSL 缓存引擎（3X 及以上大幅提速、免补丁调节光流分辨率）；关闭可回到原版 CUDA VFG",

@@ -268,6 +268,7 @@ class QmlPlayerBridge : public QObject {
     // validated key by key in setPreference(); anything unknown is refused.
     Q_PROPERTY(QVariantMap preferences READ preferences NOTIFY preferencesChanged)
     Q_PROPERTY(bool launchAtLogin READ launchAtLogin NOTIFY launchAtLoginChanged)
+    Q_PROPERTY(bool fileAssociationRegistered READ fileAssociationRegistered NOTIFY fileAssociationChanged)
     Q_PROPERTY(QString gpuPriorityStatus READ gpuPriorityStatus NOTIFY preferencesChanged)
     Q_PROPERTY(bool enhancementPrewarmAvailable READ enhancementPrewarmAvailable CONSTANT)
     // The interface language in use after "auto" is resolved;
@@ -1020,6 +1021,11 @@ public:
     QVariantMap preferences() const;
     bool launchAtLogin() const;
     Q_INVOKABLE void setLaunchAtLogin(bool enabled);
+    // Video file association for this user (HKCU). Windows lets only the user pick the
+    // default app, so registering also opens Settings > Default apps at Veyra.
+    bool fileAssociationRegistered() const;
+    Q_INVOKABLE void setFileAssociation(bool registered);
+    Q_INVOKABLE void openDefaultAppsSettings();
     QString gpuPriorityStatus() const;
     bool enhancementPrewarmAvailable() const;
     QString uiLanguage() const;
@@ -1796,6 +1802,7 @@ signals:
     void gameSubChanged();
     void preferencesChanged();
     void launchAtLoginChanged();
+    void fileAssociationChanged();
     void recordingChanged();
     void localCaptureControlChanged();
     void virtualCameraChanged();
