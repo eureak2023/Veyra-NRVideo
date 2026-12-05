@@ -920,6 +920,29 @@ Window {
             root.toggleFullscreen()
         }
     }
+    // The mouse wheel over the picture changes the volume, one 5% step per notch
+    // (the same step as the volume shortcuts). Controls and popovers floating over
+    // the picture keep their own wheel; a touchpad's small deltas add up to a notch.
+    WheelHandler {
+        id: pictureWheel
+        objectName: "picture-volume-wheel"
+        target: null
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        enabled: !root.fullLocked && !screenCrop.editing && dialogs.dialog === ""
+        property real pending: 0
+        onWheel: event => {
+            const p = pictureWheel.point.scenePosition
+            const onPage = root.fullscreen || root.page === "min" || root.page === "pro" || root.page === "node"
+            if (!onPage || !veyra.hasSource || root.overVideoCover(p) || !root.pictureContains(p)) return
+            if (root.fullscreen && root.quickPanelShown && ((root.proPage && root.proPage.overlayContains(p.x, p.y)) || (root.nodePage && root.nodePage.overlayContains(p.x, p.y)))) return
+            if (veyra.protectionDrawShape.length > 0 || veyra.exclusionOverlayVisible) return
+            pending += event.angleDelta.y / 120
+            const steps = pending > 0 ? Math.floor(pending) : Math.ceil(pending)
+            if (steps === 0) return
+            pending -= steps
+            veyra.volume = Math.max(0, Math.min(veyra.maximumVolume, veyra.volume + steps * 0.05))
+        }
+    }
     // A click on the picture of a PC stream takes the keyboard and mouse back after a release
     // (Ctrl+Alt+Shift+Z). While captured the clicks belong to the host and never get here.
     TapHandler {
