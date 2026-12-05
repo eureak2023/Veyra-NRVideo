@@ -22,20 +22,8 @@ Popup {
     readonly property var step: steps[stepIndex]
     property rect spotlight: Qt.rect(0, 0, 0, 0)
     readonly property var steps: [
-        { target: "capture", title: qsTr("从采集卡开始"),
-          detail: qsTr("在首页打开「采集卡」，进入 HDMI 画面的采集设置。") },
-        { target: "device", title: qsTr("选择你接入的采集卡"),
-          detail: qsTr("在「视频输入设备」里选你实际连接的采集卡。选定后会读取它支持的采集档位。") },
-        { target: "resolution", title: qsTr("选择采集分辨率"),
-          detail: qsTr("从这张采集卡列出的分辨率里选你要用的那一档。帧率列表会随这项选择更新。") },
-        { target: "capture-rate", title: qsTr("采集帧率优先选 60 FPS"),
-          detail: qsTr("如果设备提供 60 FPS，优先选它。59.94 FPS 也是常见的近 60 档。游戏本身跑 30 FPS，也可以按 60 FPS 采集。") },
-        { target: "format", title: qsTr("选择采集格式"),
-          detail: qsTr("「像素格式」会列出当前分辨率和帧率下可以用的选项。这几种常见格式的区别如下。") },
-        { target: "input-color", title: qsTr("设置输入色彩"),
-          detail: qsTr("主机正在输出 HDR10 时，选 P010、Y210 或 P210，再把这里设为「HDR · PQ」。NV12、YUY2 和 RGB24 走「SDR · 709」。修改后重新连接才生效。") },
-        { target: "connect", title: qsTr("连接并开始采集"),
-          detail: qsTr("选好设备和格式后，在这里连接。先确认预览有画面、采集帧率符合预期，再看专业模式里的增强选项。") },
+        // Capture-card steps are not part of this build: the guide covers the
+        // professional page only.
         { tab: "quality", target: "sr", title: qsTr("超分辨率在这里"),
           detail: qsTr("需要改变输出尺寸时，在「超分辨率」里选择算法和目标尺寸。") },
         { tab: "quality", target: "nr", title: qsTr("DLSS 5 神经渲染（NR）"),

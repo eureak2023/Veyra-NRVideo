@@ -108,6 +108,8 @@ QtObject {
     property string homeOpenAction: ""
     function openCaptureDialog() { homeOpenAction = "capture" }
     function openXboxDialog() { homeOpenAction = "xbox" }
+    function openFileDialog() { homeOpenAction = "file" }
+    function openScreenCaptureDialog() { homeOpenAction = "screen" }
     property QtObject liveTranslation: QtObject {
         property bool supported: true
         property bool screenTextSupported: true

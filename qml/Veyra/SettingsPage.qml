@@ -55,14 +55,14 @@ VPage {
         { id: "audio",  label: qsTr("音频"), icon: "vol" },
         { id: "perf",   label: qsTr("性能与诊断"), icon: "gauge" },
         { id: "compat", label: qsTr("兼容"), icon: "monitor" },
-        { id: "ps5",   label: qsTr("PS5 串流"), icon: "gamepad" },
-        { id: "xbox",  label: qsTr("Xbox 串流"), icon: "gamepad" },
+        // PS5 / Xbox streaming are not offered in this build: their sections stay
+        // in the page but are no longer listed in the navigation.
         { id: "keys",  label: qsTr("快捷键"), icon: "zap" },
         { id: "comp",  label: qsTr("组件与许可"), icon: "box" },
         { id: "about", label: qsTr("关于"), icon: "info" },
         // The one entry with a coloured icon, so it can be found.
         { id: "sponsor", label: qsTr("赞助作者"), icon: "heart", tint: "#FF6B81" }
-    ].filter(entry => entry.id !== "xbox" || !!veyra.xbox)
+    ]
 
     // --- nav ---------------------------------------------------------------
     Rectangle {

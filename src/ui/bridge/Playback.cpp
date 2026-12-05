@@ -460,9 +460,9 @@ void QmlPlayerBridge::openPath(const QString& path, bool startupFullscreen) {
     // Switch to a page with a video area, then settle the native window's
     // geometry, and only then open. The presenter samples the window's client
     // size once at initialisation; opening before that point is what produced a
-    // 1x1 swapchain.
+    // 1x1 swapchain. Videos opened from home play on the simple player page.
     if (impl_->currentPage.isEmpty() || impl_->currentPage == QLatin1String("home"))
-        emit navigate(QStringLiteral("pro"));
+        emit navigate(QStringLiteral("min"));
     if(!network || fromLocalStrm)rememberSource(QStringLiteral("file"), path);
     if (impl_->preOpen) impl_->preOpen();
     auto options = impl_->options;

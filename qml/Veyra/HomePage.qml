@@ -213,18 +213,17 @@ VPage {
             onClicked: veyra.showPlaylist()
         }
 
-        // .srcgrid: 164px cards, gap 12. Six cards since PC and Xbox streaming (1044 wide,
-        // fits a 1280 window); a narrower window wraps them onto a second row.
+        // .srcgrid: 164px cards, gap 12. Video file, PC streaming and screen capture only:
+        // capture-card, PS5 and Xbox entries are not offered in this build (516 wide).
         Flow {
             id: srcGrid
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: Math.min(1044, root.width - 48)
+            readonly property int cardCount: 3
+            Layout.preferredWidth: Math.min(cardCount * 164 + (cardCount - 1) * 12, root.width - 48)
             spacing: root.compact ? 8 : 12
             readonly property int cardWidth: root.compact
-                ? Math.max(1, Math.min(164, Math.floor((Layout.preferredWidth - 5 * spacing) / 6))) : 164
+                ? Math.max(1, Math.min(164, Math.floor((Layout.preferredWidth - (cardCount - 1) * spacing) / cardCount))) : 164
             readonly property int cardHeight: root.compact ? 80 : 124
-            // Capture subtitles name the last device. Remote Play always names
-            // both supported transports, including before a console is saved.
             // Only the subtitle follows the live state. The cards themselves are a fixed
             // list: when the whole array was one binding, every Xbox / PC state change
             // (polling after sign-in) destroyed and rebuilt all six cards, and a click
@@ -232,10 +231,7 @@ VPage {
             function cardSub(act) {
                 switch (act) {
                 case "file": return qsTr("MP4 · MKV · 图片")
-                case "capture": return veyra.hasCaptureSession ? veyra.captureSessionSummary.split(" · ")[0] : qsTr("HDMI 采集设备")
-                case "ps5": return qsTr("PSN 远程 / 局域网")
                 case "moonlight": return veyra.moonlight && veyra.moonlight.state.lastLabel ? veyra.moonlight.state.lastLabel : qsTr("Sunshine 主机")
-                case "xbox": return veyra.xbox && veyra.xbox.state.lastLabel ? veyra.xbox.state.lastLabel : qsTr("账号登录 · 实验")
                 default: return qsTr("窗口或显示器")
                 }
             }
@@ -243,10 +239,7 @@ VPage {
                 id: sourceCards
                 model: [
                     { glyph: "folder", title: qsTr("打开视频"), act: "file" },
-                    { glyph: "video", title: qsTr("采集卡"), act: "capture" },
-                    { glyph: "gamepad", title: qsTr("PS5 / PS4 串流"), act: "ps5" },
                     { glyph: "cast", title: qsTr("PC 串流"), act: "moonlight" },
-                    { glyph: "gamepad", title: qsTr("Xbox 串流"), act: "xbox" },
                     { glyph: "monitor", title: qsTr("屏幕捕获"), act: "screen" }
                 ]
                 // The layout owns the slot's position, so the card inside it is free to
@@ -391,7 +384,8 @@ VPage {
             Layout.alignment: Qt.AlignHCenter
             // The last source actually used: capture card, PS5 or screen capture.
             readonly property var last: veyra.lastSource
-            visible: last.kind !== undefined
+            // Capture-card, PS5 and Xbox sessions are not offered in this build.
+            visible: last.kind !== undefined && last.kind !== "capture" && last.kind !== "ps5" && last.kind !== "xbox"
             implicitWidth: srcGrid.width
             implicitHeight: 54
             radius: 14
