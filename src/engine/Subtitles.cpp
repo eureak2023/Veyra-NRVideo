@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cctype>
+#include <cwctype>
 #include <cstring>
 #include <filesystem>
 #include <format>
@@ -96,7 +97,17 @@ bool readTextFile(const std::wstring& path,std::wstring& out){
         out=decodeWithCodePage(start,length,CP_UTF8,0);
         if(!out.empty())return true;
     }
-    for(const UINT cp:{UINT(54936),UINT(950),UINT(932)}){
+    // A double-byte system code page (Korean 949, Japanese 932, Chinese 936/950) is the
+    // likeliest legacy encoding of a local subtitle, so it goes first: GB18030 accepts
+    // nearly any byte sequence and used to turn Korean CP949 (EUC-KR) SMI/SRT files into
+    // garbled Chinese. Single-byte system code pages (1252, ...) would accept almost
+    // anything too, so they stay at the end as before.
+    const UINT systemCodePage=GetACP();
+    if(systemCodePage==932||systemCodePage==936||systemCodePage==949||systemCodePage==950){
+        out=decodeWithCodePage(start,length,systemCodePage,MB_ERR_INVALID_CHARS);
+        if(!out.empty())return true;
+    }
+    for(const UINT cp:{UINT(54936),UINT(950),UINT(932),UINT(949)}){
         out=decodeWithCodePage(start,length,cp,MB_ERR_INVALID_CHARS);
         if(!out.empty())return true;
     }
@@ -193,6 +204,123 @@ SubtitleTrack parseSrt(const std::wstring& data,const std::wstring& name){
         }
         cue.text=trim(cue.text);
         if(cue.end>cue.begin&&!cue.text.empty())track.cues.push_back(std::move(cue));
+    }
+    return track;
+}
+
+// SAMI (.smi): <SYNC Start=ms><P Class=XXCC>text. A cue lasts until the next SYNC of
+// the same class; an empty one (&nbsp;) only ends the previous cue. The text is HTML:
+// <br> breaks a line, other tags (<font>, ...) are dropped, entities are decoded and
+// source line breaks are spaces. A file with several language classes yields the
+// Korean one when present, else the first class in the file. Parsed here rather than
+// by FFmpeg's decoder so legacy-encoded files (CP949) decoded by readTextFile work.
+std::wstring smiText(const std::wstring& html){
+    std::wstring out;out.reserve(html.size());
+    for(size_t i=0;i<html.size();){
+        const wchar_t c=html[i];
+        if(c==L'<'){
+            const auto close=html.find(L'>',i);
+            if(close==std::wstring::npos)break;
+            const auto tag=lower(html.substr(i+1,close-i-1));
+            if(tag==L"br"||tag.starts_with(L"br ")||tag.starts_with(L"br/"))out.push_back(L'\n');
+            i=close+1;
+        } else if(c==L'&'){
+            const auto semi=html.find(L';',i);
+            const auto entity=semi!=std::wstring::npos&&semi-i<=10?lower(html.substr(i+1,semi-i-1)):std::wstring{};
+            wchar_t decoded=0;
+            if(entity==L"nbsp")decoded=L' ';
+            else if(entity==L"amp")decoded=L'&';
+            else if(entity==L"lt")decoded=L'<';
+            else if(entity==L"gt")decoded=L'>';
+            else if(entity==L"quot")decoded=L'"';
+            else if(entity==L"apos")decoded=L'\'';
+            else if(entity.size()>1&&entity[0]==L'#'){
+                const bool hex=entity[1]==L'x';
+                const unsigned long value=wcstoul(entity.c_str()+(hex?2:1),nullptr,hex?16:10);
+                if(value>0&&value<0xFFFF)decoded=wchar_t(value);
+            }
+            if(decoded){out.push_back(decoded);i=semi+1;}
+            else{out.push_back(c);++i;}
+        } else {
+            out.push_back(c==L'\r'||c==L'\n'||c==L'\t'?L' ':c);
+            ++i;
+        }
+    }
+    // Trim every line and collapse runs of spaces; drop empty lines.
+    std::wstring result,line;
+    std::wistringstream lines(out);
+    while(std::getline(lines,line)){
+        std::wstring collapsed;
+        for(const wchar_t ch:line)if(!(ch==L' '&&(collapsed.empty()||collapsed.back()==L' ')))collapsed.push_back(ch);
+        collapsed=trim(collapsed);
+        if(collapsed.empty())continue;
+        if(!result.empty())result.push_back(L'\n');
+        result+=collapsed;
+    }
+    return result;
+}
+
+SubtitleTrack parseSmi(const std::wstring& data,const std::wstring& name){
+    SubtitleTrack track;track.name=name;track.codec=L"SAMI";
+    track.styles.push_back(SubtitleStyle{});
+    const auto text=lower(data);
+    struct Entry {double start=0;std::wstring text;};
+    std::vector<std::wstring> classOrder;
+    std::map<std::wstring,std::vector<Entry>> byClass;
+    auto attribute=[&](size_t tagStart,size_t tagEnd,const wchar_t* key)->std::wstring{
+        const auto at=text.find(key,tagStart);
+        if(at==std::wstring::npos||at>=tagEnd)return {};
+        size_t v=at+wcslen(key);
+        while(v<tagEnd&&(text[v]==L' '||text[v]==L'='||text[v]==L'"'||text[v]==L'\''))++v;
+        size_t e=v;
+        while(e<tagEnd&&text[e]!=L' '&&text[e]!=L'"'&&text[e]!=L'\''&&text[e]!=L'>')++e;
+        return data.substr(v,e-v);
+    };
+    size_t sync=text.find(L"<sync");
+    while(sync!=std::wstring::npos&&track.cues.size()<kMaxCues){
+        const auto tagEnd=text.find(L'>',sync);
+        if(tagEnd==std::wstring::npos)break;
+        const auto next=text.find(L"<sync",tagEnd);
+        auto blockEnd=next==std::wstring::npos?text.find(L"</body",tagEnd):next;
+        if(blockEnd==std::wstring::npos)blockEnd=text.size();
+        const auto startText=attribute(sync,tagEnd,L"start");
+        if(!startText.empty()){
+            const double start=_wtof(startText.c_str())/1000.0;
+            // One SYNC may hold a <P> per language class.
+            size_t p=text.find(L"<p",tagEnd);
+            bool any=false;
+            while(p!=std::wstring::npos&&p<blockEnd){
+                const auto pEnd=text.find(L'>',p);
+                if(pEnd==std::wstring::npos||pEnd>=blockEnd)break;
+                auto nextP=text.find(L"<p",pEnd);
+                while(nextP!=std::wstring::npos&&nextP<blockEnd&&nextP+2<text.size()&&std::iswalpha(text[nextP+2]))
+                    nextP=text.find(L"<p",nextP+2);   // <param>, <pre>: not a paragraph
+                const auto contentEnd=nextP!=std::wstring::npos&&nextP<blockEnd?nextP:blockEnd;
+                const auto cls=lower(attribute(p,pEnd,L"class"));
+                if(!byClass.contains(cls))classOrder.push_back(cls);
+                byClass[cls].push_back({start,smiText(data.substr(pEnd+1,contentEnd-pEnd-1))});
+                any=true;
+                p=contentEnd<blockEnd?contentEnd:std::wstring::npos;
+            }
+            if(!any){
+                if(!byClass.contains(L""))classOrder.push_back(L"");
+                byClass[L""].push_back({start,smiText(data.substr(tagEnd+1,blockEnd-tagEnd-1))});
+            }
+        }
+        sync=next;
+    }
+    if(classOrder.empty())return track;
+    std::wstring chosen=classOrder.front();
+    for(const auto& cls:classOrder)if(cls.starts_with(L"kr")||cls.starts_with(L"ko")){chosen=cls;break;}
+    auto& entries=byClass[chosen];
+    std::stable_sort(entries.begin(),entries.end(),[](const Entry& a,const Entry& b){return a.start<b.start;});
+    for(size_t i=0;i<entries.size()&&track.cues.size()<kMaxCues;++i){
+        if(entries[i].text.empty())continue;
+        SubtitleCue cue;cue.begin=entries[i].start;cue.text=entries[i].text;
+        size_t j=i+1;
+        while(j<entries.size()&&entries[j].start<=cue.begin)++j;
+        cue.end=j<entries.size()?entries[j].start:cue.begin+5.0;
+        if(cue.end>cue.begin)track.cues.push_back(std::move(cue));
     }
     return track;
 }
@@ -397,6 +525,7 @@ static SubtitleTrack loadTextSubtitleFile(const std::wstring& path){
     const auto headLower=lower(head);
     SubtitleTrack track;
     if(extension==L".ass"||extension==L".ssa")track=parseAss(data,name,extension==L".ssa");
+    else if(extension==L".smi"||extension==L".sami"||headLower.find(L"<sami")!=std::wstring::npos)track=parseSmi(data,name);
     else if(extension==L".vtt"||headLower.find(L"webvtt")!=std::wstring::npos)track=parseVtt(data,name);
     else if(headLower.find(L"[script info]")!=std::wstring::npos||headLower.find(L"dialogue:")!=std::wstring::npos)track=parseAss(data,name,false);
     else track=parseSrt(data,name);

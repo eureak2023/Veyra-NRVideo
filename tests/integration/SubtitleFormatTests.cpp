@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <iostream>
 #include <thread>
+#include <windows.h>
 
 int wmain(int argc,wchar_t** argv){
     using namespace veyra::engine;
@@ -27,6 +28,16 @@ int wmain(int argc,wchar_t** argv){
             check(track.cues[1].text==L"Second","plain text retained");
         }
         check(!track.embedded,"external text is labeled external");
+    }
+    {
+        // CP949 is decoded as Korean only where it is the system code page; elsewhere the
+        // legacy fallback order may still pick another double-byte code page.
+        std::wcout<<L"FORMAT sami-ko-cp949.smi\n";
+        const auto korean=loadSubtitleFile((root/L"sami-ko-cp949.smi").wstring());times(korean);
+        if(GetACP()==949&&korean.cues.size()==2){
+            check(korean.cues[0].text==L"첫 줄\n둘째 & 줄","CP949 SAMI: Korean class, <br>, tags and entities");
+            check(korean.cues[1].text==L"두 번째","CP949 SAMI: second Korean cue");
+        }
     }
     const auto unicode=loadSubtitleFile((root/L"中文 路径.srt").wstring());times(unicode);
     check(unicode.usable()&&unicode.cues[0].text==L"中文，第一行\nEnglish, second line","Unicode content and path retained");

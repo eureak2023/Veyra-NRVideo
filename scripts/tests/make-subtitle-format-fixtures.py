@@ -92,6 +92,16 @@ texts = {
 for name, text in texts.items():
     (root/name).write_text(text,encoding='utf8',newline='\n')
 (root/'sami.sami').write_bytes((root/'sami.smi').read_bytes())
+# Korean SAMI as most legacy files are: CP949 (EUC-KR), no BOM, an English class
+# first and HTML in the text. The Korean class is chosen and decoded.
+(root/'sami-ko-cp949.smi').write_bytes((
+    '<SAMI>\r\n<HEAD><STYLE TYPE="text/css"><!--\r\nP { font-size:20pt; }\r\n'
+    '.ENCC { Name:English; lang:en-US; SAMIType:CC; }\r\n.KRCC { Name:Korean; lang:ko-KR; SAMIType:CC; }\r\n'
+    '--></STYLE></HEAD>\r\n<BODY>\r\n'
+    '<SYNC Start=1000><P Class=ENCC>First<P Class=KRCC><font color=yellow>첫 줄</font><br>\r\n둘째 &amp; 줄\r\n'
+    '<SYNC Start=3000><P Class=ENCC>&nbsp;<P Class=KRCC>&nbsp;\r\n'
+    '<SYNC Start=5000><P Class=KRCC>두 번째\r\n<SYNC Start=7000><P Class=KRCC>&nbsp;\r\n</BODY></SAMI>\r\n'
+).encode('cp949'))
 (root/'字幕.txt').write_bytes((root/'中文 路径.srt').read_bytes())
 (root/'orphan.sub').write_bytes(b'\0\0\1\xba'+b'\0'*12)
 with (root/'oversized.srt').open('wb') as oversized:
