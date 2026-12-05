@@ -218,11 +218,25 @@ QString QmlPlayerBridge::backendWarning() const {
 // --- commands ---------------------------------------------------------------
 void QmlPlayerBridge::openFileDialog() {
     veyra::log::info("qml-file", "openFileDialog entered");
+    // Start in the folder of the last file picked here. A folder that was removed or
+    // a drive that is gone falls back to its nearest existing parent, else to the
+    // dialog's own default.
+    QString startFolder = impl_->prefString("lastOpenFolder");
+    while (!startFolder.isEmpty() && !QFileInfo(startFolder).isDir()) {
+        const QString parent = QFileInfo(startFolder).absolutePath();
+        startFolder = parent == startFolder ? QString() : parent;
+    }
     const QString path = QFileDialog::getOpenFileName(
-        nullptr, tr("打开视频或图片"), QString(),
+        nullptr, tr("打开视频或图片"), startFolder,
         tr("媒体文件 (*.mp4 *.mkv *.mov *.avi *.webm *.ts *.m2ts *.strm *.jpg *.jpeg *.png *.bmp *.webp);;所有文件 (*)"));
     veyra::log::info("qml-file", path.isEmpty() ? "openFileDialog cancelled" : "openFileDialog selected file");
-    if (!path.isEmpty()) openPath(path);
+    if (path.isEmpty()) return;
+    const QString folder = QDir::toNativeSeparators(QFileInfo(path).absolutePath());
+    if (impl_->prefString("lastOpenFolder") != folder) {
+        impl_->prefs[QStringLiteral("lastOpenFolder")] = folder;
+        if (!impl_->savePrefs()) veyra::log::warn("ui-prefs", "last open folder not saved");
+    }
+    openPath(path);
 }
 int QmlPlayerBridge::thumbnailGeneration() const { return impl_->thumbnailGeneration; }
 
