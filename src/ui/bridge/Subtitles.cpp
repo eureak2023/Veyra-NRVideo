@@ -101,13 +101,18 @@ void QmlPlayerBridge::tickSubtitles() {
                                std::make_move_iterator(result->tracks.begin()), std::make_move_iterator(result->tracks.end()));
             i.subLoaded = count;
             if(result->complete&&(i.subStatus==tr("正在读取字幕")||i.subStatus==tr("字幕将在视频缓冲好后读取")))i.subStatus.clear();
-            int firstUsable = -1, firstChinese = -1;
+            // External subtitle files (next to the video, same name) win over the tracks
+            // embedded in the container; among embedded tracks a Chinese one still comes
+            // first. A track the user picked stays picked.
+            int firstUsable = -1, firstChinese = -1, firstExternal = -1;
             for (size_t k = 0; k < i.subTracks.size(); ++k) {
                 if (!i.subTracks[k].usable()) continue;
                 if (firstUsable < 0) firstUsable = int(k);
+                if (firstExternal < 0 && !i.subTracks[k].embedded) firstExternal = int(k);
                 if (firstChinese < 0 && subtitleIsChinese(i.subTracks[k])) firstChinese = int(k);
             }
-            if (!i.subPrimaryChosen) i.subPrimary = firstChinese >= 0 ? firstChinese : firstUsable;
+            if (!i.subPrimaryChosen)
+                i.subPrimary = firstExternal >= 0 ? firstExternal : firstChinese >= 0 ? firstChinese : firstUsable;
             if (!i.subSecondaryChosen && i.prefBool("subtitleSecondLanguage", false)) {
                 int candidate = -1;
                 for (size_t k = 0; k < i.subTracks.size(); ++k)
