@@ -17712,6 +17712,20 @@
       "tr": "Yerel pikseller"
     },
     {
+      "zh": "原字幕颜色",
+      "src": "qml/SubtitleSettingsDialog.qml",
+      "zh-TW": "原字幕顏色",
+      "en": "Subtitle's own colour",
+      "ja": "字幕の元の色",
+      "ko": "자막 원래 색",
+      "es": "Color original del subtítulo",
+      "fr": "Couleur d'origine du sous-titre",
+      "de": "Originalfarbe des Untertitels",
+      "pt-BR": "Cor original da legenda",
+      "ru": "Исходный цвет субтитров",
+      "tr": "Altyazının kendi rengi"
+    },
+    {
       "zh": "原帖里记录的大致量级，具体会随设备和采集档位变化。",
       "src": "qml/CaptureGuideDialog.qml",
       "zh-TW": "這是原文記錄的大致數值，實際數字會隨裝置和擷取模式變化。",
@@ -20314,6 +20328,20 @@
       "pt-BR": "Os dados das legendas do mapa de bits são inválidos ou excedem o limite de cache",
       "ru": "Данные подзаголовка Bitmap недействительны или превышают предел кэша",
       "tr": "Bit eşlem altyazı verisi geçersiz ya da önbellek sınırını aşıyor"
+    },
+    {
+      "zh": "图形字幕（PGS、VobSub）和 ASS 特效字幕保持原色",
+      "src": "qml/SubtitleSettingsDialog.qml",
+      "zh-TW": "圖形字幕（PGS、VobSub）和 ASS 特效字幕保持原色",
+      "en": "Image subtitles (PGS, VobSub) and styled ASS subtitles keep their own colours",
+      "ja": "画像字幕（PGS、VobSub）と ASS のエフェクト字幕は元の色のままです",
+      "ko": "그림 자막(PGS, VobSub)과 ASS 효과 자막은 원래 색을 유지합니다",
+      "es": "Los subtítulos de imagen (PGS, VobSub) y los ASS con estilos mantienen sus colores",
+      "fr": "Les sous-titres image (PGS, VobSub) et les sous-titres ASS stylés gardent leurs couleurs",
+      "de": "Bilduntertitel (PGS, VobSub) und gestaltete ASS-Untertitel behalten ihre Farben",
+      "pt-BR": "Legendas de imagem (PGS, VobSub) e legendas ASS com estilo mantêm suas cores",
+      "ru": "Графические субтитры (PGS, VobSub) и оформленные субтитры ASS сохраняют свои цвета",
+      "tr": "Görüntü altyazıları (PGS, VobSub) ve biçimli ASS altyazıları kendi renklerini korur"
     },
     {
       "zh": "图片",
@@ -46847,7 +46875,7 @@
     },
     {
       "zh": "白色",
-      "src": "src/ui/bridge/Colour.cpp",
+      "src": "qml/SubtitleSettingsDialog.qml",
       "zh-TW": "白色",
       "en": "White",
       "ja": "白",
@@ -48790,6 +48818,20 @@
       "pt-BR": "Tipo",
       "ru": "Тип",
       "tr": "Tür"
+    },
+    {
+      "zh": "粉色",
+      "src": "qml/SubtitleSettingsDialog.qml",
+      "zh-TW": "粉色",
+      "en": "Pink",
+      "ja": "ピンク",
+      "ko": "분홍색",
+      "es": "Rosa",
+      "fr": "Rose",
+      "de": "Rosa",
+      "pt-BR": "Rosa",
+      "ru": "Розовый",
+      "tr": "Pembe"
     },
     {
       "zh": "粗",
@@ -62846,6 +62888,20 @@
       "pt-BR": "Usa fluxo óptico · Estabiliza folhagem, grades e texto fino",
       "ru": "Через оптический поток · Стабилизирует листву, решётки и мелкий текст",
       "tr": "Optik akış kullanır · Yaprakları, çitleri ve ince metinleri dengeler"
+    },
+    {
+      "zh": "青色",
+      "src": "qml/SubtitleSettingsDialog.qml",
+      "zh-TW": "青色",
+      "en": "Cyan",
+      "ja": "シアン",
+      "ko": "하늘색",
+      "es": "Cian",
+      "fr": "Cyan",
+      "de": "Cyan",
+      "pt-BR": "Ciano",
+      "ru": "Голубой",
+      "tr": "Camgöbeği"
     },
     {
       "zh": "静止优先（文字更稳）",

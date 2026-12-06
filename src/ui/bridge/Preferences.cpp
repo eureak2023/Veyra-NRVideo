@@ -406,7 +406,7 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
         if(captureBlackmagicDevice())impl_->prefs[source::decklink::isPath(impl_->captureDevice)?"blackmagicNativeLastDevice":"blackmagicDirectShowLastDevice"]=utf8Of(impl_->captureDevice);
     }
     static const QHash<QString, std::pair<int, int>> ranges{
-        {"subtitleSize", {16, 56}}, {"subtitleFont", {0, 5}}, {"subtitleOutline", {0, 3}},
+        {"subtitleSize", {16, 56}}, {"subtitleFont", {0, 6}}, {"subtitleOutline", {0, 3}}, {"subtitleColor", {0, 6}},
         {"subtitleMargin", {0, 240}}, {"subtitleLines", {0, 8}},
         {"gameSubOffsetMs", {-gameSubOffsetLimitMs, gameSubOffsetLimitMs}}, {"gameSubDisplayMode", {0, 2}},
         {"gameSubSize", {0, 2}}, {"gameSubPosition", {0, 2}},

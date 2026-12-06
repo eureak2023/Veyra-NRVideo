@@ -11,7 +11,17 @@
 namespace veyra::ui {
 // --- subtitles (P4-c) --------------------------------------------------------
 namespace {
-const wchar_t* const kSubtitleFonts[] = {L"Microsoft YaHei UI", L"SimHei", L"SimSun", L"DengXian", L"Arial", L"Segoe UI"};
+// Index = the "subtitleFont" preference; 0 keeps the track's own font. The last one is
+// the Korean handwriting font Hancom "Pyunji" (HMFMPYUN.TTF, Korean family name in
+// \u escapes); a PC without it
+// falls back to the default family like any other missing font.
+const wchar_t* const kSubtitleFonts[] = {L"Microsoft YaHei UI", L"SimHei", L"SimSun", L"DengXian", L"Arial", L"Segoe UI",
+                                         L"\uD734\uBA3C\uD3B8\uC9C0\uCCB4"};
+constexpr int kSubtitleFontLast = int(std::size(kSubtitleFonts)) - 1;
+// Index = the "subtitleColor" preference (ARGB); 0 keeps the colour the track gives.
+// Keep in step with SubtitleSettingsDialog.qml's colour options.
+constexpr uint32_t kSubtitleColors[] = {0, 0xFFFFFFFFu, 0xFFFFE14Du, 0xFF7FDBFFu, 0xFF9BE37Bu, 0xFFFFA64Du, 0xFFFF8FC7u};
+constexpr int kSubtitleColorLast = int(std::size(kSubtitleColors)) - 1;
 bool subtitleIsChinese(const engine::SubtitleTrack& t) {
     const auto has = [](const std::wstring& s, const wchar_t* k) { return s.find(k) != std::wstring::npos; };
     return has(t.language, L"chi") || has(t.language, L"zho") || has(t.language, L"zh") || has(t.name, L"中") ||
@@ -266,6 +276,9 @@ void QmlPlayerBridge::drawSubtitleOverlay() {
                 if (outline == 0) line.style.outlineWidth = 0;
                 else if (line.style.outlineWidth <= 0) line.style.outlineWidth = outline == 1 ? 1.0 : outline == 2 ? 2.0 : 3.5;
                 else line.style.outlineWidth *= outline == 1 ? 0.6 : outline == 3 ? 1.6 : 1.0;
+                // Text colour chosen in the subtitle settings (bitmap subtitles keep their pixels).
+                const int colour = std::clamp(i.prefInt("subtitleColor", 0), 0, kSubtitleColorLast);
+                if (colour > 0 && !line.bitmap) line.style.primary = kSubtitleColors[colour];
                 draw.push_back(std::move(line));
             }
         };
@@ -275,7 +288,7 @@ void QmlPlayerBridge::drawSubtitleOverlay() {
     SubtitleView view;
     view.scale = double(i.prefInt("subtitleSize", 22)) / 22.0;
     const int font = i.prefInt("subtitleFont", 0);
-    view.fontOverride = font > 0 ? std::wstring(kSubtitleFonts[std::clamp(font, 0, 5)]) : std::wstring{};
+    view.fontOverride = font > 0 ? std::wstring(kSubtitleFonts[std::clamp(font, 0, kSubtitleFontLast)]) : std::wstring{};
     view.outline = i.prefInt("subtitleOutline", 2) > 0;
     view.background = i.prefBool("subtitleBackground", false);
     view.bottomMargin = i.prefInt("subtitleMargin", 0) + i.subBottomInset;

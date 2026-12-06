@@ -15,13 +15,17 @@ DialogLayer {
     onActionTriggered: label => {
         if (label !== qsTr("恢复默认")) { dialogHost.close(); return }
         // The look only: tracks and the timing offset belong to the file.
-        const defaults = { subtitleEnabled: true, subtitleSize: 22, subtitleFont: 0, subtitleOutline: 2,
+        const defaults = { subtitleEnabled: true, subtitleSize: 22, subtitleFont: 0, subtitleColor: 0, subtitleOutline: 2,
                            subtitleBackground: false, subtitleMargin: 0, subtitleFit: false, subtitleLines: 2 }
         for (const key in defaults) veyra.setPreference(key, defaults[key])
         veyra.logUi("ui-subtitle", "style reset to defaults")
     }
 
     readonly property var prefs: veyra.preferences
+    // Index = the "subtitleColor" preference; keep in step with kSubtitleColors in
+    // src/ui/bridge/Subtitles.cpp. 0 keeps the colour the subtitle file gives.
+    readonly property var colourValues: ["", "#FFFFFF", "#FFE14D", "#7FDBFF", "#9BE37B", "#FFA64D", "#FF8FC7"]
+    readonly property var colourNames: [qsTr("原字幕颜色"), qsTr("白色"), qsTr("黄色"), qsTr("青色"), qsTr("绿色"), qsTr("橙色"), qsTr("粉色")]
     function pref(key, fallback) { return prefs[key] !== undefined ? prefs[key] : fallback }
     readonly property var trackOptions: [{ id: "-1", label: qsTr("关闭", "off") }]
         .concat(veyra.subtitleTracks.map(t => ({ id: String(t.index), label: t.label + " · " + t.note, disabled: !t.usable })))
@@ -97,8 +101,8 @@ DialogLayer {
                         id: line
                         anchors.centerIn: parent
                         text: modelData
-                        color: "#FFFFFF"
-                        readonly property var families: ["", "SimHei", "SimSun", "DengXian", "Arial", "Segoe UI"]
+                        color: subtitleDialog.colourValues[subtitleDialog.pref("subtitleColor", 0)] || "#FFFFFF"
+                        readonly property var families: ["", "SimHei", "SimSun", "DengXian", "Arial", "Segoe UI", "휴먼편지체"]
                         font.family: families[subtitleDialog.pref("subtitleFont", 0)] || Theme.fontUi
                         font.pixelSize: Math.max(12, subtitleDialog.pref("subtitleSize", 22) * 0.8)
                         font.weight: Font.DemiBold
@@ -203,10 +207,21 @@ DialogLayer {
             VSelect {
                 objectName: "subtitle-font"
                 implicitWidth: 170
-                readonly property var names: [qsTr("字幕原字体"), qsTr("黑体"), qsTr("宋体"), qsTr("等线"), "Arial", "Segoe UI"]
+                readonly property var names: [qsTr("字幕原字体"), qsTr("黑体"), qsTr("宋体"), qsTr("等线"), "Arial", "Segoe UI", "휴먼편지체"]
                 value: names[subtitleDialog.pref("subtitleFont", 0)]
                 options: names.map((n, i) => ({ id: String(i), label: n }))
                 onPicked: id => veyra.setPreference("subtitleFont", Number(id))
+            }
+        }
+        VRow {
+            label: qsTr("文字颜色")
+            hint: qsTr("图形字幕（PGS、VobSub）和 ASS 特效字幕保持原色")
+            VSelect {
+                objectName: "subtitle-colour"
+                implicitWidth: 170
+                value: subtitleDialog.colourNames[subtitleDialog.pref("subtitleColor", 0)]
+                options: subtitleDialog.colourNames.map((n, i) => ({ id: String(i), label: n }))
+                onPicked: id => veyra.setPreference("subtitleColor", Number(id))
             }
         }
         VRow {
