@@ -40014,20 +40014,6 @@
       "tr": "Görünüm"
     },
     {
-      "zh": "查看新手引导",
-      "src": "qml/HomePage.qml",
-      "zh-TW": "查看新手導覽",
-      "en": "Open the quick tour",
-      "ja": "クイックガイドを見る",
-      "ko": "시작 가이드 보기",
-      "es": "Ver la guía rápida",
-      "fr": "Ouvrir le guide rapide",
-      "de": "Kurzanleitung öffnen",
-      "pt-BR": "Abrir o guia rápido",
-      "ru": "Открыть краткое руководство",
-      "tr": "Hızlı turu aç"
-    },
-    {
       "zh": "查看更新",
       "src": "qml/SettingsPage.qml",
       "zh-TW": "查看更新",
@@ -45783,7 +45769,7 @@
     },
     {
       "zh": "画质与采集速查指南",
-      "src": "qml/HomePage.qml",
+      "src": "qml/ProPage.qml",
       "zh-TW": "畫質與採集速查指南",
       "en": "Picture & Capture Quick Guide",
       "ja": "画質・キャプチャ早見ガイド",
@@ -48440,20 +48426,6 @@
       "pt-BR": "Etapa %1 de %2",
       "ru": "Шаг %1 из %2",
       "tr": "Adım %1 / %2"
-    },
-    {
-      "zh": "第一次使用？",
-      "src": "qml/HomePage.qml",
-      "zh-TW": "第一次使用？",
-      "en": "First time here?",
-      "ja": "初めての方へ",
-      "ko": "처음 사용하시나요?",
-      "es": "¿Es tu primera vez?",
-      "fr": "Première utilisation ?",
-      "de": "Zum ersten Mal hier?",
-      "pt-BR": "Primeira vez aqui?",
-      "ru": "Вы здесь впервые?",
-      "tr": "İlk kez mi buradasınız?"
     },
     {
       "zh": "第三人称",

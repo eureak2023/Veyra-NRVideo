@@ -13,7 +13,9 @@ VPage {
     signal requestPage(string page)
     signal requestOnboarding()
     signal requestGuide()
-    readonly property Item onboardingEntry: guideEntry
+    // The first-run guide row under the cards is removed in this build; focus returns
+    // to the source cards instead.
+    readonly property Item onboardingEntry: homeScroll
     readonly property alias sourceViewport: homeScroll
     readonly property bool compact: height < 500
     function captureCard() {
@@ -38,7 +40,7 @@ VPage {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.bottom: guideRow.top
+        anchors.bottom: parent.bottom
         anchors.bottomMargin: 8
         contentWidth: width
         contentHeight: Math.max(height, homeContent.implicitHeight + 24)
@@ -482,41 +484,6 @@ VPage {
                 tip: qsTr("只清空这个列表，不会删除文件。")
                 onClicked: clearRecentConfirm.open()
             }
-        }
-    }
-
-    Row {
-        id: guideRow
-        anchors.left: parent.left
-        anchors.bottom: parent.bottom
-        anchors.margins: 16
-        spacing: 4
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: qsTr("第一次使用？")
-            color: Theme.t2
-            font.family: Theme.fontUi
-            font.pixelSize: Theme.fsBody
-        }
-        VButton {
-            id: guideEntry
-            objectName: "home-onboarding"
-            text: qsTr("查看新手引导")
-            activeFocusOnTab: true
-            Accessible.role: Accessible.Button
-            Accessible.name: text
-            border.width: activeFocus ? 2 : 1
-            border.color: activeFocus ? Theme.accent : Theme.stroke2
-            onClicked: {
-                forceActiveFocus()
-                root.requestOnboarding()
-            }
-        }
-        VButton {
-            objectName: "home-guide"
-            ghost: true
-            text: qsTr("画质与采集速查指南")
-            onClicked: root.requestGuide()
         }
     }
 
