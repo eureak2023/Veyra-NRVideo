@@ -757,6 +757,8 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
             const bool structuralChanged = !had ||
                 wasSession != s.sessionId || wasTransport != s.transport || wasRunning != s.running ||
                 wasImage != s.image || wasFailed != s.failed || wasOpeningSource != impl_->openingSource ||
+                // sourceLoading: only the first processed frame of a session, not every frame.
+                (prevSnap.frames == 0) != (s.frames == 0) ||
                 prevSnap.capture != s.capture || prevSnap.applying != s.applying ||
                 prevSnap.captureEnhancementLoading != s.captureEnhancementLoading ||
                 prevSnap.nrPreparing != s.nrPreparing ||

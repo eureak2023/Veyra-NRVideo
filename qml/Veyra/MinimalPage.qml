@@ -75,40 +75,12 @@ VPage {
         Item { id: menuAnchor; width: 1; height: 1 }
         TapHandler {
             id: stageTap
-            // Not while a file is opening: the loading pill below says what happens.
-            enabled: !veyra.hasSource && veyra.liveOpeningText.length === 0 && !veyra.openingSource
+            // Not while a file is loading: Main.qml's loading pill says what happens.
+            enabled: !veyra.hasSource && veyra.liveOpeningText.length === 0 && !veyra.sourceLoading
             onTapped: eventPoint => {
                 menuAnchor.x = eventPoint.position.x
                 menuAnchor.y = eventPoint.position.y
                 sourceMenu.openAt(menuAnchor, "at")
-            }
-        }
-        // A file or URL that is still opening: the same pill with a spinner, instead of
-        // the "click to choose a source" hint, until the first picture arrives.
-        Rectangle {
-            objectName: "min-file-opening"
-            readonly property bool videoCover: true
-            property real coverRadius: height / 2
-            visible: veyra.openingSource && veyra.liveOpeningText.length === 0
-            anchors.centerIn: parent
-            width: fileOpeningRow.implicitWidth + 32
-            height: 40
-            radius: height / 2
-            color: Theme.shade(22, 22, 26, 0.92)
-            border.width: 1
-            border.color: Theme.stroke2
-            Row {
-                id: fileOpeningRow
-                anchors.centerIn: parent
-                spacing: 10
-                VSpinner { anchors.verticalCenter: parent.verticalCenter }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("加载中")
-                    color: Theme.t1
-                    font.family: Theme.fontUi
-                    font.pixelSize: Theme.fsBody
-                }
             }
         }
         // A PS5 / capture session that is still connecting: a pill in the

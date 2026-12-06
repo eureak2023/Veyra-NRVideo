@@ -343,6 +343,9 @@ class QmlPlayerBridge : public QObject {
     Q_PROPERTY(bool timelineSeekable READ timelineSeekable NOTIFY mediaStateChanged)
     Q_PROPERTY(QVariantMap liveTimeshift READ liveTimeshift NOTIFY mediaStateChanged)
     Q_PROPERTY(bool openingSource READ openingSource NOTIFY mediaStateChanged)
+    // Opening, or open and playing but no frame processed yet (network buffering,
+    // resume seek, enhancement start-up): what the loading pill shows for.
+    Q_PROPERTY(bool sourceLoading READ sourceLoading NOTIFY mediaStateChanged)
     Q_PROPERTY(bool captureEnhancementLoading READ captureEnhancementLoading NOTIFY mediaStateChanged)
     // RX 7000 NR is still starting in the background (deferred file/stream start).
     Q_PROPERTY(bool nrPreparing READ nrPreparing NOTIFY mediaStateChanged)
@@ -1102,6 +1105,7 @@ public:
     bool isCapture() const;
     bool hasSource() const;
     bool openingSource() const;
+    bool sourceLoading() const;
     bool captureEnhancementLoading() const;
     bool nrPreparing() const;
     double position() const;

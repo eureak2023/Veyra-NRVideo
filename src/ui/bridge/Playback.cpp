@@ -25,6 +25,14 @@ bool QmlPlayerBridge::isImage() const { return impl_->snapshot.image; }
 bool QmlPlayerBridge::isCapture() const { return impl_->snapshot.capture; }
 bool QmlPlayerBridge::hasSource() const { return impl_->snapshot.running || impl_->snapshot.image; }
 bool QmlPlayerBridge::openingSource() const { return impl_->openingSource; }
+bool QmlPlayerBridge::sourceLoading() const {
+    // "Opening" ends as soon as the new session runs (0.2 s for a 6 GB file on a
+    // share), long before its first picture: keep loading until a frame was processed.
+    if (impl_->openingSource) return true;
+    const auto& s = impl_->snapshot;
+    return s.running && !s.image && !s.failed && s.frames == 0 &&
+           (s.transport == engine::TransportState::Opening || s.transport == engine::TransportState::Playing);
+}
 bool QmlPlayerBridge::captureEnhancementLoading() const { return impl_->snapshot.captureEnhancementLoading && !impl_->snapshot.failed; }
 bool QmlPlayerBridge::nrPreparing() const { return impl_->snapshot.running && impl_->snapshot.nrPreparing && !impl_->snapshot.failed; }
 double QmlPlayerBridge::position() const { return impl_->snapshot.position; }

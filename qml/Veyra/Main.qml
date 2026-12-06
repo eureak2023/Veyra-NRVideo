@@ -625,6 +625,40 @@ Window {
         if (quickReturnPage !== "") { const p = quickReturnPage; quickReturnPage = ""; switchPageInstantly(p) }
     }
     onQuickPanelShownChanged: veyra.logUi("ui-fullscreen", "quick panel shown=" + quickPanelShown)
+    // Loading pill over the picture area while a file or URL opens and until its first
+    // frame (also when switching files during playback, on Pro / Node and in
+    // fullscreen). Cut out of the native video window like the other covers.
+    Rectangle {
+        id: loadingPill
+        objectName: "source-loading"
+        readonly property bool videoCover: true
+        property real coverRadius: height / 2
+        readonly property bool onVideoPage: root.fullscreen || root.page === "min" || root.page === "pro" || root.page === "node"
+        visible: veyra.sourceLoading && veyra.liveOpeningText.length === 0 && onVideoPage && dialogs.dialog === ""
+        z: 70
+        x: Math.round(videoHost.x + (videoHost.width - width) / 2)
+        y: Math.round(videoHost.y + (videoHost.height - height) / 2)
+        width: loadingRow.implicitWidth + 32
+        height: 40
+        radius: height / 2
+        color: Theme.shade(22, 22, 26, 0.92)
+        border.width: 1
+        border.color: Theme.stroke2
+        onVisibleChanged: veyra.logUi("ui-loading", "pill visible=" + visible)
+        Row {
+            id: loadingRow
+            anchors.centerIn: parent
+            spacing: 10
+            VSpinner { anchors.verticalCenter: parent.verticalCenter }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("加载中")
+                color: Theme.t1
+                font.family: Theme.fontUi
+                font.pixelSize: Theme.fsBody
+            }
+        }
+    }
     FullscreenTimingPanel {
         anchors.right: parent.right
         anchors.top: parent.top
