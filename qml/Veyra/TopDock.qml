@@ -33,6 +33,8 @@ Item {
     property bool controllerPanelAvailable: false
     property bool controllerPanelOpen: false
     signal requestControllerPanel()
+    // The pin at the far left keeps the dock shown (the saved "dockPinned" setting).
+    signal requestTogglePin()
 
     property bool opened: false
     // Mirrors st.dockPinned in the design: pinned stays open regardless of hover.
@@ -136,6 +138,68 @@ Item {
             id: content
             anchors.centerIn: parent
             spacing: 2
+
+            // Pin: keeps the dock shown instead of retracting (same as Settings →
+            // page switcher → always shown). Lit while pinned; the tip names the
+            // state a click switches to.
+            Item {
+                id: pinBtn
+                objectName: "dock-pin"
+                implicitWidth: 30
+                implicitHeight: 30
+                scale: pinTap.pressed ? 0.86 : 1
+                Behavior on scale { NumberAnimation { duration: Theme.d(450); easing.bezierCurve: Theme.spring } }
+                Accessible.role: Accessible.Button
+                Accessible.name: pinTip.text
+                Rectangle {
+                    anchors.fill: parent
+                    radius: height / 2
+                    color: pinHover.hovered ? Theme.dockHover : "transparent"
+                    Behavior on color { ColorAnimation { duration: Theme.d(200) } }
+                }
+                VIcon {
+                    anchors.centerIn: parent
+                    name: "pin"
+                    size: 14
+                    strokeWidth: Theme.light ? 1.8 : 1.7
+                    color: dockRoot.pinned ? Theme.accent : Theme.dockFg
+                    opacity: dockRoot.pinned || pinHover.hovered ? 1.0 : (Theme.light ? 0.72 : 0.45)
+                    rotation: dockRoot.pinned ? 0 : 45
+                    Behavior on rotation { NumberAnimation { duration: Theme.d(300); easing.bezierCurve: Theme.spring } }
+                }
+                Rectangle {
+                    objectName: "videoCover"
+                    property real coverRadius: 7
+                    readonly property bool on: pinHover.hovered
+                    x: (pinBtn.width - width) / 2
+                    y: 38
+                    width: pinTip.implicitWidth + 18
+                    height: pinTip.implicitHeight + 10
+                    radius: 7
+                    color: Theme.popover
+                    border.width: 1
+                    border.color: Theme.light ? Theme.dockBorder : Theme.stroke2
+                    opacity: on ? 1 : 0
+                    visible: opacity > 0
+                    Behavior on opacity { NumberAnimation { duration: Theme.d(150) } }
+                    Text {
+                        id: pinTip
+                        anchors.centerIn: parent
+                        text: dockRoot.pinned ? qsTr("自动隐藏") : qsTr("始终显示")
+                        color: Theme.t1
+                        font.family: Theme.fontUi
+                        font.pixelSize: 11
+                    }
+                }
+                HoverHandler { id: pinHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler {
+                    id: pinTap
+                    gesturePolicy: TapHandler.WithinBounds
+                    onTapped: dockRoot.requestTogglePin()
+                }
+            }
+
+            Rectangle { implicitWidth: 1; implicitHeight: 16; color: Theme.tint(0.14) }
 
             // .dock .logo: 40x30, returns to the empty state.
             // M3: background .2s, :active scale .9 over .4s --spring.

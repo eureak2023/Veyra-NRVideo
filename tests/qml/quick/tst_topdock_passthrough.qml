@@ -45,8 +45,10 @@ Item {
         pinned: true
         property string lastPage: ""
         property int minimizeCount: 0
+        property int pinToggles: 0
         onRequestPage: p => lastPage = p
         onRequestMinimize: minimizeCount++
+        onRequestTogglePin: pinToggles++
     }
 
     TestCase {
@@ -59,6 +61,7 @@ Item {
             behindMouse.clicks = 0
             dock.lastPage = ""
             dock.minimizeCount = 0
+            dock.pinToggles = 0
             dock.opened = true
             dock.pinned = true
             wait(20)
@@ -82,6 +85,21 @@ Item {
             compare(behindSeg.pickedCount, 0, "sweeping clicks across TopDock must never hit VSeg behind it")
             compare(behindMouse.clicks, 0, "sweeping clicks across TopDock must never hit MouseArea behind it")
             verify(dock.lastPage.length > 0 || dock.minimizeCount > 0, "TopDock own controls must still respond")
+        }
+
+        function test_pin_button_is_leftmost_and_toggles() {
+            tryVerify(() => Math.abs(dock.barY - 8) < 2, 1000)
+            const pin = findChild(dock, "dock-pin")
+            verify(pin !== null, "the dock has a pin button")
+            // Leftmost: no other dock control starts left of it.
+            const pinX = pin.mapToItem(dock, 0, 0).x
+            for (const name of ["window-min", "window-max", "window-close"]) {
+                const other = findChild(dock, name)
+                verify(other !== null && other.mapToItem(dock, 0, 0).x > pinX, name + " is right of the pin")
+            }
+            mouseClick(pin)
+            compare(dock.pinToggles, 1, "a click on the pin asks to toggle the pinned dock")
+            compare(dock.lastPage, "", "the pin does not change the page")
         }
     }
 }

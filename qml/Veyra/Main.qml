@@ -507,11 +507,17 @@ Window {
         locked: root.fullLocked
         forcedTip: root.test.tip !== undefined ? root.test.tip : ""
         opened: pinned
-        // In fullscreen only the picture is on screen, so another page (专业 above all)
-        // would change nothing visible: leave fullscreen first, as the pill's menu does.
+        // In fullscreen only the picture is on screen, so another page would change
+        // nothing visible: leave fullscreen first, as the pill's menu does. The Pro
+        // page is the exception: it opens over the fullscreen picture.
         onRequestPage: p => {
+            if (root.showProInFullscreen(p)) return
             if (root.fullscreen && root.goPageTarget(p) !== root.page) root.toggleFullscreen()
             root.goPage(p)
+        }
+        onRequestTogglePin: {
+            veyra.setPreference("dockPinned", !dock.pinned)
+            veyra.logUi("ui-dock", "pinned=" + (veyra.preferences.dockPinned === true))
         }
         onRequestMinimize: root.showMinimized()
         onRequestMaximize: root.toggleMaximized()
@@ -604,6 +610,15 @@ Window {
             switchPageInstantly(target)
         }
         quickPanel = true
+    }
+    // Pro (list or node) picked while fullscreen: keep fullscreen and show the Pro page
+    // over the picture (the quick panel, as the Home key does) instead of shrinking
+    // the window. Returns false for any other page or outside fullscreen.
+    function showProInFullscreen(p) {
+        const target = goPageTarget(p)
+        if (!fullscreen || (target !== "pro" && target !== "node")) return false
+        if (!quickPanel) toggleQuickPanel()
+        return true
     }
     function closeQuickPanel() {
         quickPanel = false
@@ -1172,7 +1187,7 @@ Window {
                                                      && root.leavingPage === "" && dialogs.dialog === ""
                                                      && root.visibility !== Window.Minimized
                                                      && (root.cineControls || fullBar.hovered || fullBar.menuOpen || fullBar.interacting || root.test.fullBar === "shown"))
-        onRequestPage: p => { if (root.fullscreen) root.toggleFullscreen(); root.goPage(p) }
+        onRequestPage: p => { if (root.showProInFullscreen(p)) return; if (root.fullscreen) root.toggleFullscreen(); root.goPage(p) }
         onRequestDialog: k => dialogs.open(k)
         onRequestFullscreen: root.toggleFullscreen()
         onRequestLock: root.toggleLock()
@@ -1234,7 +1249,10 @@ Window {
     Shortcut {
         sequence: veyra.shortcuts.toggleMode
         enabled: dialogs.dialog === "" && !root.capturingShortcut && !(root.keyInFocusChain && String(sequence).toLowerCase() === "tab")
-        onActivated: root.goPage(root.page === "min" ? "pro" : "min")
+        onActivated: {
+            const next = root.page === "min" ? "pro" : "min"
+            if (!root.showProInFullscreen(next)) root.goPage(next)
+        }
     }
     Shortcut { sequences: ["F11", "Alt+Return", "Alt+Enter"]; onActivated: root.toggleFullscreen() }
     Shortcut {
