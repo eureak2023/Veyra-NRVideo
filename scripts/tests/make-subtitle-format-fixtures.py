@@ -94,6 +94,11 @@ for name, text in texts.items():
 (root/'sami.sami').write_bytes((root/'sami.smi').read_bytes())
 # Korean SAMI as most legacy files are: CP949 (EUC-KR), no BOM, an English class
 # first and HTML in the text. The Korean class is chosen and decoded.
+# SubRip with HTML-like markup and an ASS position block, as fan-made SRT files carry.
+(root/'tags.srt').write_text(
+    '1\n00:00:01,000 --> 00:00:03,000\n<font color="#ffff00" face="Gulim">First</font> &amp; <i>Two</i>\n'
+    '<ruby>漢<rt>かん</rt></ruby>字\n\n'
+    '2\n00:00:05,000 --> 00:00:07,000\n{\\an8}<b>Second</b>\n', encoding='utf8', newline='\n')
 (root/'sami-ko-cp949.smi').write_bytes((
     '<SAMI>\r\n<HEAD><STYLE TYPE="text/css"><!--\r\nP { font-size:20pt; }\r\n'
     '.ENCC { Name:English; lang:en-US; SAMIType:CC; }\r\n.KRCC { Name:Korean; lang:ko-KR; SAMIType:CC; }\r\n'

@@ -186,6 +186,66 @@ std::wstring cleanAssText(const std::wstring& raw,int& alignOverride,double& pos
     return trim(out);
 }
 
+// SubRip text often carries HTML-like markup (<font color=..>, <i>, <b>, <u>, <ruby>)
+// and ASS override blocks ({\an8}). The overlay draws plain text, so the markup is
+// removed instead of being shown: ruby readings (<rt>..</rt>) are dropped with their
+// text, other tags keep their text, {..} blocks are dropped except that \anN still
+// places the cue, and the common HTML entities are decoded. Line breaks stay.
+std::wstring cleanSrtText(const std::wstring& raw,int& alignOverride){
+    std::wstring out;out.reserve(raw.size());
+    for(size_t i=0;i<raw.size();){
+        const wchar_t c=raw[i];
+        if(c==L'<'&&i+1<raw.size()&&(std::iswalpha(raw[i+1])||raw[i+1]==L'/')){
+            const auto close=raw.find(L'>',i);
+            if(close==std::wstring::npos){out.push_back(c);++i;continue;}
+            const auto tag=lower(raw.substr(i+1,close-i-1));
+            if(tag==L"rt"||tag.starts_with(L"rt ")){
+                const auto end=lower(raw).find(L"</rt>",close);
+                i=end==std::wstring::npos?close+1:end+5;
+                continue;
+            }
+            i=close+1;
+            continue;
+        }
+        if(c==L'{'){
+            const auto close=raw.find(L'}',i);
+            if(close!=std::wstring::npos&&close>i+1&&raw[i+1]==L'\\'){
+                const auto block=raw.substr(i,close-i+1);
+                const auto an=block.find(L"\\an");
+                if(an!=std::wstring::npos&&an+3<block.size()&&block[an+3]>=L'1'&&block[an+3]<=L'9')alignOverride=block[an+3]-L'0';
+                i=close+1;
+                continue;
+            }
+        }
+        if(c==L'&'){
+            const auto semi=raw.find(L';',i);
+            if(semi!=std::wstring::npos&&semi-i<=6){
+                const auto entity=lower(raw.substr(i+1,semi-i-1));
+                wchar_t decoded=0;
+                if(entity==L"amp")decoded=L'&';
+                else if(entity==L"lt")decoded=L'<';
+                else if(entity==L"gt")decoded=L'>';
+                else if(entity==L"nbsp")decoded=L' ';
+                else if(entity==L"quot")decoded=L'"';
+                else if(entity==L"apos")decoded=L'\'';
+                if(decoded){out.push_back(decoded);i=semi+1;continue;}
+            }
+        }
+        out.push_back(c);
+        ++i;
+    }
+    // A line that held only markup leaves nothing behind.
+    std::wstring result,line;
+    std::wistringstream lines(out);
+    while(std::getline(lines,line)){
+        line=trim(line);
+        if(line.empty())continue;
+        if(!result.empty())result.push_back(L'\n');
+        result+=line;
+    }
+    return result;
+}
+
 SubtitleTrack parseSrt(const std::wstring& data,const std::wstring& name){
     SubtitleTrack track;track.name=name;track.codec=L"SubRip";
     track.styles.push_back(SubtitleStyle{});
@@ -202,7 +262,7 @@ SubtitleTrack parseSrt(const std::wstring& data,const std::wstring& name){
             if(!cue.text.empty())cue.text+=L'\n';
             cue.text+=line;
         }
-        cue.text=trim(cue.text);
+        cue.text=cleanSrtText(cue.text,cue.alignOverride);
         if(cue.end>cue.begin&&!cue.text.empty())track.cues.push_back(std::move(cue));
     }
     return track;

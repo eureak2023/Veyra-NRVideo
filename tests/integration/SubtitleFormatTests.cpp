@@ -39,6 +39,14 @@ int wmain(int argc,wchar_t** argv){
             check(korean.cues[1].text==L"두 번째","CP949 SAMI: second Korean cue");
         }
     }
+    {
+        std::wcout<<L"FORMAT tags.srt\n";
+        const auto tagged=loadSubtitleFile((root/L"tags.srt").wstring());times(tagged);
+        if(tagged.cues.size()==2){
+            check(tagged.cues[0].text==L"First & Two\n漢字","SRT markup removed: font, italics, ruby reading, entity");
+            check(tagged.cues[1].text==L"Second"&&tagged.cues[1].alignOverride==8,"SRT {\\an8} block places the cue at the top");
+        }
+    }
     const auto unicode=loadSubtitleFile((root/L"中文 路径.srt").wstring());times(unicode);
     check(unicode.usable()&&unicode.cues[0].text==L"中文，第一行\nEnglish, second line","Unicode content and path retained");
     const auto sniffed=loadSubtitleFile((root/L"字幕.txt").wstring());
