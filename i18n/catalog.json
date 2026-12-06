@@ -4776,7 +4776,7 @@
     },
     {
       "zh": "MP4 · MKV · 图片",
-      "src": "qml/CineBar.qml",
+      "src": "qml/HomePage.qml",
       "zh-TW": "MP4 · MKV · 圖片",
       "en": "MP4 · MKV · images",
       "ja": "MP4 · MKV · 画像",
@@ -33953,7 +33953,7 @@
     },
     {
       "zh": "播放地址…",
-      "src": "qml/CineBar.qml",
+      "src": "qml/HomePage.qml",
       "zh-TW": "播放位址…",
       "en": "Open media URL…",
       "ja": "URL を開く…",
@@ -45766,20 +45766,6 @@
       "pt-BR": "Equilíbrio entre visual e fluidez: SR 4K + 1 camada NR desempenho + FG 2X",
       "ru": "Баланс качества и плавности: 4K SR + 1 слой NR (произв.) + FG 2X",
       "tr": "Dengeli görüntü ve akıcılık: 4K SR + 1 Performans NR katmanı + 2X kare üretimi"
-    },
-    {
-      "zh": "画质与采集速查指南",
-      "src": "qml/ProPage.qml",
-      "zh-TW": "畫質與採集速查指南",
-      "en": "Picture & Capture Quick Guide",
-      "ja": "画質・キャプチャ早見ガイド",
-      "ko": "화질 및 캡처 빠른 가이드",
-      "es": "Guía rápida de imagen y captura",
-      "fr": "Guide rapide image et capture",
-      "de": "Bild- & Capture-Kurzanleitung",
-      "pt-BR": "Guia rápido de imagem e captura",
-      "ru": "Краткий гид по качеству и захвату",
-      "tr": "Görüntü ve Yakalama Hızlı Kılavuzu"
     },
     {
       "zh": "画质微调",
@@ -57722,34 +57708,6 @@
       "pt-BR": "Carrega os valores recomendados para o estilo atual",
       "ru": "Загрузить рекомендуемые защитные значения для стиля",
       "tr": "Geçerli stil için önerilen koruma değerlerini yükle"
-    },
-    {
-      "zh": "载入片源",
-      "src": "qml/CineBar.qml",
-      "zh-TW": "載入片源",
-      "en": "Load source",
-      "ja": "ソースを読み込む",
-      "ko": "입력 불러오기",
-      "es": "Cargar fuente",
-      "fr": "Charger la source",
-      "de": "Quelle laden",
-      "pt-BR": "Carregar fonte",
-      "ru": "Загрузить источник",
-      "tr": "Kaynağı yükle"
-    },
-    {
-      "zh": "载入片源…",
-      "src": "qml/CineBar.qml",
-      "zh-TW": "載入片源…",
-      "en": "Load source...",
-      "ja": "ソースを開く…",
-      "ko": "소스 불러오기…",
-      "es": "Cargar fuente…",
-      "fr": "Charger une source…",
-      "de": "Quelle laden…",
-      "pt-BR": "Carregar fonte…",
-      "ru": "Открыть источник…",
-      "tr": "Kaynak yükle..."
     },
     {
       "zh": "输入",

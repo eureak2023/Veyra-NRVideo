@@ -29,7 +29,7 @@ Rectangle {
     // Set by FullscreenBar so upward menus stay within the floating window headroom.
     property real menuBottomLimit: -1
     readonly property bool menuOpen: presetMenu.visible || ccMenu.visible || audioMenu.visible
-                                  || loadMenu.visible || moreMenu.visible || playbackRate.menuOpen
+                                  || moreMenu.visible || playbackRate.menuOpen
     readonly property bool hovered: barHover.hovered
     readonly property bool compact: width < 680
     readonly property bool narrowWorkspace: width < 520
@@ -677,7 +677,7 @@ Rectangle {
                     objectName: "cine-more"
                     glyph: "more"
                     tip: qsTr("更多操作")
-                    active: moreMenu.visible || loadMenu.visible
+                    active: moreMenu.visible
                     onTapped: moreMenu.openAt(moreBtn, "up")
                 }
 
@@ -741,7 +741,9 @@ Rectangle {
         title: qsTr("更多操作")
         items: {
             const list = [
-                { label: qsTr("载入片源…"), icon: "folder", act: "load" },
+                // Video files only in this build: opens the file dialog directly (the
+                // former source submenu also offered a media URL).
+                { label: qsTr("打开视频"), icon: "folder", act: "file" },
                 { label: qsTr("播放列表"), icon: "list", act: "playlist" },
                 { label: qsTr("旋转画面 90°"), note: veyra.previewRotation ? (veyra.previewRotation + "°") : "", icon: "rotatecw", act: "rotate" },
                 { sep: true },
@@ -759,7 +761,7 @@ Rectangle {
         }
         onPicked: (i, o) => {
             switch (o.act) {
-            case "load": Qt.callLater(() => loadMenu.openAt(moreBtn, "up")); break
+            case "file": veyra.openFileDialog(); break
             case "playlist": bar.requestPlaylist(); break
             case "rotate": veyra.previewRotation = (veyra.previewRotation + 90) % 360; break
             case "pro": bar.requestPage("pro"); break
@@ -768,23 +770,6 @@ Rectangle {
             case "set": bar.requestPage("set"); break
             case "lock": bar.requestLock(); break
             case "hide": bar.requestHide(); break
-            }
-        }
-    }
-
-    VMenu {
-        id: loadMenu
-        objectName: "cine-load-menu"
-        aboveLimit: bar.menuBottomLimit
-        title: qsTr("载入片源")
-        items: [
-            { label: qsTr("打开视频"), note: qsTr("MP4 · MKV · 图片"), icon: "folder", act: "file" },
-            { label: qsTr("播放地址…"), note: "HTTP · HTTPS · RTSP", icon: "cast", act: "network" }
-        ]
-        onPicked: (i, o) => {
-            switch (o.act) {
-            case "file": veyra.openFileDialog(); break
-            case "network": veyra.openNetworkDialog(); break
             }
         }
     }

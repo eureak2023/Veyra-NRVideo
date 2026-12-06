@@ -676,12 +676,6 @@ VPage {
                 onClicked: root.requestControllerPanel()
             }
             VButton {
-                objectName: "pro-guide"
-                icon: true; ghost: true; iconName: "info"
-                tip: qsTr("画质与采集速查指南")
-                onClicked: root.requestGuide()
-            }
-            VButton {
                 objectName: "pro-autotune"
                 iconName: "sparkles"
                 text: head.compactActions ? "" : qsTr("自动配置")
