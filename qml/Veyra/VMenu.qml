@@ -88,6 +88,17 @@ Popup {
         positionAtAnchor()
         open()
     }
+    // For a button that opens this menu: a second press on it closes the menu.
+    // The press itself already closes it (CloseOnPressOutside) before the button's
+    // tap arrives, so a tap on the same anchor right after that close does not
+    // reopen it - which made the menu look impossible to close from its button.
+    property Item lastHiddenAnchor: null
+    property double lastHiddenAt: 0
+    function toggleAt(anchor, place) {
+        if (visible) { close(); return }
+        if (anchor === lastHiddenAnchor && Date.now() - lastHiddenAt < 400) return
+        openAt(anchor, place)
+    }
     onHeightChanged: if (visible && anchorItem) positionAtAnchor()
     onWidthChanged: if (visible && anchorItem) positionAtAnchor()
     Connections {
@@ -133,7 +144,7 @@ Popup {
         pickTimer.restart()
     }
     function pickKey() { if (keyIndex >= 0 && keyIndex < items.length) pick(keyIndex) }
-    onAboutToHide: { motion.opening = false; motion.landed = false }
+    onAboutToHide: { motion.opening = false; motion.landed = false; lastHiddenAnchor = anchorItem; lastHiddenAt = Date.now() }
 
     parent: Overlay.overlay
     padding: 0

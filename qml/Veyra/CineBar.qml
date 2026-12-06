@@ -636,14 +636,14 @@ Rectangle {
                     HoverHandler { id: presetHover; cursorShape: Qt.PointingHandCursor }
                     ToolTip.visible: presetHover.hovered && !bar.menuOpen
                     ToolTip.text: presetLabel.truncated ? veyra.currentPresetName : qsTr("切换画质预设")
-                    TapHandler { id: presetTap; gesturePolicy: TapHandler.WithinBounds; onTapped: presetMenu.openAt(presetPill, "up") }
+                    TapHandler { id: presetTap; gesturePolicy: TapHandler.WithinBounds; onTapped: presetMenu.toggleAt(presetPill, "up") }
                 }
 
                 BarIconBtn {
                     glyph: "cc"
                     tip: qsTr("字幕")
                     active: veyra.subtitlePrimary >= 0 || veyra.gameSubEnabled === true
-                    onTapped: ccMenu.openAt(this, "up")
+                    onTapped: ccMenu.toggleAt(this, "up")
                 }
 
                 BarIconBtn {
@@ -651,7 +651,7 @@ Rectangle {
                     glyph: audioMenu.captureSource ? "vol" : "music"
                     tip: audioMenu.buttonLabel
                     warn: audioMenu.monitorOff
-                    onTapped: audioMenu.openAt(this, "up")
+                    onTapped: audioMenu.toggleAt(this, "up")
                 }
 
                 PlaybackRateButton {
@@ -678,7 +678,7 @@ Rectangle {
                     glyph: "more"
                     tip: qsTr("更多操作")
                     active: moreMenu.visible
-                    onTapped: moreMenu.openAt(moreBtn, "up")
+                    onTapped: moreMenu.toggleAt(moreBtn, "up")
                 }
 
                 BarIconBtn {

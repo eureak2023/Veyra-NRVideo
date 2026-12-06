@@ -9,6 +9,13 @@ Item {
     width: 900; height: 600
     Item { id: anchor; x: root.width - 24; y: root.height - 24; width: 1; height: 1 }
     VMenu { id: menu; title: "Long context menu" }
+    // A bar button that opens a menu: pressing it again must close the menu.
+    Rectangle {
+        id: toggleButton
+        x: 400; y: 500; width: 40; height: 30
+        TapHandler { onTapped: toggleMenu.toggleAt(toggleButton, "up") }
+    }
+    VMenu { id: toggleMenu; title: "More"; items: [{ label: "Open video", act: "file" }, { label: "Settings", act: "set" }] }
     VSelect {
         id: warningSelect; x: 12; y: 220; width: 250
         value: "MJPEG（不建议使用）"
@@ -41,6 +48,21 @@ Item {
         name: "MenuAndRowLayout"
         when: windowShown
         function cleanup() { menu.close() }
+        function test_button_toggles_its_menu() {
+            mouseClick(toggleButton)
+            tryVerify(() => toggleMenu.visible)
+            // The press closes the menu (outside it) before the button's tap: the
+            // tap must not open it again.
+            mouseClick(toggleButton)
+            tryCompare(toggleMenu, "visible", false)
+            wait(150)
+            compare(toggleMenu.visible, false)
+            wait(400)
+            mouseClick(toggleButton)
+            tryVerify(() => toggleMenu.visible)
+            toggleMenu.close()
+            tryCompare(toggleMenu, "visible", false)
+        }
         function test_compact_selection_keeps_full_menu_labels() {
             compare(fgSelect.height, 30)
             compare(fgSelect.valueColor, Theme.warn)
