@@ -138,8 +138,9 @@ private:
     std::vector<RecentEntry> recent_;
     CaptureSession captureSession_{};
     bool reducedMotion_ = false;
-    // A fresh install opens on the simple player; a page the user saved still wins.
-    std::wstring defaultPage_ = L"min";
+    // A fresh install opens on Home (the source cards and recent files); a page the
+    // user saved still wins.
+    std::wstring defaultPage_ = L"home";
     std::wstring error_;
     std::filesystem::path preferencesPath() const;
     void noteRecent(RecentEntry entry);

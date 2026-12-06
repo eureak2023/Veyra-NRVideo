@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Scope of this fork
 
-This fork is a **video player first**: the app opens on the simple player page (`min`, `MinimalPage.qml`) and files opened from home play there.
+This fork is a **video player first**: the app opens on Home (`home`, `HomePage.qml`: source cards, resume, recent files; default of `PlayerUiFacade::defaultPage_`) and files opened from Home play on the simple player page (`min`, `MinimalPage.qml`).
 
 PS5 (Chiaki remote play), Xbox streaming and **capture-card** input are **not needed** here. Build with `VEYRA_ENABLE_REMOTEPLAY=OFF` and `VEYRA_ENABLE_XBOX=OFF` (both already default OFF), skip their Chiaki/libdatachannel dependencies, and don't spend effort on `remoteplay` / `xbox` / capture-card code, tests or acceptance scripts (`scripts/ui-check/xbox-*.qml` are expected to fail now). Their UI entry points are hidden (home cards, home "resume" row for those kinds, source menus in Minimal/Pro/Node/CineBar, PS5/Xbox settings sections, capture-card steps of the onboarding guide), but the code is kept, not deleted — don't remove it unless asked. Capture-card *code* still feeds shared engine paths (colour, audio, pacing), so don't rip it out of the engine.
 
