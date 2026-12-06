@@ -512,6 +512,7 @@ Window {
         // page is the exception: it opens over the fullscreen picture.
         onRequestPage: p => {
             if (root.showProInFullscreen(p)) return
+            if (root.keepsFullscreen(p)) { root.goPage(p); return }
             if (root.fullscreen && root.goPageTarget(p) !== root.page) root.toggleFullscreen()
             root.goPage(p)
         }
@@ -619,6 +620,14 @@ Window {
         if (!fullscreen || (target !== "pro" && target !== "node")) return false
         if (!quickPanel) toggleQuickPanel()
         return true
+    }
+    // Settings picked while fullscreen: stay fullscreen and show Settings over the
+    // whole screen (the pages layer is shown in fullscreen for "set"); going back
+    // from Settings to the simple player keeps fullscreen too.
+    function keepsFullscreen(p) {
+        if (!fullscreen) return false
+        const target = goPageTarget(p)
+        return target === "set" || (page === "set" && target === "min")
     }
     function closeQuickPanel() {
         quickPanel = false
@@ -750,7 +759,7 @@ Window {
     // Also consumed by the native video HWND: a QML cursor alone cannot hide
     // the class cursor of the foreign child window under a stationary pointer.
     readonly property bool fullscreenCursorHidden: fullscreen && (!fullControls || fullLocked)
-        && !quickPanelShown && dialogs.dialog === ""
+        && !quickPanelShown && dialogs.dialog === "" && page !== "set"
     function pointerActivity() {
         if (fullscreen) {
             if (fullLocked || root.test.fullBar === "hidden") return
@@ -1216,12 +1225,17 @@ Window {
         // Windowed cinema: floats 14px inside the picture's bottom edge, matching fullscreen.
         cinema: root.cinema && !root.fullscreen
         pictureBottom: root.maximized ? root.height : root.pictureHeight
-        shown: dialogs.dialog === "" && !root.ps5InputLocked && !veyra.moonlightCaptured && !root.onboardingActive && veyra.hasSource && !screenCrop.editing && !root.pillHidden && (root.fullscreen ? root.fullControls && !root.fullLocked
+        shown: dialogs.dialog === "" && !root.ps5InputLocked && !veyra.moonlightCaptured && !root.onboardingActive && veyra.hasSource && !screenCrop.editing && !root.pillHidden && (root.fullscreen ? root.fullControls && !root.fullLocked && root.page !== "set"
                                                    : root.cinema && root.shownPage === "min"
                                                      && root.leavingPage === "" && dialogs.dialog === ""
                                                      && root.visibility !== Window.Minimized
                                                      && (root.cineControls || fullBar.hovered || fullBar.menuOpen || fullBar.interacting || root.test.fullBar === "shown"))
-        onRequestPage: p => { if (root.showProInFullscreen(p)) return; if (root.fullscreen) root.toggleFullscreen(); root.goPage(p) }
+        onRequestPage: p => {
+            if (root.showProInFullscreen(p)) return
+            if (root.keepsFullscreen(p)) { root.goPage(p); return }
+            if (root.fullscreen) root.toggleFullscreen()
+            root.goPage(p)
+        }
         onRequestDialog: k => dialogs.open(k)
         onRequestFullscreen: root.toggleFullscreen()
         onRequestLock: root.toggleLock()
