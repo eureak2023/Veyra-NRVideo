@@ -1810,14 +1810,8 @@ Window {
         }
         if (root.test.menu !== undefined) testMenuTimer.start()
         if (root.test.fullBar !== undefined) testFullTimer.start()
-        const activePalette = (veyra.preferences.palette === "light" || veyra.preferences.palette === "dusk")
-                              ? veyra.preferences.palette : "classic"
-        if (veyra.preferences.introAnimation !== false
-                && !veyra.reducedMotion && root.page === "home" && Object.keys(root.test).length === 0) {
-            root.introPalette = activePalette
-            homePage.introHold = true
-            introLoader.active = true
-        }
+        // The startup logo intro is not played in this build (user request): Home is
+        // shown at once. The intro components stay unused below.
     }
 
     // Startup music plays once, continuing after the intro or without it. Media-open

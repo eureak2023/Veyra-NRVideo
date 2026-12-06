@@ -2986,14 +2986,10 @@ VPage {
                 ? [{ label: (veyra.isCapture ? qsTr("采集卡 · ") : "") + veyra.sourceName, note: veyra.sourceSummary,
                      checked: true, icon: "video", act: "" }] : [])
             .concat([{ label: qsTr("打开文件…"), icon: "folder", act: "file" },
-                { label: qsTr("播放地址…"), icon: "cast", act: "network" },
-                     { label: qsTr("PC 串流…"), icon: "cast", act: "moonlight" },
-                     { label: qsTr("屏幕捕获…"), icon: "monitor", act: "screen" }])
+                { label: qsTr("播放地址…"), icon: "cast", act: "network" }])
         onPicked: (i, o) => {
             if (o.act === "file") veyra.openFileDialog()
             else if (o.act === "network") veyra.openNetworkDialog()
-            else if (o.act === "moonlight") veyra.openMoonlightDialog()
-            else if (o.act === "screen") veyra.openScreenCaptureDialog()
         }
     }
     // The design puts 另存为 / 管理 in the professional page's preset menu.

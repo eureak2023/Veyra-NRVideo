@@ -144,8 +144,7 @@ VPage {
             }
         }
 
-        // .hello: .h1 plus a muted line. The line asks for a coffee; the whole of it
-        // opens the sponsor section of 设置.
+        // .hello: the title. The sponsor line under it is removed in this build.
         ColumnLayout {
             id: hello
             Layout.alignment: Qt.AlignHCenter
@@ -162,48 +161,6 @@ VPage {
                 font.pixelSize: Theme.fsH1
                 font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
             }
-            Item {
-                id: sponsorLine
-                objectName: "home-sponsor"
-                Layout.alignment: Qt.AlignHCenter
-                opacity: root.introHold ? 0 : 1
-                Behavior on opacity { NumberAnimation { duration: Theme.d(260) } }
-                implicitWidth: sponsorRow.implicitWidth
-                implicitHeight: sponsorRow.implicitHeight
-                Row {
-                    id: sponsorRow
-                    spacing: 5
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("本软件开源免费，如果对你有帮助，你可以 →")
-                        color: sponsorHover.hovered ? Theme.t1 : Theme.t2
-                        font.family: Theme.fontUi
-                        font.pixelSize: Theme.fsBody
-                    }
-                    VIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: "coffee"
-                        size: 14
-                        color: Theme.accent
-                    }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("请作者喝杯咖啡")
-                        color: Theme.accent
-                        font.family: Theme.fontUi
-                        font.pixelSize: Theme.fsBody
-                        font.weight: Font.Medium
-                        font.underline: sponsorHover.hovered
-                    }
-                }
-                HoverHandler { id: sponsorHover; cursorShape: Qt.PointingHandCursor }
-                TapHandler {
-                    onTapped: {
-                        veyra.logUi("ui-sponsor", "home link")
-                        root.requestSponsor()
-                    }
-                }
-            }
         }
 
         VButton {
@@ -213,12 +170,15 @@ VPage {
             onClicked: veyra.showPlaylist()
         }
 
-        // .srcgrid: 164px cards, gap 12. Video file, PC streaming and screen capture only:
-        // capture-card, PS5 and Xbox entries are not offered in this build (516 wide).
+        // .srcgrid: 164px cards, gap 12. Video files only: capture-card, PS5, Xbox, PC
+        // streaming and screen-capture entries are not offered in this build.
         Flow {
             id: srcGrid
             Layout.alignment: Qt.AlignHCenter
-            readonly property int cardCount: 3
+            readonly property int cardCount: 1
+            // The resume and recent rows keep the width three cards had (516), so a
+            // single card does not shrink them to 164 px.
+            readonly property real rowWidth: Math.min(516, root.width - 48)
             Layout.preferredWidth: Math.min(cardCount * 164 + (cardCount - 1) * 12, root.width - 48)
             spacing: root.compact ? 8 : 12
             readonly property int cardWidth: root.compact
@@ -230,17 +190,13 @@ VPage {
             // landing during the rebuild was lost (field report 2026-10-02).
             function cardSub(act) {
                 switch (act) {
-                case "file": return qsTr("MP4 · MKV · 图片")
-                case "moonlight": return veyra.moonlight && veyra.moonlight.state.lastLabel ? veyra.moonlight.state.lastLabel : qsTr("Sunshine 主机")
-                default: return qsTr("窗口或显示器")
+                default: return qsTr("MP4 · MKV · 图片")
                 }
             }
             Repeater {
                 id: sourceCards
                 model: [
-                    { glyph: "folder", title: qsTr("打开视频"), act: "file" },
-                    { glyph: "cast", title: qsTr("PC 串流"), act: "moonlight" },
-                    { glyph: "monitor", title: qsTr("屏幕捕获"), act: "screen" }
+                    { glyph: "folder", title: qsTr("打开视频"), act: "file" }
                 ]
                 // The layout owns the slot's position, so the card inside it is free to
                 // move its own y for the hover lift (a y set on a layout child is
@@ -382,11 +338,12 @@ VPage {
             id: resume
             objectName: "home-resume"
             Layout.alignment: Qt.AlignHCenter
-            // The last source actually used: capture card, PS5 or screen capture.
+            // The last source actually used.
             readonly property var last: veyra.lastSource
-            // Capture-card, PS5 and Xbox sessions are not offered in this build.
-            visible: last.kind !== undefined && last.kind !== "capture" && last.kind !== "ps5" && last.kind !== "xbox"
-            implicitWidth: srcGrid.width
+            // Capture-card, PS5, Xbox, PC streaming and screen-capture sessions are not
+            // offered in this build.
+            visible: last.kind !== undefined && ["capture", "ps5", "xbox", "moonlight", "screen"].indexOf(last.kind) < 0
+            implicitWidth: srcGrid.rowWidth
             implicitHeight: 54
             radius: 14
             border.width: 1
@@ -450,7 +407,7 @@ VPage {
         Item {
             id: recentBlock
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: srcGrid.width
+            Layout.preferredWidth: srcGrid.rowWidth
             implicitHeight: recent.height
             Layout.preferredHeight: implicitHeight
             visible: veyra.recentFiles.length > 0

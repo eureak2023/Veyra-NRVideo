@@ -39,24 +39,22 @@ Item {
             if (fixture.Window.window) fixture.Window.window.requestActivate()
         }
 
-        function test_file_and_screen() {
+        function test_file_only() {
             shell.show()
             shell.requestActivate()
             tryVerify(() => testWindowKeys.focused(shell))
-            // Capture-card, PS5 and Xbox cards are not offered in this build.
-            verify(!findChild(page, "home-source-capture"))
-            verify(!findChild(page, "home-source-ps5"))
-            verify(!findChild(page, "home-source-xbox"))
+            // Only video files: capture-card, PS5, Xbox, PC streaming and screen-capture
+            // cards are not offered in this build.
+            for (const act of ["capture", "ps5", "xbox", "moonlight", "screen"])
+                verify(!findChild(page, "home-source-" + act), act)
             const file = findChild(page, "home-source-file")
-            const screen = findChild(page, "home-source-screen")
-            verify(!!file && !!screen)
-            verify(file.activeFocusOnTab && screen.activeFocusOnTab)
+            verify(!!file && file.activeFocusOnTab)
             file.forceActiveFocus()
             verify(testWindowKeys.press(Qt.Key_Space))
             compare(veyra.homeOpenAction, "file")
-            screen.forceActiveFocus()
+            veyra.homeOpenAction = ""
             verify(testWindowKeys.press(Qt.Key_Return))
-            compare(veyra.homeOpenAction, "screen")
+            compare(veyra.homeOpenAction, "file")
         }
     }
 }

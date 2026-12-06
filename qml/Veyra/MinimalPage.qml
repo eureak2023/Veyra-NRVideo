@@ -153,14 +153,10 @@ VPage {
         objectName: "min-source-menu"
         title: qsTr("片源")
         items: [{ label: qsTr("打开文件…"), icon: "folder", act: "file" },
-                { label: qsTr("播放地址…"), icon: "cast", act: "network" },
-                { label: qsTr("PC 串流…"), icon: "cast", act: "moonlight" },
-                { label: qsTr("屏幕捕获…"), icon: "monitor", act: "screen" }]
+                { label: qsTr("播放地址…"), icon: "cast", act: "network" }]
         onPicked: (i, o) => {
             if (o.act === "file") veyra.openFileDialog()
             else if (o.act === "network") veyra.openNetworkDialog()
-            else if (o.act === "moonlight") veyra.openMoonlightDialog()
-            else if (o.act === "screen") veyra.openScreenCaptureDialog()
         }
     }
     readonly property bool sourceMenuOpen: sourceMenu.visible

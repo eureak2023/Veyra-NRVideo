@@ -779,16 +779,12 @@ Rectangle {
         title: qsTr("载入片源")
         items: [
             { label: qsTr("打开视频"), note: qsTr("MP4 · MKV · 图片"), icon: "folder", act: "file" },
-            { label: qsTr("播放地址…"), note: "HTTP · HTTPS · RTSP", icon: "cast", act: "network" },
-            { label: qsTr("PC 串流"), note: qsTr("Sunshine 主机"), icon: "cast", act: "moonlight" },
-            { label: qsTr("屏幕捕获"), note: qsTr("窗口或显示器"), icon: "monitor", act: "screen" }
+            { label: qsTr("播放地址…"), note: "HTTP · HTTPS · RTSP", icon: "cast", act: "network" }
         ]
         onPicked: (i, o) => {
             switch (o.act) {
             case "file": veyra.openFileDialog(); break
             case "network": veyra.openNetworkDialog(); break
-            case "moonlight": veyra.openMoonlightDialog(); break
-            case "screen": veyra.openScreenCaptureDialog(); break
             }
         }
     }

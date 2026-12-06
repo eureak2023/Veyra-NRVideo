@@ -214,16 +214,6 @@ VPage {
                                 onPicked: id => veyra.setPreference("palette", id)
                             }
                         }
-                        // Each palette has its own startup intro (ClassicIntro / LightIntro / DuskIntro).
-                        VRow {
-                            label: qsTr("启动动画")
-                            hint: qsTr("打开软件时播放对应配色的开启动画，单击或按任意键可跳过")
-                            VSwitch {
-                                objectName: "set-intro"
-                                checked: veyra.preferences.introAnimation !== false
-                                onToggled: checked => veyra.setPreference("introAnimation", checked)
-                            }
-                        }
                         // This saved switch controls future launches. The corner button
                         // stops only the current launch and leaves this preference intact.
                         VRow {

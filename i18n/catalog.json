@@ -5574,7 +5574,7 @@
     },
     {
       "zh": "PC 串流",
-      "src": "qml/CineBar.qml",
+      "src": "qml/PcSourceDialog.qml",
       "zh-TW": "PC 串流",
       "en": "PC streaming",
       "ja": "PC ストリーミング",
@@ -5599,20 +5599,6 @@
       "pt-BR": "PC Transmissão · %1",
       "ru": "PC стриминг · %1",
       "tr": "PC yayını · %1"
-    },
-    {
-      "zh": "PC 串流…",
-      "src": "qml/MinimalPage.qml",
-      "zh-TW": "PC 串流…",
-      "en": "PC streaming…",
-      "ja": "PC ストリーミング…",
-      "ko": "PC 스트리밍…",
-      "es": "Streaming desde PC…",
-      "fr": "Streaming PC…",
-      "de": "PC-Streaming…",
-      "pt-BR": "Streaming do PC…",
-      "ru": "Трансляция с ПК…",
-      "tr": "PC yayını…"
     },
     {
       "zh": "PC 麦克风",
@@ -6999,20 +6985,6 @@
       "pt-BR": "O arquivo STRM está vazio ou sem endereço válido",
       "ru": "Файл STRM пуст или не содержит допустимого адреса",
       "tr": "STRM dosyası boş veya geçerli bir medya URL'si içermiyor"
-    },
-    {
-      "zh": "Sunshine 主机",
-      "src": "qml/CineBar.qml",
-      "zh-TW": "Sunshine 主機",
-      "en": "Sunshine host",
-      "ja": "Sunshine ホスト",
-      "ko": "Sunshine 호스트",
-      "es": "Host Sunshine",
-      "fr": "Hôte Sunshine",
-      "de": "Sunshine-Host",
-      "pt-BR": "Host Sunshine",
-      "ru": "Хост Sunshine",
-      "tr": "Sunshine sunucusu"
     },
     {
       "zh": "TURN 密码",
@@ -19756,20 +19728,6 @@
       "tr": "Başlangıç ve pencere"
     },
     {
-      "zh": "启动动画",
-      "src": "qml/SettingsPage.qml",
-      "zh-TW": "啟動動畫",
-      "en": "Startup animation",
-      "ja": "起動アニメーション",
-      "ko": "시작 애니메이션",
-      "es": "Animación de inicio",
-      "fr": "Animation de démarrage",
-      "de": "Startanimation",
-      "pt-BR": "Animação de abertura",
-      "ru": "Анимация запуска",
-      "tr": "Açılış animasyonu"
-    },
-    {
       "zh": "启动后自动继续上次内容",
       "src": "qml/SettingsPage.qml",
       "zh-TW": "啟動後自動繼續上次內容",
@@ -24671,7 +24629,7 @@
     },
     {
       "zh": "屏幕捕获",
-      "src": "qml/CineBar.qml",
+      "src": "qml/ScreenSourceDialog.qml",
       "zh-TW": "螢幕擷取",
       "en": "Screen capture",
       "ja": "画面キャプチャー",
@@ -24696,20 +24654,6 @@
       "pt-BR": "Captura de tela · %1",
       "ru": "Захват экрана · %1",
       "tr": "Ekran yakalama · %1"
-    },
-    {
-      "zh": "屏幕捕获…",
-      "src": "qml/MinimalPage.qml",
-      "zh-TW": "螢幕擷取…",
-      "en": "Screen capture…",
-      "ja": "画面キャプチャー…",
-      "ko": "화면 캡처…",
-      "es": "Captura de pantalla…",
-      "fr": "Capture d'écran…",
-      "de": "Bildschirmaufnahme…",
-      "pt-BR": "Captura de tela…",
-      "ru": "Захват экрана…",
-      "tr": "Ekran yakalama…"
     },
     {
       "zh": "屏幕捕获说明",
@@ -32116,20 +32060,6 @@
       "pt-BR": "Tempo de abertura esgotado",
       "ru": "Время открытия истекло",
       "tr": "Açma zaman aşımına uğradı"
-    },
-    {
-      "zh": "打开软件时播放对应配色的开启动画，单击或按任意键可跳过",
-      "src": "qml/SettingsPage.qml",
-      "zh-TW": "開啟軟體時播放對應配色的開啟動畫，按一下或按任意鍵可略過",
-      "en": "Play the matching startup animation on launch; click or press any key to skip",
-      "ja": "起動時に現在の配色に合わせたアニメーションを再生します（クリックまたは任意のキーでスキップ）",
-      "ko": "실행 시 현재 테마에 맞는 시작 애니메이션을 재생합니다(클릭하거나 아무 키나 눌러 건너뛰기)",
-      "es": "Reproduce la animación de inicio del tema al abrir; haz clic o pulsa cualquier tecla para omitir",
-      "fr": "Joue l'animation de démarrage du thème au lancement ; cliquez ou appuyez sur une touche pour passer",
-      "de": "Spielt beim Start die passende Startanimation ab; zum Überspringen klicken oder beliebige Taste drücken",
-      "pt-BR": "Reproduz a animação inicial do tema ao abrir; clique ou pressione qualquer tecla para pular",
-      "ru": "Воспроизводит стартовую анимацию выбранной темы; нажмите кнопку мыши или любую клавишу, чтобы пропустить",
-      "tr": "Başlangıçta tema rengine uygun açılış animasyonunu oynatır; atlamak için tıklayın veya herhangi bir tuşa basın"
     },
     {
       "zh": "打开采集卡",
@@ -39760,20 +39690,6 @@
       "pt-BR": "Uma sobreposição de monitoramento foi detectada neste início, então a interface ainda é desenhada em software (acompanhando compatibilidade de sobreposição: Auto)",
       "ru": "На этом старте было обнаружено наложение мониторинга, поэтому интерфейс по-прежнему рисуется в программном обеспечении (мониторинг совместимости наложения: Авто).",
       "tr": "Bu açılışta bir izleme katmanı algılandı, bu yüzden arayüz hâlâ yazılımla çiziliyor (izleme katmanı uyumluluğu: Otomatik)"
-    },
-    {
-      "zh": "本软件开源免费，如果对你有帮助，你可以 →",
-      "src": "qml/HomePage.qml",
-      "zh-TW": "本軟體開源免費，如果對你有幫助，你可以 →",
-      "en": "This software is free and open source. If it helps you, you can →",
-      "ja": "本ソフトは無料のオープンソースです。役に立ったら →",
-      "ko": "무료 오픈 소스 프로그램입니다. 도움이 되었다면 →",
-      "es": "Este software es gratuito y de código abierto. Si te ayuda, puedes →",
-      "fr": "Ce logiciel est libre et open source. Si cela vous aide, vous pouvez →",
-      "de": "Diese Software ist kostenlos und Open Source. Wenn es Ihnen hilft, können Sie",
-      "pt-BR": "Este software é gratuito e de código aberto. Se ele ajuda, você pode →",
-      "ru": "Это программное обеспечение бесплатное и с открытым исходным кодом. Если это поможет вам, вы можете",
-      "tr": "Bu yazılım ücretsiz ve açık kaynaklıdır. İşinize yarıyorsa şunu yapabilirsiniz →"
     },
     {
       "zh": "权衡画面降噪平滑与胶片颗粒纹理保留",
@@ -48344,20 +48260,6 @@
       "tr": "Pencere simge durumunda; geri yüklenmesi bekleniyor"
     },
     {
-      "zh": "窗口或显示器",
-      "src": "qml/CineBar.qml",
-      "zh-TW": "視窗或顯示器",
-      "en": "Window or display",
-      "ja": "ウィンドウまたはディスプレイ",
-      "ko": "창 또는 디스플레이",
-      "es": "Ventana o pantalla",
-      "fr": "Fenêtre ou écran",
-      "de": "Fenster oder Bildschirm",
-      "pt-BR": "Janela ou tela",
-      "ru": "Окно или экран",
-      "tr": "Pencere ya da ekran"
-    },
-    {
       "zh": "窗口拖动",
       "src": "qml/SettingsPage.qml",
       "zh-TW": "視窗拖曳",
@@ -55331,7 +55233,7 @@
     },
     {
       "zh": "请作者喝杯咖啡",
-      "src": "qml/HomePage.qml",
+      "src": "qml/SponsorPanel.qml",
       "zh-TW": "請作者喝杯咖啡",
       "en": "Buy the author a coffee",
       "ja": "作者にコーヒーをおごる",
