@@ -1,5 +1,6 @@
 // QML bridge: Core responsibilities.
 #include "QmlPlayerBridge_p.h"
+#include "veyra/pipeline/HdrToneMap.h"
 #include "LiveTranslation.h"
 #include "GameSubController.h"
 #include "veyra/sink/AudioGain.h"
@@ -102,6 +103,9 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
     // The compute GPU decides which effects exist, so it is settled before
     // anything below samples the capabilities or restores the saved chain.
     impl_->loadPrefs();
+    // HDR on an SDR output: the saved brightness sets the tone-map white for every graph.
+    pipeline::sdrReferenceWhiteNits().store(pipeline::sdrReferenceWhiteForBrightness(
+        impl_->prefs.value(QStringLiteral("hdrSdrBrightness"), 100).toInt()));
     gameSub_->setTraditionalChinese(i18n::current() == QLatin1String("zh-TW"));
     gameSub_->setSourceLabels(tr("电台:") + QChar(0x00a0), tr("播客:") + QChar(0x00a0));
     gameSub_->setOffsetMs(gameSubOffsetMs());

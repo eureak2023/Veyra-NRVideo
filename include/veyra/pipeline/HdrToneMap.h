@@ -1,8 +1,23 @@
 #pragma once
 #include "veyra/pipeline/FramePacket.h"
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 namespace veyra::pipeline {
+// HDR shown on an SDR output: the source luminance (nits) drawn as SDR white, the
+// BT.2390 target peak. BT.2408's 203 nits by default; a viewer setting ("HDR video
+// brightness", percent) moves it, lower nits = brighter picture. Read per frame
+// when the colour pass constants are built, so a change applies from the next
+// frame without rebuilding the graph. Native HDR output is not affected.
+inline constexpr float kDefaultSdrReferenceWhiteNits = 203.0f;
+inline std::atomic<float>& sdrReferenceWhiteNits() {
+    static std::atomic<float> nits{kDefaultSdrReferenceWhiteNits};
+    return nits;
+}
+inline constexpr int kHdrSdrBrightnessMin = 50, kHdrSdrBrightnessMax = 200;
+inline float sdrReferenceWhiteForBrightness(int percent) {
+    return kDefaultSdrReferenceWhiteNits * 100.0f / float(std::clamp(percent, kHdrSdrBrightnessMin, kHdrSdrBrightnessMax));
+}
 struct HdrToneMapPeak {float nits;const char* source;};
 inline HdrToneMapPeak hdrToneMapPeak(const ColorDescription& c){
     // HLG's existing reference OOTF defines a 1000-nit reference display.

@@ -3,6 +3,7 @@
 #include "veyra/ui/InterfaceRenderer.h"
 #include "../LoginStartup.h"
 #include "../FileAssociation.h"
+#include "veyra/pipeline/HdrToneMap.h"
 #include <shlobj.h>
 #include "../GameSubController.h"
 #include "../GameSubSubtitlePolicy.h"
@@ -407,6 +408,8 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
     }
     static const QHash<QString, std::pair<int, int>> ranges{
         {"subtitleSize", {16, 56}}, {"subtitleFont", {0, 6}}, {"subtitleOutline", {0, 3}}, {"subtitleColor", {0, 6}},
+        // HDR video brightness on an SDR output, percent (100 = BT.2408 203-nit white).
+        {"hdrSdrBrightness", {pipeline::kHdrSdrBrightnessMin, pipeline::kHdrSdrBrightnessMax}},
         {"subtitleMargin", {0, 240}}, {"subtitleLines", {0, 8}},
         {"gameSubOffsetMs", {-gameSubOffsetLimitMs, gameSubOffsetLimitMs}}, {"gameSubDisplayMode", {0, 2}},
         {"gameSubSize", {0, 2}}, {"gameSubPosition", {0, 2}},
@@ -643,6 +646,11 @@ void QmlPlayerBridge::applyPreference(const QString& key) {
     if(key==QLatin1String("processAtDisplaySize"))impl_->engine.setDisplayProcessing(impl_->prefBool("processAtDisplaySize",false));
     if(key==QLatin1String("fullscreenMemoryProtection")){impl_->engine.setFullscreenMemoryProtection(impl_->prefBool("fullscreenMemoryProtection",false));emit mediaStateChanged();emit snapshotChanged();}
     if(key==QLatin1String("autoWindowsHdr"))syncAutoWindowsHdr(true);
+    if(key==QLatin1String("hdrSdrBrightness")){
+        const float white=pipeline::sdrReferenceWhiteForBrightness(impl_->prefs.value(key,100).toInt());
+        pipeline::sdrReferenceWhiteNits().store(white);
+        veyra::log::info("hdr-tone-map",std::format("SDR white {:.0f} nits (brightness {}%)",white,impl_->prefs.value(key,100).toInt()));
+    }
     if(key==QLatin1String("fullscreenFrameStats")||key==QLatin1String("fullscreenFrameStatsCorner")){
         const auto corner=impl_->prefs.value(QStringLiteral("fullscreenFrameStatsCorner"),1).toInt();
         impl_->engine.setFullscreenFrameStats(impl_->prefBool("fullscreenFrameStats",false)?std::clamp(corner,0,3):-1);

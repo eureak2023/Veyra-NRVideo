@@ -173,6 +173,18 @@ ColumnLayout {
                 onToggled: checked => veyra.setPreference("autoWindowsHdr", checked)
             }
         }
+        VRow {
+            label: qsTr("HDR 视频亮度（SDR 显示）")
+            hint: qsTr("Windows HDR 关闭时，HDR 片源按 SDR 显示的亮度。100% 为标准（203 nits 参考白），数值越大越亮")
+            value: (veyra.preferences.hdrSdrBrightness || 100) + "%"
+            VSlider {
+                objectName: "display-hdr-sdr-brightness"
+                implicitWidth: 170
+                from: 50; to: 200; stepSize: 5
+                value: veyra.preferences.hdrSdrBrightness || 100
+                onMoved: veyra.setPreference("hdrSdrBrightness", Math.round(value))
+            }
+        }
         // HLG 自动识别（默认关闭）：issue #350。
         // HLG auto-detect (off by default, issue #350).
         VRow {

@@ -4271,6 +4271,20 @@
       "tr": "HDR kare üretimi parlama uyumluluğu"
     },
     {
+      "zh": "HDR 视频亮度（SDR 显示）",
+      "src": "qml/ProDisplayPanel.qml",
+      "zh-TW": "HDR 影片亮度（SDR 顯示）",
+      "en": "HDR video brightness (SDR display)",
+      "ja": "HDR 映像の明るさ（SDR 表示）",
+      "ko": "HDR 영상 밝기(SDR 화면)",
+      "es": "Brillo del vídeo HDR (pantalla SDR)",
+      "fr": "Luminosité des vidéos HDR (affichage SDR)",
+      "de": "HDR-Videohelligkeit (SDR-Anzeige)",
+      "pt-BR": "Brilho do vídeo HDR (tela SDR)",
+      "ru": "Яркость HDR-видео (SDR-экран)",
+      "tr": "HDR video parlaklığı (SDR ekran)"
+    },
+    {
       "zh": "HDR 视频自动使用 HEVC Main10 编码",
       "src": "src/engine/VideoExportJob.cpp",
       "zh-TW": "HDR 影片自動使用 HEVC Main10 編碼",
@@ -8063,6 +8077,20 @@
       "pt-BR": "Uso do mecanismo de GPU do Windows (",
       "ru": "Загрузка движка GPU Windows (",
       "tr": "Windows GPU motoru kullanımı ("
+    },
+    {
+      "zh": "Windows HDR 关闭时，HDR 片源按 SDR 显示的亮度。100% 为标准（203 nits 参考白），数值越大越亮",
+      "src": "qml/ProDisplayPanel.qml",
+      "zh-TW": "Windows HDR 關閉時，HDR 片源以 SDR 顯示的亮度。100% 為標準（203 nits 參考白），數值越大越亮",
+      "en": "Brightness of HDR sources shown as SDR while Windows HDR is off. 100% is the standard (203-nit reference white); higher is brighter",
+      "ja": "Windows HDR がオフのとき、HDR ソースを SDR で表示する明るさです。100% が標準（203 nits の基準白）で、値が大きいほど明るくなります",
+      "ko": "Windows HDR이 꺼져 있을 때 HDR 영상을 SDR로 보여 주는 밝기입니다. 100%가 표준(기준 흰색 203니트)이며 값이 클수록 밝아집니다",
+      "es": "Brillo de las fuentes HDR mostradas en SDR cuando Windows HDR está desactivado. 100 % es el estándar (blanco de referencia de 203 nits); un valor mayor es más brillante",
+      "fr": "Luminosité des sources HDR affichées en SDR lorsque Windows HDR est désactivé. 100 % correspond au standard (blanc de référence de 203 nits) ; plus la valeur est élevée, plus l'image est lumineuse",
+      "de": "Helligkeit von HDR-Quellen bei SDR-Anzeige, solange Windows HDR aus ist. 100 % ist der Standard (Referenzweiß 203 Nits); höhere Werte sind heller",
+      "pt-BR": "Brilho das fontes HDR exibidas em SDR quando o Windows HDR está desligado. 100% é o padrão (branco de referência de 203 nits); valores maiores são mais claros",
+      "ru": "Яркость HDR-источников при показе в SDR, когда Windows HDR выключен. 100% — стандарт (опорный белый 203 нит); чем больше значение, тем ярче",
+      "tr": "Windows HDR kapalıyken HDR kaynaklarının SDR olarak gösterilme parlaklığı. 100% standarttır (203 nit referans beyazı); değer büyüdükçe daha parlak olur"
     },
     {
       "zh": "Windows HDR 已开启",
