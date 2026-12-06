@@ -105,7 +105,7 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
     impl_->loadPrefs();
     // HDR on an SDR output: the saved brightness sets the tone-map white for every graph.
     pipeline::sdrReferenceWhiteNits().store(pipeline::sdrReferenceWhiteForBrightness(
-        impl_->prefs.value(QStringLiteral("hdrSdrBrightness"), 100).toInt()));
+        impl_->prefs.value(QStringLiteral("hdrSdrBrightness"), pipeline::kHdrSdrBrightnessDefault).toInt()));
     gameSub_->setTraditionalChinese(i18n::current() == QLatin1String("zh-TW"));
     gameSub_->setSourceLabels(tr("电台:") + QChar(0x00a0), tr("播客:") + QChar(0x00a0));
     gameSub_->setOffsetMs(gameSubOffsetMs());

@@ -15,6 +15,9 @@ inline std::atomic<float>& sdrReferenceWhiteNits() {
     return nits;
 }
 inline constexpr int kHdrSdrBrightnessMin = 50, kHdrSdrBrightnessMax = 200;
+// The viewer setting's default (user decision 2026-12-06): 130 % = about 156-nit white,
+// brighter than the BT.2408 standard. Tools without the UI keep the 203-nit atomic default.
+inline constexpr int kHdrSdrBrightnessDefault = 130;
 inline float sdrReferenceWhiteForBrightness(int percent) {
     return kDefaultSdrReferenceWhiteNits * 100.0f / float(std::clamp(percent, kHdrSdrBrightnessMin, kHdrSdrBrightnessMax));
 }

@@ -647,9 +647,9 @@ void QmlPlayerBridge::applyPreference(const QString& key) {
     if(key==QLatin1String("fullscreenMemoryProtection")){impl_->engine.setFullscreenMemoryProtection(impl_->prefBool("fullscreenMemoryProtection",false));emit mediaStateChanged();emit snapshotChanged();}
     if(key==QLatin1String("autoWindowsHdr"))syncAutoWindowsHdr(true);
     if(key==QLatin1String("hdrSdrBrightness")){
-        const float white=pipeline::sdrReferenceWhiteForBrightness(impl_->prefs.value(key,100).toInt());
+        const float white=pipeline::sdrReferenceWhiteForBrightness(impl_->prefs.value(key,pipeline::kHdrSdrBrightnessDefault).toInt());
         pipeline::sdrReferenceWhiteNits().store(white);
-        veyra::log::info("hdr-tone-map",std::format("SDR white {:.0f} nits (brightness {}%)",white,impl_->prefs.value(key,100).toInt()));
+        veyra::log::info("hdr-tone-map",std::format("SDR white {:.0f} nits (brightness {}%)",white,impl_->prefs.value(key,pipeline::kHdrSdrBrightnessDefault).toInt()));
     }
     if(key==QLatin1String("fullscreenFrameStats")||key==QLatin1String("fullscreenFrameStatsCorner")){
         const auto corner=impl_->prefs.value(QStringLiteral("fullscreenFrameStatsCorner"),1).toInt();
