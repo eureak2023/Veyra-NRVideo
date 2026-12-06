@@ -1332,6 +1332,20 @@ Window {
             else root.toggleFullscreen()
         }
     }
+    // Ctrl+F5 cycles the picture aspect: fill keeping the aspect (crop) -> stretch
+    // (aspect ignored) -> fit keeping the aspect. Any other mode (original pixels,
+    // 16:9, ...) starts the cycle at fill. Same modes as Pro > Display > aspect.
+    Shortcut {
+        sequence: "Ctrl+F5"
+        enabled: veyra.hasSource && dialogs.dialog === "" && !root.capturingShortcut && !screenCrop.editing
+        onActivated: {
+            const next = veyra.aspectMode === 2 ? 3 : veyra.aspectMode === 3 ? 0 : 2
+            veyra.aspectMode = next
+            const name = next === 2 ? qsTr("填充裁切") : next === 3 ? qsTr("拉伸铺满") : qsTr("适应")
+            toast.show(qsTr("画面比例") + ": " + name, false)
+            veyra.logUi("ui-aspect", "Ctrl+F5 -> mode " + next)
+        }
+    }
     // Home: the fullscreen quick-adjust panel, from 极简 or 专业 (list or node view).
     Shortcut {
         sequence: "Home"
