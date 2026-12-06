@@ -15,6 +15,7 @@ extern "C" {
 }
 
 #include <algorithm>
+#include <chrono>
 #include <cstdint>
 #include <vector>
 
@@ -117,64 +118,114 @@ QImage ThumbnailProvider::coverArt(const QString& path) {
     return result;
 }
 
-QImage ThumbnailProvider::frameAt(const QString& path, int64_t milliseconds) {
+// One demuxer + decoder per source, kept open between hover requests: opening
+// a file (and probing its streams) per thumbnail costs hundreds of ms on a
+// network share and competes with playback for the same link.
+struct ThumbnailProvider::Reader {
+    QString path;
     AVFormatContext* format = nullptr;
     AVCodecContext* decoder = nullptr;
     AVPacket* packet = nullptr;
     AVFrame* frame = nullptr;
-    AVFrame* candidate = nullptr;
-    QImage result;
-    const QByteArray encodedPath = path.toUtf8();
-    if (avformat_open_input(&format, encodedPath.constData(), nullptr, nullptr) < 0) goto done;
-    if (avformat_find_stream_info(format, nullptr) < 0) goto done;
-    {
-        const int streamIndex = av_find_best_stream(format, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
-        if (streamIndex < 0) goto done;
+    int streamIndex = -1;
+    ~Reader() {
+        av_frame_free(&frame);
+        av_packet_free(&packet);
+        avcodec_free_context(&decoder);
+        avformat_close_input(&format);
+    }
+    bool open(const QString& file) {
+        path = file;
+        const QByteArray encodedPath = file.toUtf8();
+        if (avformat_open_input(&format, encodedPath.constData(), nullptr, nullptr) < 0) return false;
+        if (avformat_find_stream_info(format, nullptr) < 0) return false;
+        streamIndex = av_find_best_stream(format, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
+        if (streamIndex < 0) return false;
+        // Only the video stream is read: audio/subtitle packets are skipped by the demuxer.
+        for (unsigned i = 0; i < format->nb_streams; ++i)
+            if (int(i) != streamIndex) format->streams[i]->discard = AVDISCARD_ALL;
         AVStream* stream = format->streams[streamIndex];
         const AVCodec* codec = avcodec_find_decoder(stream->codecpar->codec_id);
-        if (!codec) goto done;
+        if (!codec) return false;
         decoder = avcodec_alloc_context3(codec);
-        if (!decoder || avcodec_parameters_to_context(decoder, stream->codecpar) < 0) goto done;
+        if (!decoder || avcodec_parameters_to_context(decoder, stream->codecpar) < 0) return false;
         decoder->get_format = softwareFormat;
-        if (avcodec_open2(decoder, codec, nullptr) < 0) goto done;
+        // A key frame is enough for a 144x81 preview: non-key frames are never
+        // decoded, and two slice threads keep the CPU free for playback.
+        decoder->skip_frame = AVDISCARD_NONKEY;
+        decoder->thread_count = 2;
+        decoder->thread_type = FF_THREAD_SLICE;
+        if (avcodec_open2(decoder, codec, nullptr) < 0) return false;
         packet = av_packet_alloc();
         frame = av_frame_alloc();
-        candidate = av_frame_alloc();
-        if (!packet || !frame || !candidate) goto done;
-
-        const int64_t target = av_rescale_q(milliseconds, AVRational{1, 1000}, stream->time_base) +
-            (stream->start_time == AV_NOPTS_VALUE ? 0 : stream->start_time);
-        if (av_seek_frame(format, streamIndex, target, AVSEEK_FLAG_BACKWARD) < 0) goto done;
-        avcodec_flush_buffers(decoder);
-
-        bool reached = false;
-        // Bounded work: a long GOP can be expensive, but never blocks playback.
-        for (int n = 0; n < 240 && !reached && av_read_frame(format, packet) >= 0; ++n) {
-            if (packet->stream_index == streamIndex && avcodec_send_packet(decoder, packet) >= 0) {
-                while (avcodec_receive_frame(decoder, frame) >= 0) {
-                    av_frame_unref(candidate);
-                    if (av_frame_ref(candidate, frame) < 0) break;
-                    const int64_t pts = frame->best_effort_timestamp;
-                    reached = pts != AV_NOPTS_VALUE && pts >= target;
-                    av_frame_unref(frame);
-                    if (reached) break;
-                }
-            }
-            av_packet_unref(packet);
-        }
-        if (candidate->width > 0 && candidate->height > 0) {
-            std::vector<uint8_t> rgba;
-            uint32_t width = 0, height = 0;
-            if (engine::makePosterFrame(candidate, 144, 81, rgba, width, height))
-                result = QImage(rgba.data(), int(width), int(height), int(width * 4), QImage::Format_RGBA8888).copy();
-        }
+        return packet && frame;
     }
-done:
-    av_frame_free(&candidate);
-    av_frame_free(&frame);
-    av_packet_free(&packet);
-    avcodec_free_context(&decoder);
-    avformat_close_input(&format);
+};
+
+ThumbnailProvider::~ThumbnailProvider() = default;
+
+namespace {
+// The key frame at or before the target: the first picture the decoder gives.
+bool decodeFirstFrame(ThumbnailProvider::Reader& r, int64_t target) {
+    if (av_seek_frame(r.format, r.streamIndex, target, AVSEEK_FLAG_BACKWARD) < 0) return false;
+    avcodec_flush_buffers(r.decoder);
+    bool got = false;
+    for (int n = 0; n < 240 && !got && av_read_frame(r.format, r.packet) >= 0; ++n) {
+        if (r.packet->stream_index == r.streamIndex && avcodec_send_packet(r.decoder, r.packet) >= 0)
+            got = avcodec_receive_frame(r.decoder, r.frame) >= 0;
+        av_packet_unref(r.packet);
+    }
+    if (!got && avcodec_send_packet(r.decoder, nullptr) >= 0)   // drain a decoder that holds its frame
+        got = avcodec_receive_frame(r.decoder, r.frame) >= 0;
+    return got;
+}
+
+QImage thumbnailFrom(ThumbnailProvider::Reader& r, int64_t milliseconds) {
+    AVStream* stream = r.format->streams[r.streamIndex];
+    const int64_t target = av_rescale_q(milliseconds, AVRational{1, 1000}, stream->time_base) +
+        (stream->start_time == AV_NOPTS_VALUE ? 0 : stream->start_time);
+    bool got = decodeFirstFrame(r, target);
+    if (!got && r.decoder->skip_frame != AVDISCARD_DEFAULT) {
+        // A stream without flagged key frames: decode normally from now on.
+        r.decoder->skip_frame = AVDISCARD_DEFAULT;
+        got = decodeFirstFrame(r, target);
+    }
+    QImage result;
+    if (got && r.frame->width > 0 && r.frame->height > 0) {
+        std::vector<uint8_t> rgba;
+        uint32_t width = 0, height = 0;
+        if (engine::makePosterFrame(r.frame, 144, 81, rgba, width, height))
+            result = QImage(rgba.data(), int(width), int(height), int(width * 4), QImage::Format_RGBA8888).copy();
+    }
+    av_frame_unref(r.frame);
+    avcodec_flush_buffers(r.decoder);
+    return result;
+}
+} // namespace
+
+QImage ThumbnailProvider::frameAt(const QString& path, int64_t milliseconds) {
+    bool playing = false;
+    {
+        std::lock_guard lock(mutex_);
+        playing = path == source_;
+    }
+    if (!playing) {   // export queue rows: a one-off reader, the playing source's stays open
+        Reader reader;
+        return reader.open(path) ? thumbnailFrom(reader, milliseconds) : QImage();
+    }
+    std::lock_guard lock(readerMutex_);
+    const auto started = std::chrono::steady_clock::now();
+    const bool opened = !reader_ || reader_->path != path;
+    if (opened) {
+        reader_.reset();
+        auto reader = std::make_unique<Reader>();
+        if (!reader->open(path)) return {};
+        reader_ = std::move(reader);
+    }
+    QImage result = thumbnailFrom(*reader_, milliseconds);
+    if (result.isNull()) reader_.reset();   // reopened next time rather than reused broken
+    veyra::log::info("thumb-frame", std::format("ms={} opened={} ok={} elapsedMs={:.1f}", milliseconds, opened,
+        !result.isNull(), std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count()));
     return result;
 }
 

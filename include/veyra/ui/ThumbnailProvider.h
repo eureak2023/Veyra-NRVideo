@@ -4,6 +4,7 @@
 #include <QString>
 
 #include <cstdint>
+#include <memory>
 #include <mutex>
 
 namespace veyra::ui {
@@ -13,14 +14,18 @@ namespace veyra::ui {
 class ThumbnailProvider final : public QQuickImageProvider {
 public:
     ThumbnailProvider();
+    ~ThumbnailProvider() override;
     void setSource(const QString& path);
+    struct Reader;   // an open demuxer + key-frame decoder
     QImage requestImage(const QString& id, QSize* size, const QSize& requestedSize) override;
 
 private:
-    static QImage frameAt(const QString& path, int64_t milliseconds);
+    QImage frameAt(const QString& path, int64_t milliseconds);
     static QImage coverArt(const QString& path);
     std::mutex mutex_;
     QString source_;
+    std::mutex readerMutex_;
+    std::unique_ptr<Reader> reader_;   // kept open between requests
 };
 
 } // namespace veyra::ui

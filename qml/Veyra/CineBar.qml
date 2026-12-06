@@ -268,6 +268,12 @@ Rectangle {
                         height: 81
                         asynchronous: true
                         cache: true
+                        // Keep the last preview on screen while the next one decodes,
+                        // instead of flashing a "loading" plate on every hover step.
+                        retainWhileLoading: true
+                        property bool hasFrame: false
+                        onStatusChanged: if (status === Image.Ready) hasFrame = true
+                        onSourceChanged: if (source == "") hasFrame = false
                         fillMode: Image.PreserveAspectFit
                         source: !veyra.liveTimeshift.enabled &&
                                 (seekMouse.containsMouse || seekArea.scrubbing) && seekArea.thumbnailBucket >= 0
@@ -276,7 +282,7 @@ Rectangle {
                     }
                     Text {
                         anchors.centerIn: previewFrame
-                        visible: !veyra.liveTimeshift.available && (previewFrame.status === Image.Loading || previewFrame.status === Image.Error)
+                        visible: !veyra.liveTimeshift.available && ((previewFrame.status === Image.Loading && !previewFrame.hasFrame) || previewFrame.status === Image.Error)
                         text: previewFrame.status === Image.Loading ? qsTr("加载中") : qsTr("预览不可用")
                         color: Qt.rgba(1, 1, 1, 0.5)
                         font.family: Theme.fontUi
