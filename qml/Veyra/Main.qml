@@ -95,6 +95,11 @@ Window {
     readonly property rect screenArea: veyra.screenAvailableAt(root.x + root.width / 2, root.y + 20)
     readonly property real maxPictureHeight: Math.max(200, root.screenArea.height - 16)
     readonly property real pictureHeight: Math.min(Math.round(width / filmAspect), maxPictureHeight)
+    // The same height for a given width. Window geometry code uses this instead of
+    // pictureHeight: inside onWidthChanged (and right after `width = w`) the binding
+    // above can still hold the old width's value, which left a remembered or
+    // startup width under the previous height.
+    function pictureHeightFor(w) { return Math.min(Math.round(w / filmAspect), maxPictureHeight) }
     // The width a tall film took away, given back when a wider film fits again.
     property real widthBeforeNarrow: 0
 
@@ -112,7 +117,7 @@ Window {
             width = w
         }
         if (widthBeforeNarrow > 0 && w >= widthBeforeNarrow) widthBeforeNarrow = 0
-        height = Math.round(pictureHeight)
+        height = pictureHeightFor(w)
         keepPillOnScreen()
     }
     function keepPillOnScreen() {
@@ -122,21 +127,33 @@ Window {
     }
     // .vy.cine transition: height .7s var(--spring-soft)
     Behavior on height {
-        // A 1-4 video-size key jumps straight to its size, like a player's zoom keys.
-        enabled: root.cinema && !root.screenSized && !root.videoScaleResizing
+        // A 1-4 video-size key and the startup size jump straight to their size: an
+        // animation still running when the window first shows lost its end value.
+        enabled: root.cinema && !root.screenSized && !root.instantResize
         NumberAnimation { duration: Theme.d(700); easing.bezierCurve: Theme.springSoft }
     }
     onWidthChanged: {
-        if (cinema && !screenSized) height = Math.round(pictureHeight)
+        if (cinema && !screenSized) height = pictureHeightFor(width)
         videoHost.syncRect()
+        noteNormalSize()
     }
     // The window height animates towards the film's aspect, so the picture area has
     // to follow every step of that animation. Without this the host kept its
     // previous height and the picture sat inside black bars - exactly what cinema
     // mode exists to avoid.
-    onHeightChanged: videoHost.syncRect()
+    onHeightChanged: { videoHost.syncRect(); noteNormalSize() }
+    // The last size of the normal (not fullscreen / maximized) window, kept for the
+    // next launch's "remember last size": closing from fullscreen or maximized saves
+    // the window the user will get back, not the screen.
+    property int normalWidth: 0
+    property int normalHeight: 0
+    function noteNormalSize() {
+        if (screenSized || visibility !== Window.Windowed) return
+        normalWidth = width
+        normalHeight = height
+    }
     onMaximizedChanged: {
-        if (visibility === Window.Windowed && cinema && !fullTarget && !fullRestorePending) height = Math.round(pictureHeight)
+        if (visibility === Window.Windowed && cinema && !fullTarget && !fullRestorePending) height = pictureHeightFor(width)
         videoHost.syncRect()
     }
     onPageChanged: {
@@ -609,7 +626,7 @@ Window {
         if (!fullscreen) {
             fullLocked = false
             closeQuickPanel()
-            if (cinema && visibility === Window.Windowed && !fullRestorePending) height = Math.round(pictureHeight)
+            if (cinema && visibility === Window.Windowed && !fullRestorePending) height = pictureHeightFor(width)
         }
         fullControls = true
         fullHide.restart()
@@ -1254,7 +1271,7 @@ Window {
     // in physical pixels, so a non-square-pixel film keeps its shape; a size larger than
     // the screen is fitted to it. From fullscreen or maximized the window is restored first.
     property real pendingVideoScale: 0
-    property bool videoScaleResizing: false
+    property bool instantResize: false
     function sizeWindowToVideo(scale) {
         if (!cinema || !veyra.hasSource || veyra.sourceWidth <= 0 || veyra.sourceHeight <= 0) return
         if (screenSized) {
@@ -1276,11 +1293,11 @@ Window {
         // height comes from the new width here rather than from pictureHeight.
         const ph = Math.min(Math.round(w / filmAspect), maxPictureHeight)
         const cx = x + width / 2, cy = y + height / 2
-        videoScaleResizing = true
+        instantResize = true
         widthBeforeNarrow = 0
         width = w
         height = ph
-        videoScaleResizing = false
+        instantResize = false
         x = Math.round(Math.max(a.x, Math.min(cx - w / 2, a.x + a.width - w)))
         y = Math.round(Math.max(a.y, Math.min(cy - ph / 2, a.y + a.height - ph - 8)))
         Qt.callLater(videoHost.syncRect)
@@ -1660,7 +1677,8 @@ Window {
     // 设置 → 启动窗口大小: a fixed size or the last one, clamped to the screen
     // and centred. A --size test switch resizes after this, so tests keep theirs.
     function applyStartupSize() {
-        const choice = veyra.preferences.windowSize || "1600x1000"
+        // Unset (a profile that never picked a size) remembers the last window.
+        const choice = veyra.preferences.windowSize || "last"
         const text = choice === "last" ? (veyra.preferences.lastWindow || "1600x1000") : choice
         const wh = text.split("x").map(Number)
         if (wh.length !== 2 || !(wh[0] > 0) || !(wh[1] > 0)) return
@@ -1678,8 +1696,11 @@ Window {
             dialogs.open("update")
             return
         }
-        if (!root.fullscreen && !root.maximized && !root.cinema)
-            veyra.rememberWindowSize(root.width, root.height)
+        // Every page, the simple player included (its height follows the film, so the
+        // width is what the next launch really restores there).
+        if (!root.screenSized) root.noteNormalSize()
+        if (root.normalWidth > 0 && root.normalHeight > 0)
+            veyra.rememberWindowSize(root.normalWidth, root.normalHeight)
     }
     // Per-palette startup intros: ClassicIntro (~1.52s) / LightIntro (~1.48s) run at a
     // clean fixed pace independent of startup music; DuskIntro (~3.26s) keeps its music
@@ -1766,11 +1787,15 @@ Window {
     }
     Component.onCompleted: {
         veyra.updates.startAutomaticCheck()
+        instantResize = true
         applyStartupSize()
         // Open on the configured page: the user's saved preference, or the
         // override a test passes on the command line.
+        // Straight to that page, without the page transition: animated, the Home page
+        // was drawn first and sank away (~0.4 s) before the start page appeared.
         if (veyra.initialPage.length > 0)
-            root.page = veyra.initialPage === "pro" && veyra.nodeMode === 1 ? "node" : veyra.initialPage
+            root.switchPageInstantly(veyra.initialPage === "pro" && veyra.nodeMode === 1 ? "node" : veyra.initialPage)
+        instantResize = false
         if (root.test.tab !== undefined) {
             root.pendingProTab = root.test.tab
             if (root.proPage) { root.proPage.tab = root.test.tab; root.pendingProTab = "" }

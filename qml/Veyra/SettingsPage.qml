@@ -397,7 +397,7 @@ VPage {
                                     { id: "last", label: qsTr("记住上次大小") }
                                 ]
                                 options: sizes
-                                value: (sizes.find(o => o.id === (veyra.preferences.windowSize || "1600x1000")) || sizes[1]).label
+                                value: (sizes.find(o => o.id === (veyra.preferences.windowSize || "last")) || sizes[3]).label
                                 onPicked: id => veyra.setPreference("windowSize", id)
                             }
                         }
