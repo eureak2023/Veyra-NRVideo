@@ -192,8 +192,11 @@ Popup {
         Keys.onReturnPressed: pop.pickKey()
         Keys.onEnterPressed: pop.pickKey()
         Keys.onSpacePressed: pop.pickKey()
+        // Esc closes the open menu first; a window Esc shortcut (leave Settings,
+        // leave fullscreen) must not act on the page behind it.
+        Keys.onEscapePressed: pop.close()
         Keys.onShortcutOverride: event => {
-            if ([Qt.Key_Up, Qt.Key_Down, Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].indexOf(event.key) >= 0) event.accepted = true
+            if ([Qt.Key_Up, Qt.Key_Down, Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space, Qt.Key_Escape].indexOf(event.key) >= 0) event.accepted = true
         }
         Accessible.role: Accessible.PopupMenu
         Accessible.name: pop.title

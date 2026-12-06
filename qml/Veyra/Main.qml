@@ -89,6 +89,7 @@ Window {
     readonly property real reportedAspect: veyra.previewAspect
     onReportedAspectChanged: if (reportedAspect < 0.2) fitToFilm(16 / 9)
     property string lastPage: "home"
+    property string pageBeforeSettings: "home"
     property real heightBeforeCinema: 0
     // The floating playback bar now sits inside the picture's bottom edge in 极简 mode,
     // matching fullscreen with zero overhang below the window.
@@ -178,6 +179,8 @@ Window {
         // Leaving 极简 gives the window back the height it had before (core.js
         // clears the cinema height on any other page).
         const wasCinema = lastPage === "min"
+        // Where Esc in Settings returns to.
+        if (page === "set" && lastPage !== "set") pageBeforeSettings = lastPage
         lastPage = page
         if (!screenSized && wasCinema && page !== "min" && widthBeforeNarrow > 0) {
             // A tall film narrowed the window; the other pages get their width back.
@@ -628,6 +631,14 @@ Window {
         if (!fullscreen) return false
         const target = goPageTarget(p)
         return target === "set" || (page === "set" && target === "min")
+    }
+    // Back from Settings to where it was opened from, fullscreen kept: Pro / Node
+    // reopen as the fullscreen quick panel, other pages directly.
+    function leaveSettings() {
+        const back = pageBeforeSettings !== "" && pageBeforeSettings !== "set" ? pageBeforeSettings : "home"
+        veyra.logUi("ui-page", "settings closed by Esc -> " + back)
+        if (fullscreen && (back === "pro" || back === "node")) { switchPageInstantly("min"); showProInFullscreen(back); return }
+        goPage(back)
     }
     function closeQuickPanel() {
         quickPanel = false
@@ -1305,9 +1316,12 @@ Window {
     Shortcut { sequences: ["F11", "Alt+Return", "Alt+Enter"]; onActivated: root.toggleFullscreen() }
     Shortcut {
         sequence: "Esc"
-        // An open dialog takes Esc itself (DialogLayer) and closes first.
-        enabled: root.fullscreen && !screenCrop.editing && !maskInput.moving && !dialogs.captureGuideOpen && dialogs.dialog === ""
+        // An open dialog takes Esc itself (DialogLayer) and closes first. In Settings
+        // (windowed or fullscreen) Esc goes back to the page Settings was opened from.
+        enabled: (root.fullscreen || root.page === "set") && !screenCrop.editing && !maskInput.moving
+                 && !dialogs.captureGuideOpen && dialogs.dialog === "" && !root.capturingShortcut
         onActivated: {
+            if (root.page === "set") { root.leaveSettings(); return }
             // Visible editing operations own the first Escape. Hidden pages and
             // the hidden playlist must never compete with fullscreen's shortcut.
             if (root.quickPanelShown && veyra.protectionDrawShape.length > 0)
