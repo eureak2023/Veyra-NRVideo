@@ -1661,6 +1661,16 @@ public:
     Q_INVOKABLE void setPaused(bool pause);
     Q_INVOKABLE void stopPlayback();
     Q_INVOKABLE void seekTo(double seconds);
+    // Seekbar dragging: seeks to the key frame at or before seconds when the
+    // thumbnail reader has indexed one (one decoded frame instead of a GOP),
+    // otherwise exactly like seekTo. Returns the time actually requested; a
+    // target equal to previous (the last one requested) is not sent again, and
+    // while an earlier scrub seek is still in flight nothing is sent and
+    // previous comes back (call again on the next tick).
+    Q_INVOKABLE double seekToKeyframe(double seconds, double previous = -1);
+    // main.cpp: where seekToKeyframe looks key frames up (ThumbnailProvider's
+    // KeyframeIndex); returns a negative value when it has none.
+    void setKeyframeLookup(std::function<double(double)> lookup);
     Q_INVOKABLE void seekBy(double seconds);
     QJsonObject playbackStatus() const;
     // V held down: the engine shows the unprocessed frame until release

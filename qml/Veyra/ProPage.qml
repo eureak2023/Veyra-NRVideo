@@ -892,10 +892,13 @@ VPage {
                     }
                     Timer {
                         id: proScrubSeek
-                        // Restarted on every move, so it fires only once the drag settles
-                        // (see CineBar.qml for why overlapping seeks break playback).
-                        interval: 250
-                        onTriggered: if (proSeekArea.scrubbing) veyra.seekTo(veyra.timelineSeconds(proSeekArea.scrubFrac))
+                        // As in CineBar.qml: key-frame seeks while dragging, one in
+                        // flight at a time (the bridge skips ticks); release is exact.
+                        interval: 120
+                        repeat: true
+                        property real lastTarget: -1
+                        onTriggered: if (proSeekArea.scrubbing)
+                            lastTarget = veyra.seekToKeyframe(veyra.timelineSeconds(proSeekArea.scrubFrac), lastTarget)
                     }
                     MouseArea {
                         id: proSeekMouse
@@ -905,11 +908,11 @@ VPage {
                         cursorShape: Qt.PointingHandCursor
                         preventStealing: true
                         function fracAt(x) { return Math.max(0, Math.min(1, x / Math.max(1, proSeekArea.width))) }
-                        onPressed: mouse => { proSeekArea.scrubFrac = fracAt(mouse.x); proSeekArea.scrubbing = true }
+                        onPressed: mouse => { proScrubSeek.lastTarget = -1; proSeekArea.scrubFrac = fracAt(mouse.x); proSeekArea.scrubbing = true }
                         onPositionChanged: mouse => {
                             if (!proSeekArea.scrubbing) return
                             proSeekArea.scrubFrac = fracAt(mouse.x)
-                            proScrubSeek.restart()
+                            if (!proScrubSeek.running) proScrubSeek.start()
                         }
                         onReleased: mouse => {
                             proScrubSeek.stop()

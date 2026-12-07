@@ -33,6 +33,7 @@ Item {
         property var audioTracks: []
         property var seeks: []
         property var relativeSeeks: []
+        property var keyframeSeeks: []
         property var stopRequests: []
         property var ps5: ({canEndStream:false, ending:false})
         property var liveTimeshift: ({enabled: false, available: false, start: 0, end: 0})
@@ -43,6 +44,14 @@ Item {
         }
         function returnToLive() { seekTo(liveTimeshift.end) }
         function seekTo(seconds) { seeks = seeks.concat([seconds]) }
+        // Fixture key frames every 10 s, like the bridge's KeyframeIndex lookup.
+        function seekToKeyframe(seconds, previous) {
+            const target = Math.floor(seconds / 10) * 10
+            if (Math.abs(target - previous) < 1e-6) return target
+            keyframeSeeks = keyframeSeeks.concat([target])
+            seekTo(target)
+            return target
+        }
         function seekBy(seconds) { relativeSeeks = relativeSeeks.concat([seconds]); seekTo(duration * progress + seconds) }
         function ps5EndStream(standby) { stopRequests = stopRequests.concat([standby]); return true }
         function stopPlayback() { stopRequests = stopRequests.concat([false]) }
@@ -65,7 +74,7 @@ Item {
             root.Window.window.width = 1000
             root.Window.window.height = 650
             root.Window.window.requestActivate()
-            veyra.seeks = []; veyra.duration = 100; veyra.isCapture = false
+            veyra.seeks = []; veyra.keyframeSeeks = []; veyra.duration = 100; veyra.isCapture = false
             veyra.relativeSeeks = []; veyra.stopRequests = []
             veyra.ps5 = {canEndStream:false, ending:false}
             veyra.hasSource = false
@@ -245,6 +254,25 @@ Item {
             verify(veyra.seeks.length > 0)
             fuzzyCompare(veyra.seeks[veyra.seeks.length-1], 80, 1)
             compare(moveSpy.count, 0, "Scrubbing must never move the window")
+        }
+        function test_drag_seeks_key_frames_then_exact_on_release() {
+            const rail = findChild(bar, "cine-seek")
+            const y = rail.height / 2
+            mousePress(rail, rail.width * .2, y)
+            mouseMove(rail, rail.width * .45, y, 10)
+            // A steady drag seeks while still moving (no settle wait), to key frames.
+            tryVerify(function() { return veyra.keyframeSeeks.length > 0 }, 400)
+            compare(veyra.keyframeSeeks[veyra.keyframeSeeks.length - 1], 40)
+            const count = veyra.keyframeSeeks.length
+            wait(300)
+            compare(veyra.keyframeSeeks.length, count, "The same key frame is not sought again every tick")
+            mouseMove(rail, rail.width * .62, y, 10)
+            tryVerify(function() { return veyra.keyframeSeeks[veyra.keyframeSeeks.length - 1] === 60 }, 400)
+            mouseRelease(rail, rail.width * .62, y)
+            fuzzyCompare(veyra.seeks[veyra.seeks.length - 1], 62, 1)
+            const after = veyra.seeks.length
+            wait(200)
+            compare(veyra.seeks.length, after, "No scrub seek after release")
         }
         function test_drag_outside_clamps_and_retains_preview() {
             verify(waitForRendering(bar))

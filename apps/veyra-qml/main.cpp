@@ -1095,6 +1095,7 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
     engine.addImageProvider(QStringLiteral("veyra-thumb"), thumbnails);
     QObject::connect(&bridge, &ui::QmlPlayerBridge::thumbnailSourceChanged, &app,
                      [thumbnails](const QString& path) { thumbnails->setSource(path); });
+    bridge.setKeyframeLookup([index = thumbnails->keyframes()](double seconds) { return index->atOrBefore(seconds); });
     engine.addImportPath(QCoreApplication::applicationDirPath() + "/qml");
     engine.rootContext()->setContextProperty(QStringLiteral("veyra"), &bridge);
     engine.rootContext()->setContextProperty(QStringLiteral("vyMusic"), &startupMusic);

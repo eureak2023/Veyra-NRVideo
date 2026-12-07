@@ -318,6 +318,8 @@ struct QmlPlayerBridge::Impl {
     HWND videoWindow = nullptr;
     std::wstring sourceLabel;
     int thumbnailGeneration = 0;
+    std::function<double(double)> keyframeLookup;   // seekToKeyframe, set by main.cpp
+    std::chrono::steady_clock::time_point lastScrubSeek{};   // seekToKeyframe's last request
     // The live source kind and label ("" for a file), for the page headers.
     QString liveKind, liveLabel;
     // A live open waiting for the destination page to settle; the

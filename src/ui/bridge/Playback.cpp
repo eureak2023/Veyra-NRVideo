@@ -673,6 +673,28 @@ void QmlPlayerBridge::seekTo(double seconds) {
     liveTranslation_->setPlayback(impl_->snapshot.sessionId, false, true);
     impl_->engine.seek(seconds);
 }
+double QmlPlayerBridge::seekToKeyframe(double seconds, double previous) {
+    if(!timelineSeekable())return seconds;
+    // Live timeshift windows are not indexed by the thumbnail reader.
+    const double keyframe=impl_->keyframeLookup&&!liveTimeshift().value(QStringLiteral("enabled")).toBool()
+        ?impl_->keyframeLookup(seconds):-1;
+    const double target=keyframe>=0?keyframe:seconds;
+    if(std::abs(target-previous)<1e-6)return target;   // still the same key frame
+    // One scrub seek in flight at a time: the next waits until the engine has
+    // presented this one (bounded, so a seek that never presents cannot stall
+    // the drag). The caller retries on its next tick.
+    const auto now=std::chrono::steady_clock::now();
+    const auto engineSnapshot=impl_->engine.snapshot();
+    if(engineSnapshot.seekRequested!=engineSnapshot.seekPresented&&now-impl_->lastScrubSeek<std::chrono::milliseconds(700))
+        return previous;
+    impl_->lastScrubSeek=now;
+    veyra::log::info("ui-seek",std::format("scrub requestSeconds={:.3f} keyframeSeconds={:.3f}",seconds,keyframe));
+    seekTo(target);
+    return target;
+}
+void QmlPlayerBridge::setKeyframeLookup(std::function<double(double)> lookup) {
+    impl_->keyframeLookup=std::move(lookup);
+}
 void QmlPlayerBridge::seekBy(double seconds) {
     seekTo(std::max(0.0, impl_->snapshot.position + seconds));
 }

@@ -175,14 +175,18 @@ Rectangle {
                 function fractionAt(x) {
                     return seekArea.width > 0 ? Math.max(0, Math.min(1, x / seekArea.width)) : 0
                 }
+                // While dragging: every tick seeks to the key frame at or before the
+                // pointer, which shows after one decoded frame. The bridge skips a
+                // tick while the previous seek is still in flight or the key frame
+                // has not changed. Release still seeks exactly to the pointer.
                 Timer {
                     id: scrubSeek
-                    interval: 250
+                    interval: 120
+                    repeat: true
                     onTriggered: {
                         if (!seekArea.scrubbing) return
-                        const target = veyra.timelineSeconds(seekArea.scrubFrac)
-                        seekArea.lastSeekTarget = target
-                        veyra.seekTo(target)
+                        seekArea.lastSeekTarget = veyra.seekToKeyframe(veyra.timelineSeconds(seekArea.scrubFrac),
+                                                                       seekArea.lastSeekTarget)
                     }
                 }
                 Timer {
@@ -331,7 +335,7 @@ Rectangle {
                     onPositionChanged: mouse => {
                         if (seekArea.scrubbing) {
                             seekArea.scrubFrac = seekArea.fractionAt(mouse.x)
-                            scrubSeek.restart()
+                            if (!scrubSeek.running) scrubSeek.start()
                         }
                         thumbnailDelay.restart()
                     }

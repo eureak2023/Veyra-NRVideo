@@ -33,8 +33,38 @@ AVPixelFormat softwareFormat(AVCodecContext*, const AVPixelFormat* formats) {
 ThumbnailProvider::ThumbnailProvider() : QQuickImageProvider(QQuickImageProvider::Image) {}
 
 void ThumbnailProvider::setSource(const QString& path) {
+    {
+        std::lock_guard lock(mutex_);
+        source_ = path;
+    }
+    keyframes_->reset(path);
+}
+
+void KeyframeIndex::reset(const QString& path) {
     std::lock_guard lock(mutex_);
-    source_ = path;
+    if (path_ == path) return;
+    path_ = path;
+    microseconds_.clear();
+}
+
+void KeyframeIndex::set(const QString& path, std::vector<int64_t> microseconds) {
+    std::lock_guard lock(mutex_);
+    if (path_ != path) return;   // the source changed while the reader was busy
+    microseconds_ = std::move(microseconds);
+}
+
+double KeyframeIndex::atOrBefore(double seconds) const {
+    if (!(seconds >= 0)) return -1;
+    const auto target = int64_t(seconds * 1000000.0);
+    std::lock_guard lock(mutex_);
+    // Only inside the indexed range: past the last entry the index may simply
+    // not have reached that part of the file yet.
+    if (microseconds_.size() < 2 || target > microseconds_.back()) return -1;
+    auto it = std::upper_bound(microseconds_.begin(), microseconds_.end(), target);
+    if (it == microseconds_.begin()) return -1;
+    // One microsecond past the key frame: the engine's backward demux seek still
+    // lands on it, and its picture is not discarded as "before the target".
+    return double(*std::prev(it) + 1) / 1000000.0;
 }
 
 // Ids:  "<gen>/<ms>"                   a frame of the playing source
@@ -128,6 +158,7 @@ struct ThumbnailProvider::Reader {
     AVPacket* packet = nullptr;
     AVFrame* frame = nullptr;
     int streamIndex = -1;
+    int indexedEntries = -1;   // index size the key-frame list was last built from
     ~Reader() {
         av_frame_free(&frame);
         av_packet_free(&packet);
@@ -203,6 +234,27 @@ QImage thumbnailFrom(ThumbnailProvider::Reader& r, int64_t milliseconds) {
 }
 } // namespace
 
+void ThumbnailProvider::publishKeyframes(Reader& r) {
+    AVStream* stream = r.format->streams[r.streamIndex];
+    const int count = avformat_index_get_entries_count(stream);
+    if (count == r.indexedEntries) return;
+    r.indexedEntries = count;
+    // Engine timestamps subtract the container start (MediaFileSource framePts).
+    const int64_t startUs = r.format->start_time == AV_NOPTS_VALUE ? 0 : r.format->start_time;
+    std::vector<int64_t> keyframes;
+    keyframes.reserve(size_t(count));
+    for (int i = 0; i < count; ++i) {
+        const AVIndexEntry* entry = avformat_index_get_entry(stream, i);
+        if (!entry || !(entry->flags & AVINDEX_KEYFRAME) || entry->timestamp == AV_NOPTS_VALUE) continue;
+        const int64_t us = av_rescale_q(entry->timestamp, stream->time_base, AV_TIME_BASE_Q) - startUs;
+        if (us >= 0) keyframes.push_back(us);
+    }
+    std::sort(keyframes.begin(), keyframes.end());
+    keyframes.erase(std::unique(keyframes.begin(), keyframes.end()), keyframes.end());
+    veyra::log::info("thumb-keyframes", std::format("entries={} keyframes={}", count, keyframes.size()));
+    keyframes_->set(r.path, std::move(keyframes));
+}
+
 QImage ThumbnailProvider::frameAt(const QString& path, int64_t milliseconds) {
     bool playing = false;
     {
@@ -223,6 +275,7 @@ QImage ThumbnailProvider::frameAt(const QString& path, int64_t milliseconds) {
         reader_ = std::move(reader);
     }
     QImage result = thumbnailFrom(*reader_, milliseconds);
+    publishKeyframes(*reader_);
     if (result.isNull()) reader_.reset();   // reopened next time rather than reused broken
     veyra::log::info("thumb-frame", std::format("ms={} opened={} ok={} elapsedMs={:.1f}", milliseconds, opened,
         !result.isNull(), std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count()));
