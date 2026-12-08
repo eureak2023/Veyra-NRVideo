@@ -541,7 +541,7 @@ VPage {
                             VSlider {
                                 objectName: "set-hdr-sdr-brightness"
                                 implicitWidth: 170
-                                from: 50; to: 200; stepSize: 5
+                                from: 50; to: 400; stepSize: 5
                                 value: veyra.preferences.hdrSdrBrightness || 130
                                 onMoved: veyra.setPreference("hdrSdrBrightness", Math.round(value))
                             }

@@ -14,7 +14,11 @@ inline std::atomic<float>& sdrReferenceWhiteNits() {
     static std::atomic<float> nits{kDefaultSdrReferenceWhiteNits};
     return nits;
 }
-inline constexpr int kHdrSdrBrightnessMin = 50, kHdrSdrBrightnessMax = 200;
+// Up to 400 % (about 51-nit white, user request 2026-12-08): on an SDR panel 200 % still
+// left the 1-50 nit range that most of a film sits in visibly darker than the same
+// file in Windows HDR; 400 % lifts a 10-nit shadow from code 88 to 123 (714-nit
+// source), at the cost of flatter highlights above the BT.2390 knee.
+inline constexpr int kHdrSdrBrightnessMin = 50, kHdrSdrBrightnessMax = 400;
 // The viewer setting's default (user decision 2026-12-06): 130 % = about 156-nit white,
 // brighter than the BT.2408 standard. Tools without the UI keep the 203-nit atomic default.
 inline constexpr int kHdrSdrBrightnessDefault = 130;
