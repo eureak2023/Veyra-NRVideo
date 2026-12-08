@@ -52,12 +52,12 @@ VPage {
         { id: "play",   label: qsTr("播放与解码"), icon: "play" },
         { id: "record", label: qsTr("录制与摄像机"), icon: "video" },
         { id: "sub",    label: qsTr("字幕与翻译"), icon: "type" },
-        { id: "gamesub", label: qsTr("游戏字幕增强"), icon: "cc" },
         { id: "audio",  label: qsTr("音频"), icon: "vol" },
         { id: "perf",   label: qsTr("性能与诊断"), icon: "gauge" },
         { id: "compat", label: qsTr("兼容"), icon: "monitor" },
-        // PS5 / Xbox streaming are not offered in this build: their sections stay
-        // in the page but are no longer listed in the navigation.
+        // PS5 / Xbox streaming and GameSub (game-audio subtitles and HUD) are not
+        // offered in this build: their sections stay in the page but are no longer
+        // listed in the navigation.
         { id: "keys",  label: qsTr("快捷键"), icon: "zap" },
         { id: "comp",  label: qsTr("组件与许可"), icon: "box" },
         { id: "about", label: qsTr("关于"), icon: "info" },
@@ -762,6 +762,7 @@ VPage {
                             }
                         }
                         VRow {
+                            visible: false   // GameSub is not offered in this build
                             label: qsTr("录制时包含 GameSub HUD")
                             hint: qsTr("将增强字幕、歌词和 HUD 写入手动录制的 MP4，下次录制时生效")
                             VSwitch {

@@ -2091,7 +2091,9 @@ Window {
     }
     Component.onCompleted: {
         veyra.updates.startAutomaticCheck()
-        veyra.gameSubUpdates.automaticCheck()
+        // GameSub is hidden in this build: its plugin update check only runs for a
+        // profile that already had GameSub switched on.
+        if (veyra.gameSubEnabled === true) veyra.gameSubUpdates.automaticCheck()
         instantResize = true
         applyStartupSize()
         // Open on the configured page: the user's saved preference, or the
