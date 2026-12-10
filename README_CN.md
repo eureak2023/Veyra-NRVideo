@@ -37,7 +37,7 @@
   </a>
 </p>
 
-[English](README.md) | 简体中文
+[English](README_UPSTREAM.md) | 简体中文
 
 <p align="center"><img src="docs/images/2.0.0/professional-mode.png" alt="Veyra 2.0.0 专业模式" width="1200"></p>
 

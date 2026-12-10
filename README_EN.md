@@ -29,6 +29,6 @@
 **Veyra 2.2.4** · [Download and release notes](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4)
 
 
-The English README is now the [repository homepage](README.md).
+The English README is now the [upstream README](README_UPSTREAM.md).
 
-[English](README.md) | [简体中文](README_CN.md)
+[English](README_UPSTREAM.md) | [简体中文](README_CN.md)
