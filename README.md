@@ -6,7 +6,7 @@
 
 **로컬·네트워크 동영상을 위한 Windows용 GPU 화질 향상 플레이어**
 
-[내려받기 (v2.2.5-video)](https://github.com/eureak2023/Veyra-NRVideo/releases/tag/v2.2.5-video) · [원본 프로젝트](https://github.com/Likely7/Veyra-NRVideo) · [원본 README](README_UPSTREAM.md)
+[내려받기 (v2.2.6-video)](https://github.com/eureak2023/Veyra-NRVideo/releases/tag/v2.2.6-video) · [원본 프로젝트](https://github.com/Likely7/Veyra-NRVideo) · [원본 README](README_UPSTREAM.md)
 
 </div>
 
@@ -20,11 +20,11 @@
 - PS5·Xbox·PC 스트리밍, 화면 캡처, 캡처 카드, 게임 자막(GameSub) 메뉴는 숨겼습니다. 코드는 그대로 두었습니다.
 - 원본의 화질 향상 엔진(노이즈 제거, 초해상도, HDR, 프레임 생성)은 그대로 사용합니다.
 
-현재 버전은 원본 2.2.5를 바탕으로 합니다.
+현재 버전은 원본 2.2.6을 바탕으로 합니다.
 
 ## 내려받기와 설치
 
-1. [Releases](https://github.com/eureak2023/Veyra-NRVideo/releases)에서 `Veyra-2.2.5-local-win64-setup.exe`를 내려받습니다.
+1. [Releases](https://github.com/eureak2023/Veyra-NRVideo/releases)에서 `Veyra-2.2.6-local-win64-setup.exe`를 내려받습니다.
 2. 실행하면 사용자 계정에 설치됩니다. 관리자 권한은 필요 없습니다.
    - 기본 설치 위치: `%LOCALAPPDATA%\Programs\Veyra`
    - 설치할 때 바탕화면 아이콘을 만들지 고를 수 있습니다.
@@ -52,6 +52,7 @@
 - 전체 화면에서 Pro 화면이나 설정을 열어도 전체 화면이 유지됩니다.
 - 설정 화면에서 Esc를 누르면 이전 화면으로 돌아갑니다.
 - 눈에 잘 띄는 재생 버튼 아이콘으로 바꿨습니다.
+- 업데이트를 확인하지 않습니다. 원래 기능은 이 포크가 아닌 원본 저장소의 새 버전을 확인합니다. 새 버전은 이 저장소의 Releases에서 받습니다.
 
 ### 자막
 - 같은 이름의 외부 자막 파일을 내장 자막보다 먼저 표시합니다.
@@ -60,6 +61,7 @@
 - 자막 글꼴에 휴먼편지체를 추가했고, 자막 색상을 고를 수 있습니다.
 
 ### 재생
+- NVIDIA 그래픽카드에서 AI 효과를 켠 경우, 동영상을 열면 원본 화면을 먼저 재생하고 AI 효과는 준비되는 대로 켭니다. 일부 설정에서는 기존 방식으로 엽니다.
 - HDR 영상을 SDR 화면에서 볼 때의 밝기를 조절할 수 있습니다. 기본값은 130%이고 50~400% 사이에서 고릅니다.
 - 시크바 미리보기 썸네일이 빨라졌습니다. 새 썸네일을 불러오는 동안 이전 썸네일을 계속 보여 줍니다.
 - 시크바를 드래그하는 동안에는 키프레임 단위로 빠르게 이동하고, 손을 떼면 정확한 위치로 이동합니다.

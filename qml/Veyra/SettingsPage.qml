@@ -1986,6 +1986,7 @@ VPage {
                     }
                     VGroup {
                         VRow {
+                            visible: false   // Only used by the app update below
                             label: qsTr("下载线路")
                             hint: qsTr("镜像失败时自动改用 GitHub 直连。")
                             VSelect {
@@ -2001,6 +2002,7 @@ VPage {
                             }
                         }
                         VRow {
+                            visible: false   // Checks upstream releases, not this fork's
                             label: qsTr("检查更新")
                             hint: veyra.updates.latestVersion.length > 0
                                   ? qsTr("发现新版本 %1").arg(veyra.updates.latestVersion)

@@ -10,6 +10,8 @@ PS5 (Chiaki remote play), Xbox streaming, PC streaming (Moonlight/Sunshine), scr
 
 Upstream 2.2.6 writes an NVIDIA per-app "prefer maximum performance" driver profile at every start. This fork keeps that **off by default**: both call sites (`apps/veyra-qml/main.cpp`, `apps/veyra-portable/Launcher.cpp`) check `nvidiaPowerProfileRequested()`, which needs `VEYRA_NVIDIA_POWER_PROFILE=1`. Keep the check when merging upstream.
 
+The app **does not check for updates**: the checker asks the upstream repository, and its update would replace this fork. `Main.qml` does not call `veyra.updates.startAutomaticCheck()` and the "check for updates" and "download route" rows in Settings → About are hidden; `UpdateChecker` itself is kept. Keep both when merging upstream.
+
 Opening a video file shows the original picture first and initializes the AI effects in the background (NGX init alone takes 2–3 s), reusing the capture-card path (`captureStarting` / `CaptureGraphPreparation`). `fileCanStartRaw` in `EngineController.cpp` decides when; the bridge turns it on with `setRawFileStartEnabled(true)`. `VEYRA_TEST_FILE_RAW_START=0/1` forces it for comparisons; test: `veyra_raw_file_start_tests <video> <2 s video> <log dir>`, run from a stage folder.
 
 ## Rules come first

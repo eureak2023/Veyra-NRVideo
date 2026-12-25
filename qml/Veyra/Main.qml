@@ -2109,7 +2109,8 @@ Window {
         function onPageChanged() { if (introLoader.item && root.page !== "home") introLoader.item.dismiss() }
     }
     Component.onCompleted: {
-        veyra.updates.startAutomaticCheck()
+        // No update check at startup: it asks the upstream repository, whose installer
+        // would replace this fork (see CLAUDE.md, "Scope of this fork").
         // GameSub is hidden in this build: its plugin update check only runs for a
         // profile that already had GameSub switched on.
         if (veyra.gameSubEnabled === true) veyra.gameSubUpdates.automaticCheck()
