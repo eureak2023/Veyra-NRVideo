@@ -1540,6 +1540,10 @@ include_directories(${FFMPEG_INCLUDE_DIRS})
   target_compile_definitions(veyra_fg_presentation_tests PRIVATE VEYRA_PROJECT_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
   target_link_libraries(veyra_fg_presentation_tests PRIVATE veyra_engine)
   add_executable(veyra_player_tracks_tests tests/integration/PlayerTracksTests.cpp)
+  add_executable(veyra_raw_file_start_tests tests/integration/RawFileStartTests.cpp)
+  target_compile_features(veyra_raw_file_start_tests PRIVATE cxx_std_20)
+  target_compile_options(veyra_raw_file_start_tests PRIVATE /utf-8)
+  target_link_libraries(veyra_raw_file_start_tests PRIVATE veyra_engine)
   add_executable(veyra_scheduling_chain_tests tests/integration/SchedulingChainTests.cpp)
   add_executable(veyra_capture_latency_tests tests/integration/CaptureLatencyComparisonTests.cpp)
   target_compile_features(veyra_capture_latency_tests PRIVATE cxx_std_20)
@@ -2544,7 +2548,7 @@ endif()
 # processes overflow the stack at start-up (0xC00000FD) before testing anything.
 foreach(engine_test veyra_audio_track_output_tests veyra_capture_latency_tests veyra_fg_admission_tests
         veyra_fg_settings_tests veyra_fg_sustained_tests veyra_file_safety_tests veyra_network_buffer_tests
-        veyra_network_interlace_tests veyra_nr_runtime_switch_tests veyra_player_tracks_tests
+        veyra_network_interlace_tests veyra_nr_runtime_switch_tests veyra_player_tracks_tests veyra_raw_file_start_tests
         veyra_playlist_window_tests veyra_presentation_pacing_tests veyra_scheduling_chain_tests
         veyra_screen_capture_tests veyra_screenshot_combination_tests)
   if(TARGET ${engine_test})

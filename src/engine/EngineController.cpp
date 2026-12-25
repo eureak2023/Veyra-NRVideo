@@ -318,6 +318,7 @@ void EngineController::setEnhancementPrewarmEnabled(bool enabled){
     }
     wake_.notify_one();
 }
+void EngineController::setRawFileStartEnabled(bool enabled){rawFileStart_=enabled;}
 void EngineController::setNgxCorePrewarmEnabled(bool enabled){
     if(corePrewarmEnabled_.exchange(enabled)==enabled||enabled)return;
     {
@@ -1322,6 +1323,9 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
                 {std::lock_guard lock(mutex_);
                  const auto& si=activeSource->info();
                  snapshot_.sourceWidth=si.width;snapshot_.sourceHeight=si.height;
+                 // Known before the first picture, so the shell can ask for the
+                 // resume position early and frame 0 is never shown.
+                 if(!isCapture)snapshot_.duration=duration;
                  snapshot_.sourceVideoCodec=si.videoCodecName;
                  snapshot_.sourceDeinterlaced=si.deinterlaced;
                  snapshot_.captureCardInput=physicalCapture;
@@ -1768,7 +1772,25 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
             const auto initialRequested=options.snapshot();
             // Only local screen/card capture opens with a provisional graph.
             // The source, audio and normal live scheduler are shared by both.
-            bool captureStarting=(isScreen||physicalCapture)&&!RecentGraphCache::effectsOff(gd)&&
+            // A video file can do the same: NGX initialization alone takes 2-3 s
+            // per open, during which the decoded picture and sound are ready.
+            // Paths the background worker does not cover stay synchronous.
+            const auto fileCanStartRaw=[&]{
+                if(isCapture||isImage||!cachedFrame||!nvidiaAdapter||gpu->prepared)return false;
+                const auto override=[]{wchar_t v[4]{};return GetEnvironmentVariableW(L"VEYRA_TEST_FILE_RAW_START",v,4)?int(v[0]-L'0'):-1;}();
+                if(override==0||(override<0&&!rawFileStart_))return false;
+                const auto target=options.snapshot();
+                if(!gd.enableNr&&!gd.enableSr&&!gd.enableFg)return false;
+                if(gd.videoHdr.enabled||target.activeAutoNrLayerCount()||
+                   (gd.enableFg&&presentSinkFrameGeneration(target.frameGenerationBackend)))return false;
+                // XeSS SR must run on the thread that initialized it.
+                if(target.sr&&(!videoSrAvailableForSource(target.videoSrQuality,false,true)||
+                   (target.dualSrEnabled&&!videoSrAvailableForSource(target.dualSrQuality,false,true))))return false;
+                // The worker binds the enhanced graph to the ring's queue, so
+                // choose that queue for the enhanced graph before the raw one.
+                return gpu->configureQueue(gd,true);
+            };
+            bool captureStarting=(((isScreen||physicalCapture)&&!RecentGraphCache::effectsOff(gd))||fileCanStartRaw())&&
                 ring.queue()->GetDesc().Type==D3D12_COMMAND_LIST_TYPE_DIRECT;
             int64_t rawFirstPresent=0,lastRawPresent=0;
             uint64_t firstEnhancedRevision=0;
@@ -1806,9 +1828,18 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
                 startupWarning=L"设置应用失败，已恢复上一套参数";
                 return true;
             };
-            const auto rawCaptureOptions=[](const PlayerOptions& active){
+            const auto rawCaptureOptions=[isCapture](const PlayerOptions& active){
                 const auto requested=active.snapshot();
                 EnhancementSettings raw;
+                if(!isCapture){
+                    // Keep the look of the picture (colour grade, HDR curve and
+                    // Dolby Vision handling) so only the AI effects appear later.
+                    raw.color=requested.color;
+                    raw.additionalColors=requested.additionalColors;raw.additionalColorCount=requested.additionalColorCount;
+                    raw.hdrCurve=requested.hdrCurve;raw.hdrMetadata=requested.hdrMetadata;
+                    raw.doviFollow=requested.doviFollow;raw.doviFollowAverage=requested.doviFollowAverage;
+                    raw.doviP7Compose=requested.doviP7Compose;
+                }
                 raw.nr=raw.sr=false;raw.multiplier=1;
                 raw.content=requested.content;raw.pacingRepair=requested.pacingRepair;
                 raw.revision=requested.revision;raw.forceSdrPreview=requested.forceSdrPreview;

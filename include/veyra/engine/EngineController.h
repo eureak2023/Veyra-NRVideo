@@ -304,6 +304,9 @@ public:
     bool idle()const;
     bool prewarmEnhancement(EnhancementSettings,unsigned width=1920,unsigned height=1080,bool coreOnly=false);
     void setNgxCorePrewarmEnabled(bool enabled);
+    // A video file shows its original picture while AI effects initialize in
+    // the background, then switches to them. Off unless the shell enables it.
+    void setRawFileStartEnabled(bool enabled);
     void setEnhancementPrewarmEnabled(bool);
     bool requestSettings(EnhancementSettings,std::optional<ChainRuntimeOrder> = std::nullopt,uint64_t* acceptedRevision=nullptr);
     void requestPresentation(PresentationSettings);
@@ -500,6 +503,7 @@ private:
     std::unique_ptr<PreviewGpuSession> prewarmed_; // engine dispatcher only
     std::atomic<bool> prewarmEnabled_{false}; // off until the saved preference enables it (default off since 2026-10-05)
     std::atomic<bool> corePrewarmEnabled_{false}; // R5
+    std::atomic<bool> rawFileStart_{false};
     std::condition_variable wake_;std::function<void()> pending_;bool shutdown_=false,busy_=false;
     // Owner-thread stall detection (field logs(15)); created before worker_ starts.
     std::unique_ptr<EngineWatchdog> watchdog_;

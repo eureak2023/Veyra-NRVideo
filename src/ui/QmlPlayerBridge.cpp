@@ -207,6 +207,7 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
     applyCoRunningCap();
     applyPreference(QStringLiteral("prewarmEnhancement"));
     applyPreference(QStringLiteral("prewarmNgxCore"));
+    impl_->engine.setRawFileStartEnabled(true);
     impl_->engine.setFullscreenMemoryProtection(impl_->prefBool("fullscreenMemoryProtection",false));
     impl_->engine.setDisplayProcessing(impl_->prefBool("processAtDisplaySize",false));
     impl_->engine.setVirtualCameraIncludeOverlays(impl_->prefBool("virtualCameraSubtitles",true));
@@ -652,7 +653,8 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
         }
         {
             const auto& s = impl_->snapshot;
-            if (impl_->resumeSession && s.sessionId == impl_->resumeSession && s.running && s.duration > 0) {
+            if (impl_->resumeSession && s.sessionId == impl_->resumeSession &&
+                (s.running || s.transport == engine::TransportState::Opening) && s.duration > 0) {
                 const double at = impl_->resumeAt;
                 impl_->resumeSession = 0;
                 if (at >= 0.5 && at < s.duration - 0.5) {

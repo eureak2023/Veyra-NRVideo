@@ -1800,7 +1800,9 @@ Window {
         objectName: "videoCover"
         property real coverRadius: 9
         z: 32
-        visible: veyra.applying === true && veyra.running === true && !root.fullscreen && dialogs.dialog === ""
+        // Opening shows the original picture first and prepares the effects behind it:
+        // that is not a settings change, and the pill would cover the format badge.
+        visible: veyra.applying === true && veyra.captureEnhancementLoading !== true && veyra.running === true && !root.fullscreen && dialogs.dialog === ""
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.leftMargin: 16
