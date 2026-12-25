@@ -126,8 +126,7 @@ Item {
                     compare(root.playlistComponent.status, Component.Ready, root.playlistComponent.errorString())
                     root.playlistWindow = root.playlistComponent.createObject(root, {
                         owner: ownerWindow,
-                        playlist: playlist,
-                        hasRecentFiles: false
+                        playlist: playlist
                     })
                     verify(root.playlistWindow !== null)
                     root.playlistWindow.importM3uFile.connect(() => { ++root.importFileCalls })

@@ -1639,7 +1639,6 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
         QObject::connect(&startupOpen, &QTimer::timeout, &bridge, [&] {
             if (!protocolUrl.isEmpty()) bridge.openMedia(protocolUrl, cliStartPositionSec, cliSubtitlePath);
             else if (!openPath.isEmpty()) bridge.openMedia(openPath, cliStartPositionSec, cliSubtitlePath);
-            else bridge.autoResumeLastSource(!anotherVeyraLogHolder || explicitDataDirectory);
         });
         startupOpen.start(protocolUrl.isEmpty() ? 80 : 300);
     }

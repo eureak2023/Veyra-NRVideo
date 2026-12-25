@@ -755,7 +755,7 @@ static std::vector<SubtitleTrack> loadDemuxedSubtitleTracks(const std::wstring& 
     const auto started=std::chrono::steady_clock::now();
     const bool http=media::httpMediaInput(path);
     const bool gatedFile=serverGate&&!http;
-    const std::string sourceLabel=http?"HTTP Matroska":utf8(std::filesystem::path(path).filename().wstring());
+    const std::string sourceLabel=http?"HTTP Matroska":"*"+utf8(std::filesystem::path(path).extension().wstring());  // the log never names what was watched
     ScanAvio serverFile;   // outlives the demuxer below (members are released in reverse order)
     if(serverGate){
         // Deferred: the server is not touched until playback has its buffer.
@@ -1062,7 +1062,7 @@ std::vector<SubtitleTrack> loadExternalSubtitleTracks(const std::wstring& path,s
     const auto extension=lower(source.extension().wstring());
     auto failure=[&](const wchar_t* note){
         SubtitleTrack track;track.name=source.filename().wstring();track.note=note;
-        log::warn("subtitle",std::format("external file={} note={}",utf8(track.name),utf8(track.note)));
+        log::warn("subtitle",std::format("external file=*{} note={}",utf8(source.extension().wstring()),utf8(track.note)));
         return std::vector<SubtitleTrack>{std::move(track)};
     };
     std::error_code ec;
@@ -1392,7 +1392,7 @@ SubtitleAlignResult alignSubtitleToAudio(const std::wstring& mediaPath,const Sub
     result.score=bestScore;
     result.detail=result.ok?std::format(L"相关性 {:.2f}，建议偏移 {} ms",bestScore,result.offsetMs)
                           :std::format(L"相关性只有 {:.2f}，未找到可靠偏移（字幕可能与视频不匹配）",bestScore);
-    log::info("subtitle",std::format("auto align media={} cues={} shift={}ms score={:.3f} ok={}",utf8(std::filesystem::path(mediaPath).filename().wstring()),track.cues.size(),result.offsetMs,result.score,result.ok));
+    log::info("subtitle",std::format("auto align media=*{} cues={} shift={}ms score={:.3f} ok={}",utf8(std::filesystem::path(mediaPath).extension().wstring()),track.cues.size(),result.offsetMs,result.score,result.ok));
     return result;
 }
 } // namespace veyra::engine

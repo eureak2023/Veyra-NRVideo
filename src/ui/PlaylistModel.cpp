@@ -116,6 +116,7 @@ PlaylistModel::Entry PlaylistModel::networkEntry(const ProtectedNetworkAddress& 
 }
 void PlaylistModel::noteNetworkAddress(const ProtectedNetworkAddress& address) {
     auto entry = networkEntry(address);
+    entry.played = true;
     if (count() >= maxEntries || keys_.contains(entry.key)) return;
     beginInsertRows({}, count(), count());
     keys_.insert(entry.key);
@@ -466,13 +467,15 @@ void PlaylistModel::addUrls(const QList<QUrl>& urls) {
     }
     addPaths(paths);
 }
-void PlaylistModel::addPaths(const QStringList& paths) {
+void PlaylistModel::addPaths(const QStringList& paths) { enqueue(paths, false); }
+void PlaylistModel::addPlayed(const QString& path) { enqueue({path}, true); }
+void PlaylistModel::enqueue(const QStringList& paths, bool played) {
     if (paths.isEmpty()) return;
     if (pending_ >= maxJobs || count() >= maxEntries) {
         emit error(tr("列表或导入任务已达上限，请稍后重试或移除部分条目")); return;
     }
     // No directory/file existence checks here: a network folder can be slow.
-    Job job; job.generation = generation_.load();
+    Job job; job.generation = generation_.load(); job.played = played;
     for (const auto& path : paths) {
         if (!path.trimmed().isEmpty() && job.paths.size() < maxEntries && !isNetworkPath(path))
             job.paths << normalizedPath(path);
@@ -498,6 +501,7 @@ void PlaylistModel::order(std::vector<Entry>& entries, int mode) {
 }
 PlaylistModel::Result PlaylistModel::scan(const Job& job, std::stop_token stop) const {
     Result result;
+    result.played = job.played;
     QSet<QString> visited, found;
     QStringList directories;
     int examined = 0;
@@ -571,7 +575,13 @@ void PlaylistModel::accept(Result result, uint64_t generation) {
     --pending_;
     std::vector<Entry> added;
     for (auto& entry : result.entries) {
-        if (keys_.contains(entry.key)) continue;
+        if (keys_.contains(entry.key)) {
+            // Adding a file that is listed only because it was played keeps it from now on.
+            if (!result.played)
+                for (auto& listed : entries_) if (listed.key == entry.key && listed.played) { listed.played = false; saveTimer_.start(); }
+            continue;
+        }
+        entry.played = result.played;
         if (count() + int(added.size()) >= maxEntries) { result.limited = true; break; }
         keys_.insert(entry.key); added.push_back(std::move(entry));
     }
@@ -704,6 +714,7 @@ bool PlaylistModel::save() {
     if (unreadable_) return false;   // status_ already tells the user the file was not loaded
     QJsonArray array;
     for (const auto& entry : entries_) {
+        if (entry.played) continue;
         if (entry.isNetwork()) {
             QJsonObject obj{{"protectedAddress", QString::fromStdString(entry.protectedAddress)}};
             if (entry.customName) obj.insert(QStringLiteral("title"), entry.name);

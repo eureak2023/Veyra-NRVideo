@@ -284,7 +284,7 @@ void QmlPlayerBridge::setupXbox() {
             j.engine.stopXboxControl();
             emit notice(tr("已退出 Xbox 手柄控制，正在连接完整串流。"), false);
         }
-        rememberPosition(true);
+        impl_->savePrefs();
         emit mediaOpenRequested();
         j.openingSource = true;
         j.openingSessionId = 0;
@@ -464,7 +464,7 @@ void QmlPlayerBridge::setupMoonlight() {
         auto& j = *impl_;
         const bool startupFullscreen = launch.startupFullscreen;
         if (!acceptSourceRequest(startupFullscreen) || !j.videoWindow) return false;
-        rememberPosition(true);
+        impl_->savePrefs();
         emit mediaOpenRequested();
         j.openingSource = true;
         j.openingSessionId = 0;
@@ -869,7 +869,7 @@ bool QmlPlayerBridge::ps5Connect(bool startupFullscreen) {
     }
     // The console has one Remote Play slot; the engine ends PS5 手柄控制 first.
     if (i.engine.remoteControlRequested()) emit notice(tr("已结束 PS5 手柄控制：PS5 同一时间只允许一个远程游玩连接"), false);
-    rememberPosition(true);
+    impl_->savePrefs();
     // The session id is cleared with the flag: the previous session's id left over here
     // ended "opening" on the next snapshot while the old source still ran.
     emit mediaOpenRequested();

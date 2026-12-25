@@ -61,45 +61,6 @@ void dropUrls(QQuickWindow* win, const QList<QUrl>& urls) {
 }
 void drop(QQuickWindow* win, const QString& path) { dropUrls(win, {QUrl::fromLocalFile(path)}); }
 
-int replayNetworkHistory(const QString& profile, const QString& address) {
-    if (!QDir::isAbsolutePath(profile) || !QFile::exists(profile + "/ui-session.v1")) return 2;
-    QWindow video;
-    video.resize(320, 180);
-    video.show();
-    check(QTest::qWaitForWindowExposed(&video), "test video surface is presentable");
-    veyra::engine::EngineController engine;
-    veyra::ui::QmlPlayerBridge bridge(engine, std::filesystem::path(profile.toStdWString()));
-    bridge.attachVideoWindow(video.winId());
-    bridge.setMuted(true);
-    bridge.setPreference("decode", "software");
-    const auto framesAfter = [&](uint64_t previous) {
-        return QTest::qWaitFor([&] {
-            const auto snapshot = engine.snapshot();
-            return snapshot.sessionId != previous && snapshot.metrics.flow.counters.realPresented >= 10 && !snapshot.failed;
-        }, 12000);
-    };
-
-    const auto recent = bridge.recentFiles();
-    auto* playlist = qobject_cast<veyra::ui::PlaylistModel*>(bridge.playlist());
-    check(recent.size() == 1 && playlist && playlist->count() == 1, "fresh bridge restores the successful address only");
-    if (recent.size() != 1 || !playlist || playlist->count() != 1) return 1;
-    const auto recentRow = recent.front().toMap();
-    check(recentRow.value("path").toString() == address && recentRow.value("exists").toBool(),
-          "Recent restores the signed address");
-    if (recentRow.value("path").toString() != address) return 1;
-    auto session = engine.snapshot().sessionId;
-    bridge.openPath(recentRow.value("path").toString());
-    check(framesAfter(session), "Recent reopens the authenticated server and presents video");
-    session = engine.snapshot().sessionId;
-    bridge.stopPlayback();
-    check(playlist->play(playlist->indexOfPath(address)) && framesAfter(session),
-          "playlist entry reopens the authenticated server and presents video");
-    bridge.stopPlayback();
-    check(playlist->count() == 1 && bridge.recentFiles().size() == 1, "replaying the same address leaves a single row");
-    std::printf("%s network replay checks=%d failures=%d\n", failures ? "FAIL" : "PASS", assertions, failures);
-    return failures ? 1 : 0;
-}
-
 int runM3uE2e(const QString& profile, const QString& iptvUrl, const QString& hlsUrl) {
     if (!QDir::isAbsolutePath(profile)) return 2;
     QDir().mkpath(profile);
@@ -156,9 +117,8 @@ int runM3uE2e(const QString& profile, const QString& iptvUrl, const QString& hls
 }
 }
 int main(int argc, char** argv) {
-    const bool replay = argc == 4 && QByteArray(argv[2]) == "--network-replay";
     const bool m3uE2e = argc == 5 && QByteArray(argv[2]) == "--m3u-e2e";
-    if (argc != 2 && !replay && !m3uE2e) return 2;
+    if (argc != 2 && !m3uE2e) return 2;
     // Disable the application's background update poll for the isolated test.
     char disableUpdate[] = "--portable-update-probe";
     char* appArgs[] = {argv[0], argv[1], disableUpdate, nullptr};
@@ -166,7 +126,6 @@ int main(int argc, char** argv) {
     QApplication app(appArgCount, appArgs);
     qInstallMessageHandler(messages);
     const auto path = QString::fromLocal8Bit(argv[1]);
-    if (replay) return replayNetworkHistory(path, QString::fromLocal8Bit(argv[3]));
     if (m3uE2e) return runM3uE2e(path, QString::fromLocal8Bit(argv[3]), QString::fromLocal8Bit(argv[4]));
     if (!QDir::isAbsolutePath(path) || QFileInfo::exists(path)) return 2;
     QDir().mkpath(path);
@@ -201,16 +160,9 @@ int main(int argc, char** argv) {
               !bytes.contains("history.example") && !bytes.contains("MiXeD"), "stored Recent uses protected addresses");
     }
     veyra::ui::QmlPlayerBridge historyBridge(playbackEngine, dataDirectory);
-    const auto recent = historyBridge.recentFiles();
-    check(recent.size() == 3, "saved history loads a network address plus existing and missing files");
-    if (recent.size() == 3) {
-        const auto entry = recent.front().toMap();
-        check(entry.value("path").toString() == address && entry.value("exists").toBool() &&
-              entry.value("network").toBool() && entry.value("label").toString() == "https://history.example:8443",
-              "restored Recent label hides signed URL details while keeping the exact playable address");
-        check(!recent.at(1).toMap().value("exists").toBool() && recent.at(2).toMap().value("exists").toBool(),
-              "legacy local presence checks are unchanged");
-    }
+    veyra::ui::PlayerUiFacade reloaded(playbackEngine, dataDirectory);
+    check(historyBridge.recentFiles().isEmpty() && reloaded.loadPreferences() && reloaded.recentFiles().empty(),
+          "recent files of an older build are removed on start");
     model.setPlayback(playing, "playing");
     QString requested;
     QObject::connect(&model, &veyra::ui::PlaylistModel::playRequested, [&](const auto& selected) { requested = selected; });
@@ -228,9 +180,7 @@ Window {
     PlaylistWindow {
         owner: owner
         playlist: testPlaylist
-        hasRecentFiles: historyBridge.recentFiles.length > 0
         onPinnedToggled: on => pinned = on
-        onClearRecentFiles: historyBridge.clearRecentFiles()
     }
 }
 )qml", QUrl());
@@ -315,44 +265,6 @@ Window {
     } else check(false, "visible handles for gap reorder");
     win->resize(420, 320);
     QTest::qWait(100);
-    auto* clearHistory = find(win->contentItem(), "playlist-clear-history");
-    auto* historyDialog = find(win->contentItem(), "playlist-clear-history-confirm");
-    check(clearHistory && clearHistory->isEnabled() && clearHistory->isVisible() &&
-          clearHistory->mapToScene(QPointF(clearHistory->width(), clearHistory->height())).y() <= win->height(),
-          "clear history is available at the minimum window size");
-    const auto queuedItems = model.count();
-    click(win, "playlist-clear-history");
-    check(historyDialog && historyDialog->property("shown").toBool() && historyBridge.recentFiles().size() == 3,
-          "opening confirmation leaves the history intact");
-    QTest::keyClick(win, Qt::Key_Delete);
-    QTest::keyClick(win, Qt::Key_Return);
-    check(model.count() == queuedItems && requested.isEmpty(), "confirmation owns playlist shortcuts");
-    QTest::keyClick(win, Qt::Key_Escape);
-    QTest::qWait(250);
-    check(historyDialog && !historyDialog->property("shown").toBool() && win->isVisible() &&
-          historyBridge.recentFiles().size() == 3, "Escape cancels without closing the playlist");
-
-    auto confirmClear = [&] {
-        click(win, "playlist-clear-history");
-        QTest::qWait(250);
-        click(win, "playlist-clear-history-confirm-accept");
-        QTest::qWait(250);
-    };
-    // A directory in place of the temporary file denies the atomic write.
-    const QString blocker = "ui-session.v1.tmp";
-    QSignalSpy notices(&historyBridge, &veyra::ui::QmlPlayerBridge::notice);
-    check(QDir(profile).mkdir(blocker), "write failure fixture created");
-    confirmClear();
-    check(historyBridge.recentFiles().size() == 3 && !notices.isEmpty() && notices.last().at(1).toBool(),
-          "a failed save reports the error and keeps history available");
-    check(QDir(profile).rmdir(blocker), "write failure fixture removed");
-    confirmClear();
-    veyra::ui::PlayerUiFacade reloaded(playbackEngine, dataDirectory);
-    check(historyBridge.recentFiles().isEmpty() && clearHistory && !clearHistory->isEnabled() &&
-          reloaded.loadPreferences() && reloaded.recentFiles().empty(), "confirmed clear updates both the UI and stored history");
-    check(model.count() == queuedItems && model.pathAt(model.currentIndex()) == playing && QFileInfo::exists(playing),
-          "clearing history preserves the queue, current file and media");
-
     auto* list = find(win->contentItem(), "playlist-list");
     QSignalSpy sizeSpy(win, SIGNAL(sizeSaved(int,int)));
     win->resize(620, 480); win->setPosition(win->x() + 25, win->y() + 30); QTest::qWait(80);

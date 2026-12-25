@@ -104,9 +104,6 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
     impl_->playlist = new PlaylistModel(utf8Of((impl_->dataDir / L"playlist.v1.json").wstring()), this);
     connect(impl_->playlist, &PlaylistModel::playRequested, this, [this](const QString& path) {
         openPath(path);
-        // Explicit playlist selection starts at the beginning; opening from
-        // recent files retains the existing resume-position preference.
-        impl_->resumeSession = 0;
     });
     connect(impl_->playlist, &PlaylistModel::error, this, [this](const QString& text) {
         veyra::log::warn("playlist", text.toStdString()); emit notice(text, true);
@@ -236,12 +233,14 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
     const auto presetNotice = uiText(impl_->facade.error());
     if (!presetNotice.isEmpty())
         QTimer::singleShot(0, this, [this, presetNotice, presetsLoaded] { emit notice(presetNotice, !presetsLoaded); });
-    // Recent files, the last capture session and the shell preferences are saved
+    // The last capture session and the shell preferences are saved
     // on every change; without this load they were written but never read back,
-    // so every restart came up with an empty history. A damaged file is logged
+    // so every restart came up without them. A damaged file is logged
     // and the defaults stand.
     if (!impl_->facade.loadPreferences())
         veyra::log::error("ui", "preferences not loaded: " + utf8Of(impl_->facade.error()).toStdString());
+    // Recent files of older builds: this one keeps no viewing history.
+    if (!impl_->facade.clearRecentFiles()) veyra::log::warn("ui", "old recent files not removed");
     auto restored = impl_->session;
     QString restoreError;
     engine::ChainSessionStore::StoredOptions stored;
@@ -664,7 +663,7 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
                 }
             }
             if (++impl_->positionTicks >= 120) {
-                impl_->positionTicks = 0; rememberPosition(false);
+                impl_->positionTicks = 0;
                 if(s.running&&!s.capture&&!s.image&&s.sourceWidth>=64&&s.sourceHeight>=64&&s.sourceWidth<=3840&&s.sourceHeight<=2160){
                     const QVariantMap extent{{"width",s.sourceWidth},{"height",s.sourceHeight}};
                     if(impl_->prefs.value(QStringLiteral("lastSourceExtent")).toMap()!=extent){
@@ -1059,9 +1058,9 @@ QmlPlayerBridge::~QmlPlayerBridge() {
     flushHdrMemory();
     if (qApp) qApp->removeEventFilter(this);
     if (qApp) qApp->removeNativeEventFilter(&impl_->displayEventFilter);
-    // rememberPosition(true) writes every preference, including any pending interactive changes.
+    // savePrefs() writes every preference, including any pending interactive changes.
     if (impl_->prefsSaveTimer) impl_->prefsSaveTimer->stop();
-    rememberPosition(true);
+    impl_->savePrefs();
     if (impl_->sessionSaveTimer) impl_->sessionSaveTimer->stop();
     if (!impl_->persistSession())
         veyra::log::error("ui-session", utf8Of(impl_->facade.error()).toStdString());

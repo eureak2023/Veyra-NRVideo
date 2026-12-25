@@ -499,34 +499,19 @@ int shell(QmlPlayerBridge& bridge) {
     check(QTest::qWaitFor([&] { return win->isActive() && !bridge.textInputFocused() && compare->property("enabled").toBool(); }, 2000),
           "shortcuts come back when the other window closes");
 
-    // Delete key and its question. Nothing is open here, so no file can be touched.
+    // Delete key. Nothing is open here, so no file can be touched.
     auto* deleteKey = object->findChild<QObject*>("delete-file-shortcut");
-    auto* question = object->findChild<QObject*>("permanent-delete-confirm");
-    check(deleteKey && question, "delete shortcut and its question exist");
-    if (deleteKey && question) {
+    check(deleteKey, "delete shortcut exists");
+    if (deleteKey) {
         const QString page = win->property("page").toString();
         win->setProperty("page", "home");
         check(!deleteKey->property("enabled").toBool(), "Delete is off on Home");
         win->setProperty("page", "min");
         check(deleteKey->property("enabled").toBool(), "Delete is on for the player page");
-        QSignalSpy pressed(deleteKey, SIGNAL(activated())), accepted(question, SIGNAL(accepted())), rejected(question, SIGNAL(rejected()));
+        QSignalSpy pressed(deleteKey, SIGNAL(activated()));
         QTest::keyClick(win, Qt::Key_Delete);
-        check(QTest::qWaitFor([&] { return pressed.size() == 1; }, 1000) && !question->property("shown").toBool(),
-              "Delete with nothing playing reaches the action and asks nothing");
-        const auto ask = [&](bool fromKey = true) { emit bridge.permanentDeleteRequested({"1.mp4", "1.nfo"}, fromKey); return question->property("shown").toBool(); };
-        check(ask() && question->property("text").toString().startsWith("1.mp4\n1.nfo\n") && !deleteKey->property("enabled").toBool(),
-              "the question lists the files and blocks a second Delete");
-        QTest::keyClick(win, Qt::Key_Escape);
-        check(QTest::qWaitFor([&] { return rejected.size() == 1; }, 1000) && accepted.isEmpty() && !question->property("shown").toBool(), "Esc cancels");
-        check(ask(), "the question opens again");
-        QTest::keyClick(win, Qt::Key_Return);
-        check(QTest::qWaitFor([&] { return accepted.size() == 1; }, 1000) && !question->property("shown").toBool(), "Enter deletes");
-        check(ask(false), "the later question opens");
-        QTest::keyClick(win, Qt::Key_Space);
-        QTest::keyClick(win, Qt::Key_Return);
-        QTest::qWait(100);
-        check(accepted.size() == 1 && question->property("shown").toBool(), "a stray Space or Enter does not confirm the later question");
-        QTest::keyClick(win, Qt::Key_Escape);
+        check(QTest::qWaitFor([&] { return pressed.size() == 1; }, 1000),
+              "Delete reaches the action");
         win->setProperty("page", page);
         QTest::qWait(100);
     }

@@ -73,8 +73,7 @@ Item {
             compare(root.playlistComponent.status, Component.Ready, root.playlistComponent.errorString())
             root.playlistWindow = root.playlistComponent.createObject(root, {
                 owner: ownerWindow,
-                playlist: playlist, selectedPath: "selected.mp4",
-                hasRecentFiles: false
+                playlist: playlist, selectedPath: "selected.mp4"
             })
             verify(root.playlistWindow !== null)
             root.playlistWindow.pinnedToggled.connect(function(on) { root.playlistWindow.pinned = on })
@@ -229,7 +228,6 @@ Item {
             const reopened = root.playlistComponent.createObject(root, {
                 owner: ownerWindow,
                 playlist: playlist,
-                hasRecentFiles: false,
                 savedWidth: root.savedSizes[0].w,
                 savedHeight: root.savedSizes[0].h
             })

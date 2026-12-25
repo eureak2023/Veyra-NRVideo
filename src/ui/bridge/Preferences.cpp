@@ -558,7 +558,7 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
         const QString v = value.toString();
         if (v != QLatin1String("conceal") && v != QLatin1String("keyframe")) return false;
         stored = v;
-    } else if (key == QLatin1String("rememberPosition") || key == QLatin1String("dockPinned")) {
+    } else if (key == QLatin1String("dockPinned")) {
         stored = value.toBool();
     } else if (key == QLatin1String("updateDownloadRoute")) {
         const auto name = value.toString();
@@ -1100,26 +1100,6 @@ bool QmlPlayerBridge::eventFilter(QObject* watched, QEvent* event) {
     }
     return QObject::eventFilter(watched, event);
 }
-// Remembered playback positions: files only, the last 40, saved on switch/stop/exit.
-void QmlPlayerBridge::rememberPosition(bool flush) {
-    const auto& s = impl_->snapshot;
-    const QString file = QString::fromStdWString(impl_->sourceLabel);
-    if (impl_->liveKind.isEmpty() && s.running && !s.image && !s.capture && s.duration > 0 && !file.isEmpty()) {
-        auto positions = impl_->prefs.value("positions").toMap();
-        const double at = s.position;
-        if (at >= 0.5 && at < s.duration - 0.5) positions[file] = QVariantMap{{"at", at}, {"t", QDateTime::currentSecsSinceEpoch()}};
-        else positions.remove(file);   // finished or barely started: next time from the top
-        while (positions.size() > 40) {
-            auto oldest = positions.begin();
-            for (auto it = positions.begin(); it != positions.end(); ++it)
-                if (it.value().toMap().value("t").toLongLong() < oldest.value().toMap().value("t").toLongLong()) oldest = it;
-            positions.erase(oldest);
-        }
-        impl_->prefs["positions"] = positions;
-    }
-    if (flush) impl_->savePrefs();
-}
-
 QString QmlPlayerBridge::screenshotDirectory() const {
     const QString chosen = impl_->prefString("screenshotDir");
     if (!chosen.isEmpty()) return chosen;

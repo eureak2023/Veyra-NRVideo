@@ -17,8 +17,6 @@ Item {
     property bool acceptEnabled: true
     property string rejectText: qsTr("取消")
     property bool shown: false
-    // Enter accepts straight away: only for a question the user's own key press asked.
-    property bool acceptFocused: false
     // Wider cards and custom content (the design's 列表 / 节点 comparison) go
     // between the text and the buttons.
     property int cardWidth: 440
@@ -59,8 +57,7 @@ Item {
     function open() {
         focusBefore = box.Window.activeFocusItem
         shown = true
-        if (acceptFocused) acceptButton.forceActiveFocus()
-        else box.forceActiveFocus()
+        box.forceActiveFocus()
     }
     function close() {
         const hadFocus = K.contains(box, box.Window.activeFocusItem)

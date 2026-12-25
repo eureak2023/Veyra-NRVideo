@@ -391,25 +391,6 @@ VPage {
                             }
                         }
                         VRow {
-                            label: qsTr("启动后自动继续上次内容")
-                            hint: qsTr("视频恢复上次进度；采集卡沿用上次设备与设置")
-                            VSwitch {
-                                objectName: "set-auto-resume"
-                                checked: !!veyra.preferences.autoResume
-                                onToggled: v => veyra.setPreference("autoResume", v)
-                            }
-                        }
-                        VRow {
-                            label: qsTr("自动继续后进入全屏")
-                            hint: qsTr("自动继续的画面出现后直接全屏，无需按键；需开启上一项")
-                            VSwitch {
-                                objectName: "set-start-fullscreen"
-                                enabled: !!veyra.preferences.autoResume
-                                checked: !!veyra.preferences.startFullscreen
-                                onToggled: v => veyra.setPreference("startFullscreen", v)
-                            }
-                        }
-                        VRow {
                             label: qsTr("登录 Windows 时启动 Veyra")
                             hint: qsTr("为当前 Windows 账户添加启动项，是否运行也受 Windows 启动应用设置控制")
                             VSwitch {
@@ -444,15 +425,6 @@ VPage {
                                     ghost: true
                                     onClicked: veyra.setFileAssociation(false)
                                 }
-                            }
-                        }
-                        VRow {
-                            label: qsTr("记住播放位置")
-                            hint: qsTr("重新打开同一个文件时从上次位置继续")
-                            VSwitch {
-                                objectName: "set-resume"
-                                checked: veyra.preferences.rememberPosition !== false
-                                onToggled: checked => veyra.setPreference("rememberPosition", checked)
                             }
                         }
                     }

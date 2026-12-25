@@ -109,6 +109,8 @@ public:
     // Returns false at the ends: never silently wraps or restarts the same file.
     bool advanceAfterEnd();
     Q_INVOKABLE void addPaths(const QStringList& paths);
+    // A file being opened for playback: listed for this run, never written to disk.
+    void addPlayed(const QString& path);
     Q_INVOKABLE void addUrls(const QList<QUrl>& urls);
     Q_INVOKABLE QString pathAt(int row) const;
     Q_INVOKABLE int indexOfPath(const QString& path) const;
@@ -146,6 +148,7 @@ private:
         std::string protectedHeaders;
         QString sourceId;
         bool customName = false;
+        bool played = false;   // listed because it was opened, not added by the user: never saved
         bool isNetwork() const { return !protectedAddress.empty(); }
     };
     struct StoredM3uSource {
@@ -155,7 +158,7 @@ private:
         std::string protectedUrl;
         bool isRemote = false;
     };
-    struct Job { QStringList paths; uint64_t generation = 0; };
+    struct Job { QStringList paths; uint64_t generation = 0; bool played = false; };
     struct ImportedM3uBatch {
         QString sourceId;
         QString sourceLabel;
@@ -165,6 +168,7 @@ private:
     struct Result {
         std::vector<Entry> entries;
         std::vector<ImportedM3uBatch> m3uBatches;
+        bool played = false;
         int skipped = 0;
         bool limited = false;
     };
@@ -175,6 +179,7 @@ private:
     static void decodeProtectedHeaders(const std::string& blob, QString& userAgent, QString& requestHeaders);
     Result scan(const Job& job, std::stop_token stop) const;
     void workerLoop(std::stop_token stop);
+    void enqueue(const QStringList& paths, bool played);
     void accept(Result result, uint64_t generation);
     void setStatus(QString text);
     void rebuildGroups();

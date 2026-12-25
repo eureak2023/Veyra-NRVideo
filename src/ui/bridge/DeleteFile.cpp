@@ -66,41 +66,24 @@ void QmlPlayerBridge::deletePlayingFile() {
     const QString path = deletablePlayingFile();
     if (path.isEmpty()) return;
     const QStringList files = filesSharingName(path);
-    if (hasRecycleBin(path)) { deleteFiles(files, false); return; }
-    requestPermanentDelete(files, true);
+    deleteFiles(files, !hasRecycleBin(path));
 }
-
-void QmlPlayerBridge::requestPermanentDelete(const QStringList& files, bool fromKey) {
-    impl_->pendingDelete = files;
-    QStringList names;
-    for (const auto& file : files) names << QFileInfo(file).fileName();
-    emit permanentDeleteRequested(names, fromKey);
-}
-
-void QmlPlayerBridge::confirmPermanentDelete() {
-    const QStringList files = std::exchange(impl_->pendingDelete, {});
-    if (!files.isEmpty()) deleteFiles(files, true);
-}
-void QmlPlayerBridge::cancelPermanentDelete() { impl_->pendingDelete.clear(); }
 
 void QmlPlayerBridge::deleteFiles(const QStringList& files, bool permanent) {
-    // While the question was open, playback may have moved on: to another file, which
-    // keeps playing, or to one of these files.
-    const bool playing = impl_->playlistSession && std::ranges::any_of(files, [&](const QString& file) {
-        return fileKey(file) == fileKey(impl_->playlistPath);
-    });
-    if (playing && !playInsteadOf(files)) {
+    if (!playInsteadOf(files)) {
         stopPlayback();
         emit navigate(QStringLiteral("home"));
     }
     veyra::log::info("ui-delete", std::format("delete files={} permanent={}", files.size(), permanent));
-    QThreadPool::globalInstance()->start([files, permanent, self = QPointer<QmlPlayerBridge>(this)] {
+    QThreadPool::globalInstance()->start([files, trash = !permanent, self = QPointer<QmlPlayerBridge>(this)] {
         QStringList done, failed;
-        bool inUse = false;
+        bool inUse = false, permanent = false;
         for (const auto& file : files) {
             const bool released = waitUntilReleased(file);
-            // moveToTrash refuses, and never deletes for good, when there is no Recycle Bin.
-            if (released && (permanent ? QFile::remove(file) : QFile::moveToTrash(file))) { done << file; continue; }
+            // moveToTrash never deletes for good itself: a file the Recycle Bin refuses
+            // (too big, turned off) is deleted for good here.
+            if (released && trash && QFile::moveToTrash(file)) { done << file; continue; }
+            if (released && QFile::remove(file)) { done << file; permanent = true; continue; }
             failed << file;
             // Without the video itself, its companion files stay too.
             if (file == files.front()) { inUse = !released; break; }
@@ -133,28 +116,10 @@ void QmlPlayerBridge::filesDeleted(const QStringList& files, const QStringList& 
     veyra::log::info("ui-delete", std::format("deleted={} failed={} permanent={} inUse={}", done.size(), failed.size(), permanent, inUse));
     const QString name = QFileInfo(files.front()).fileName();
     if (done.isEmpty()) {
-        if (inUse || permanent) emit notice(tr("无法删除，文件可能正在使用或没有权限：%1").arg(name), true);
-        else requestPermanentDelete(files, false);   // this drive's Recycle Bin is off or the file does not fit
+        emit notice(tr("无法删除，文件可能正在使用或没有权限：%1").arg(name), true);
         return;
     }
-    std::vector<std::wstring> gone;
-    auto positions = impl_->prefs.value("positions").toMap();
-    for (const auto& file : done) {
-        gone.push_back(wideOf(file));
-        impl_->playlist->remove(impl_->playlist->indexOfPath(file));
-        for (const auto& key : positions.keys()) if (fileKey(key) == fileKey(file)) positions.remove(key);
-    }
-    impl_->prefs["positions"] = positions;
-    // Home must not offer to resume a deleted file.
-    const auto last = impl_->prefs.value("lastSource").toMap();
-    if (last.value("kind").toString() == QLatin1String("file") &&
-        std::ranges::any_of(done, [&](const QString& file) { return fileKey(file) == fileKey(last.value("label").toString()); })) {
-        impl_->prefs.remove("lastSource");
-        emit preferencesChanged();
-    }
-    impl_->savePrefs();
-    impl_->facade.forgetRecentFiles(gone);
-    emit recentFilesChanged();
+    for (const auto& file : done) impl_->playlist->remove(impl_->playlist->indexOfPath(file));
     if (!failed.isEmpty())
         emit notice(tr("部分同名文件无法删除：%1").arg(QFileInfo(failed.front()).fileName()), true);
     else

@@ -9,7 +9,6 @@ Window {
     objectName: "playlistWindow"
     required property Window owner
     required property var playlist
-    required property bool hasRecentFiles
     property string toggleShortcut: "Ctrl+P"
     property bool pinned: false
     property int savedWidth: 500
@@ -22,7 +21,6 @@ Window {
     signal sizeSaved(int w, int h)
     signal addFiles()
     signal addFolder()
-    signal clearRecentFiles()
     signal importM3uFile()
     signal importM3uUrl(string address)
     signal refreshM3uSource(string sourceId)
@@ -162,7 +160,6 @@ Window {
     onVisibleChanged: if (!visible) {
         flushPendingSizeSave()
         finishDrag(false)
-        clearHistoryConfirm.close()
         m3uMenu.close()
         win.m3uUrlBarOpen = false
     }
@@ -249,16 +246,15 @@ Window {
                 return
             }
             if (event.key === Qt.Key_Escape) {
-                if (clearHistoryConfirm.shown) clearHistoryConfirm.close()
-                else if (m3uMenu.visible) m3uMenu.close()
+                if (m3uMenu.visible) m3uMenu.close()
                 else if (win.m3uUrlBarOpen) { win.m3uUrlBarOpen = false; win.m3uUrlDraft = "" }
                 else if (win.searchQuery.length > 0) win.searchQuery = ""
                 else win.hide()
             } else if (event.key === Qt.Key_Delete) {
-                if (!clearHistoryConfirm.shown && !textInputActive) win.removeSelected()
+                if (!textInputActive) win.removeSelected()
             } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 if (m3uUrlInput.activeFocus || m3uUrlInput.editorFocused) win.submitM3uUrl()
-                else if (!clearHistoryConfirm.shown && !searchField.activeFocus && !searchField.editorFocused)
+                else if (!searchField.activeFocus && !searchField.editorFocused)
                     win.playlist.play(win.playlist.indexOfPath(win.selectedPath))
             } else if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
                 if (!m3uUrlInput.activeFocus && !m3uUrlInput.editorFocused && win.playlist.count > 0) {
@@ -581,15 +577,6 @@ Window {
                     text: win.failure || (win.m3uBusy ? qsTr("正在加载 M3U / M3U8 播放列表…") : "") || win.playlist.status || qsTr("拖入只追加列表，不打断当前播放")
                     color: win.failure ? Theme.err : Theme.t3; elide: Text.ElideRight; font.pixelSize: 10
                 }
-                VButton {
-                    id: clearHistory
-                    objectName: "playlist-clear-history"
-                    text: qsTr("清空历史")
-                    iconName: "trash"
-                    ghost: true
-                    enabled: win.hasRecentFiles
-                    onClicked: clearHistoryConfirm.open()
-                }
             }
         }
     }
@@ -597,7 +584,6 @@ Window {
         id: filesDrop
         objectName: "playlist-drop"
         anchors.fill: parent
-        enabled: !clearHistoryConfirm.shown
         onDropped: drop => {
             console.log("playlist-drop", "hasUrls=" + drop.hasUrls, "count=" + drop.urls.length)
             if (!drop.hasUrls || !drop.urls.length) return
@@ -648,15 +634,6 @@ Window {
             } else if (item.action === "refresh") win.refreshM3uSource(item.sourceId)
             else if (item.action === "remove") win.removeM3uSource(item.sourceId)
         }
-    }
-    VConfirm {
-        id: clearHistoryConfirm
-        objectName: "playlist-clear-history-confirm"
-        glyph: "trash"
-        title: qsTr("清空最近播放记录？")
-        acceptText: clearHistory.text
-        acceptEnabled: win.hasRecentFiles
-        onAccepted: win.clearRecentFiles()
     }
     }
 }

@@ -402,7 +402,6 @@ struct QmlPlayerBridge::Impl {
     std::filesystem::path dataDir;
     PlaylistModel* playlist = nullptr;
     QString playlistPath;
-    QStringList pendingDelete;   // waits for the "delete permanently" answer
     uint64_t playlistSession = 0, playlistCompletedSession = 0, networkHistorySession = 0;
     QNetworkAccessManager* m3uNam = nullptr;
     QPointer<QNetworkReply> m3uReply;
@@ -905,6 +904,13 @@ struct QmlPlayerBridge::Impl {
             return;
         }
         prefs = doc.object().toVariantMap();
+        // Viewing history of older builds; this one neither keeps nor uses it.
+        bool history = prefs.remove(QStringLiteral("positions")) > 0;
+        if (prefs.value(QStringLiteral("lastSource")).toMap().value(QStringLiteral("kind")).toString() == QLatin1String("file"))
+            history |= prefs.remove(QStringLiteral("lastSource")) > 0;
+        for (const char* key : {"rememberPosition", "autoResume", "startFullscreen"}) prefs.remove(QLatin1String(key));
+        file.close();   // Windows does not replace a file that is open
+        if (history && !savePrefs()) veyra::log::warn("ui-prefs", "old viewing history not removed");
         // Windows device interface paths are case-insensitive. A temporarily
         // disconnected target remains saved for the next time it is present.
         const auto target = prefs.find(QStringLiteral("fullscreenDisplay"));

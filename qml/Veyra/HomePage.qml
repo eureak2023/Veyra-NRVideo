@@ -1,7 +1,7 @@
 // 首页, rebuilt from the design (pages-a.js PAGES.home + pages.css .home).
 //
 // The design is: a large logo, a two-line greeting, a 4-up grid of source cards
-// (164x124 each), a "continue last capture" row, and a row of recent chips.
+// (164x124 each).
 // The logo in the dock returns here; there is no other home affordance.
 import QtQuick
 import QtQuick.Controls
@@ -178,7 +178,7 @@ VPage {
             id: srcGrid
             Layout.alignment: Qt.AlignHCenter
             readonly property int cardCount: 1
-            // The resume and recent rows keep the width three cards had (516), so a
+            // The column keeps the width three cards had (516), so a
             // single card does not shrink them to 164 px.
             readonly property real rowWidth: Math.min(516, root.width - 48)
             Layout.preferredWidth: Math.min(cardCount * 164 + (cardCount - 1) * 12, root.width - 48)
@@ -333,177 +333,9 @@ VPage {
             onClicked: veyra.openNetworkDialog()
         }
 
-        // .resume: 692 wide, an accent-tinted gradient plate, shown only when a
-        // capture session was actually used before. Nothing invented: the text is
-        // the recorded session, and the row is absent when there is none.
-        Rectangle {
-            id: resume
-            objectName: "home-resume"
-            Layout.alignment: Qt.AlignHCenter
-            // The last source actually used.
-            readonly property var last: veyra.lastSource
-            // Capture-card, PS5, Xbox, PC streaming and screen-capture sessions are not
-            // offered in this build.
-            visible: last.kind !== undefined && ["capture", "ps5", "xbox", "moonlight", "screen"].indexOf(last.kind) < 0
-            implicitWidth: srcGrid.rowWidth
-            implicitHeight: 54
-            radius: 14
-            border.width: 1
-            border.color: Theme.stroke
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: Theme.accentSoft }
-                GradientStop { position: 1.0; color: Theme.tint(0.03) }
-            }
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 14
-                anchors.rightMargin: 10
-                spacing: 14
-                Rectangle {
-                    implicitWidth: 34; implicitHeight: 34; radius: 10
-                    color: Theme.accentSoft
-                    VIcon {
-                        anchors.centerIn: parent
-                        name: resume.last.kind === "screen" ? "monitor" : resume.last.kind === "capture" ? "video" : "gamepad"
-                        color: Theme.accent
-                    }
-                }
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 2
-                    Text {
-                        text: qsTr("继续上次")
-                        color: Theme.t1
-                        font.family: Theme.fontUi
-                        font.pixelSize: Theme.fsBody
-                        font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        text: resume.last.summary || ""
-                        color: Theme.t2
-                        font.family: Theme.fontUi
-                        font.pixelSize: 12
-                        elide: Text.ElideRight
-                    }
-                }
-                VButton {
-                    text: qsTr("开始")
-                    iconName: "play"
-                    primary: true
-                    onClicked: veyra.resumeLastSource()
-                }
-            }
-        }
-
-        // .recent: 692 wide, left-aligned, wrapping; "最近" in --v-t3 then 28px chips
-        // with a film/image icon. Present only when there are recent files; a chip
-        // whose file is gone is dimmed and does nothing (clicking it cannot open it).
-        // Custom: a "清空" action sits at the right edge of this block, so it lines up
-        // with 继续上次's "开始" button above it, and it wears the same primary button.
-        // Anchored Item rather than a layout: the chips' own width is what a layout
-        // would use for its implicit size, and the long file names then widened the
-        // whole column and pushed the button out of line.
-        // It confirms first, because the list is a convenience the user may still want.
-        Item {
-            id: recentBlock
-            Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: srcGrid.rowWidth
-            implicitHeight: recent.height
-            Layout.preferredHeight: implicitHeight
-            visible: veyra.recentFiles.length > 0
-            Flow {
-                id: recent
-                anchors.left: parent.left
-                anchors.right: clearRecent.left
-                anchors.rightMargin: 12
-                anchors.top: parent.top
-                spacing: 8
-                Text {
-                    height: 28
-                    verticalAlignment: Text.AlignVCenter
-                    text: qsTr("最近")
-                    color: Theme.t3
-                    font.family: Theme.fontUi
-                    font.pixelSize: 12
-                }
-                Repeater {
-                    model: veyra.recentFiles
-                    delegate: Rectangle {
-                        id: chip
-                        required property var modelData
-                        readonly property bool isImage: !modelData.network && /\.(png|jpe?g|bmp|webp|tiff?)$/i.test(modelData.path)
-                    width: Math.min(recent.width, chipRow.implicitWidth + 22)
-                    height: 28
-                    radius: 99
-                    opacity: modelData.exists ? 1 : 0.45
-                    color: chipHover.hovered && modelData.exists ? Theme.tint(0.08) : Theme.tint(0.04)
-                    border.width: 1
-                    border.color: Theme.stroke
-                    RowLayout {
-                        id: chipRow
-                        anchors.fill: parent
-                        anchors.leftMargin: 11
-                        anchors.rightMargin: 11
-                        spacing: 7
-                        VIcon {
-                            name: chip.isImage ? "image" : "film"
-                            size: 14
-                            color: chipText.color
-                        }
-                        Text {
-                            id: chipText
-                            Layout.fillWidth: true
-                            Layout.minimumWidth: 0
-                            elide: Text.ElideMiddle
-                            text: modelData.label
-                            color: chipHover.hovered && modelData.exists ? Theme.t1 : Theme.t2
-                            font.family: Theme.fontUi
-                            font.pixelSize: 12
-                        }
-                    }
-                    ToolTip.visible: chipHover.hovered && (!modelData.exists || chipText.truncated)
-                    ToolTip.text: modelData.exists ? modelData.label : qsTr("文件已不存在")
-                    HoverHandler { id: chipHover; cursorShape: modelData.exists ? Qt.PointingHandCursor : Qt.ArrowCursor }
-                    TapHandler { onTapped: if (modelData.exists) veyra.openPath(modelData.path) }
-                }
-            }
-            }
-            VButton {
-                id: clearRecent
-                objectName: "home-clear-recent"
-                // Same right inset as the resume card's own row (10), so this button's
-                // right edge lands exactly on 开始's.
-                anchors.right: parent.right
-                anchors.rightMargin: 10
-                anchors.top: parent.top
-                text: qsTr("清空")
-                iconName: "trash"
-                primary: true
-                tip: qsTr("只清空这个列表，不会删除文件。")
-                onClicked: clearRecentConfirm.open()
-            }
-        }
     }
 
     // [data-in] entrance order from pages-a.js (the source cards rise from their delegate, --d 2-5).
     VRise { target: mark; d: 0 }
     VRise { target: hello; d: 1 }
-    VRise { target: resume; d: 6 }
-    VRise { target: recent; d: 7 }
-
-    // Custom: clearing the home page's recent list. It only drops the history (the
-    // files stay on disk), so the question says so, and the accept button repeats
-    // the action word from the button that opened it.
-    VConfirm {
-        id: clearRecentConfirm
-        objectName: "home-clear-recent-confirm"
-        glyph: "film"
-        title: qsTr("清空最近播放记录？")
-        text: qsTr("只清空这个列表，不会删除文件。")
-        acceptText: qsTr("清空")
-        rejectText: qsTr("取消")
-        onAccepted: veyra.clearRecentFiles()
-    }
 }

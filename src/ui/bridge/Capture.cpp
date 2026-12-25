@@ -899,7 +899,7 @@ void QmlPlayerBridge::openSourceUri(const std::wstring& uri, const std::wstring&
                                    bool startupFullscreen) {
     if (!acceptSourceRequest(startupFullscreen)) return;
     impl_->screenCropPreview = false;
-    rememberPosition(true);
+    impl_->savePrefs();
     emit mediaOpenRequested();
     impl_->openingSource = true;
     impl_->openingSessionId = 0;

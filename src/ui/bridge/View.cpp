@@ -554,7 +554,8 @@ bool QmlPlayerBridge::rememberSource(const QString& kind, const QString& label) 
         value[QStringLiteral("remotePlay")] = remotePlayResumeForm(impl_->ps5Form, impl_->psn ? impl_->psn->accountId() : QString{});
 #endif
     if (kind == QLatin1String("screen")) value[QStringLiteral("screenKind")] = screenOptions().value(QStringLiteral("kind")).toInt();
-    if (impl_->prefs.value(QStringLiteral("lastSource")).toMap() != value) {
+    // A file is viewing history: this build does not record it.
+    if (kind != QLatin1String("file") && impl_->prefs.value(QStringLiteral("lastSource")).toMap() != value) {
         const auto previous = impl_->prefs.value(QStringLiteral("lastSource"));
         impl_->prefs[QStringLiteral("lastSource")] = value;
         if (!impl_->savePrefs()) {

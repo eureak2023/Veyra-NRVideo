@@ -122,6 +122,19 @@ int main(int argc, char** argv) {
           !veyra::ui::ProtectedNetworkAddress::restore("not a protected address"),
           "storage rejects local paths and invalid blobs");
 
+    {
+        // Files opened for playback are listed for this run only; adding one keeps it.
+        const auto playedStore = root + "/played.json";
+        const auto one = PlaylistModel::normalizedPath(folder + "/movie1.MKV"), two = PlaylistModel::normalizedPath(folder + "/movie2.MKV");
+        PlaylistModel played(playedStore);
+        played.addPlayed(one); played.addPlayed(two);
+        check(wait([&] { return !played.busy(); }) && played.count() == 2 && played.save(), "played files are listed");
+        check(PlaylistModel(playedStore).count() == 0, "played files are not saved");
+        played.addPaths({one});
+        check(wait([&] { return !played.busy(); }) && played.count() == 2 && played.save(), "adding a played file does not list it twice");
+        PlaylistModel kept(playedStore);
+        check(kept.count() == 1 && kept.pathAt(0) == one, "a played file the user then adds is saved");
+    }
     const auto sequenceStore = root + "/network.json";
     const auto first = PlaylistModel::normalizedPath(folder + "/movie1.MKV");
     const auto second = PlaylistModel::normalizedPath(folder + "/movie2.MKV");
@@ -148,12 +161,18 @@ int main(int argc, char** argv) {
         check(stored.open(QIODevice::ReadOnly), "read stored mixed playlist");
         const auto bytes = stored.readAll();
         check(!bytes.contains("synthetic-") && !bytes.contains("MiXeD") && !bytes.contains("history.example") &&
-              bytes.contains("protectedAddress") && bytes.contains("movie1.MKV"),
-              "stored playlist encrypts the network address and preserves legacy local paths");
+              !bytes.contains("protectedAddress") && bytes.contains("movie1.MKV"),
+              "addresses listed because they were played are not saved, added files are");
         store = QJsonDocument::fromJson(bytes).object();
-        const auto entries = store.value("entries").toArray();
-        check(entries.size() == 4 && entries.at(1).toObject().value("path").isUndefined(),
-              "legacy reader skips protected network entries");
+        auto entries = store.value("entries").toArray();
+        check(entries.size() == 2, "only the files the user added are saved");
+        // A list saved by an older build still opens its protected addresses.
+        entries.insert(1, QJsonObject{{"protectedAddress", QString::fromStdString(network->storage())}});
+        entries.insert(2, QJsonObject{{"protectedAddress", QString::fromStdString(other->storage())}});
+        store["entries"] = entries;
+        stored.close();
+        QFile older(sequenceStore);
+        check(older.open(QIODevice::WriteOnly | QIODevice::Truncate) && older.write(QJsonDocument(store).toJson()) > 0, "create older playlist fixture");
     }
     {
         PlaylistModel sequence(sequenceStore);

@@ -792,11 +792,9 @@ public:
     Q_INVOKABLE void showPlaylist();
     Q_INVOKABLE bool playAdjacentTrack(int delta);
     // Deletes the file being played and the files of its folder that differ only in
-    // extension, after moving on to another file. To the Recycle Bin; where there is
-    // none (a network share), permanentDeleteRequested asks first.
+    // extension, after moving on to another file. Never asks: to the Recycle Bin,
+    // or for good where there is none (a network share).
     Q_INVOKABLE void deletePlayingFile();
-    Q_INVOKABLE void confirmPermanentDelete();
-    Q_INVOKABLE void cancelPermanentDelete();
     Q_INVOKABLE void addPlaylistFilesDialog();
     Q_INVOKABLE void addPlaylistFolderDialog();
     Q_INVOKABLE void importM3uFileDialog();
@@ -1874,7 +1872,6 @@ signals:
     void startupFullscreenRequested();
 
     void playlistRequested();
-    void permanentDeleteRequested(const QStringList& names, bool fromKey);
     void m3uStateChanged();
     void nodeAnchorsChanged();
     void ps5Changed();
@@ -1995,7 +1992,6 @@ private:
     void openDirectPath(const QString& path, bool startupFullscreen);
     static QString adjacentFolderFile(const QString& currentPath, int dir, const QSet<QString>& skip, int* siblingCount = nullptr);
     QString deletablePlayingFile() const;
-    void requestPermanentDelete(const QStringList& files, bool fromKey);
     void deleteFiles(const QStringList& files, bool permanent);
     bool playInsteadOf(const QStringList& files);
     void filesDeleted(const QStringList& files, const QStringList& done, const QStringList& failed, bool permanent, bool inUse);
@@ -2029,7 +2025,6 @@ private:
     void scheduleEnhancementPrewarm();
     // Hold-to-compare key (press/release), handled for the whole application.
     bool eventFilter(QObject* watched, QEvent* event) override;
-    void rememberPosition(bool flush);
     void refreshSubtitles(const std::wstring& media, const std::wstring& sidecarHint = {});
     void requestSubtitleScan(const std::wstring& path, const std::wstring& sidecarHint = {});
     void tickSubtitles();

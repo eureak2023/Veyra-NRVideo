@@ -352,14 +352,14 @@ void QmlPlayerBridge::requestApplicationRestart(bool overlayCompatibility) {
         emit notice(tr("设置已保存，请等待导出结束后重启软件"), true);
         return;
     }
-    rememberPosition(true);
+    impl_->savePrefs();
     qApp->setProperty("veyraOverlayCompatRestart", overlayCompatibility);
     // main launches the replacement only after UI/engine owners unwind.
     QCoreApplication::exit(42);
 }
 
 void QmlPlayerBridge::quit() {
-    rememberPosition(true);
+    impl_->savePrefs();
     if (auto* app = qobject_cast<QGuiApplication*>(QCoreApplication::instance())) app->quit();
 }
 

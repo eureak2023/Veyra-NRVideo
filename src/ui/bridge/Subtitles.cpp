@@ -125,7 +125,7 @@ void QmlPlayerBridge::tickSubtitles() {
             if (result->complete)
                 for (const auto& t : i.subTracks)
                     veyra::log::info("subtitle", std::format("track name={} codec={} embedded={} cues={} usable={}",
-                        QString::fromStdWString(t.name).toStdString(), QString::fromStdWString(t.codec).toStdString(),
+                        t.embedded ? QString::fromStdWString(t.name).toStdString() : std::string("external"), QString::fromStdWString(t.codec).toStdString(),
                         t.embedded ? 1 : 0, t.cues.size(), t.usable() ? 1 : 0));
             veyra::log::info("subtitle", std::format("tracks={} primary={} secondary={}", i.subTracks.size(), i.subPrimary, i.subSecondary));
             changed = true;
@@ -150,7 +150,7 @@ void QmlPlayerBridge::tickSubtitles() {
                 if(i.subAlignTrack>=0)i.subAlignTrack+=added;
                 i.subPrimary=first;i.subPrimaryChosen=true;
                 i.subStatus=tr("已加载外部字幕：%1").arg(file);
-                veyra::log::info("subtitle",std::format("external loaded tracks={} file={}",added,file.toStdString()));
+                veyra::log::info("subtitle",std::format("external loaded tracks={} file=*.{}",added,QFileInfo(file).suffix().toStdString()));
             }
             changed=true;
         }

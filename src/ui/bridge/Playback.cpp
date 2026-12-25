@@ -364,9 +364,7 @@ void QmlPlayerBridge::tickPlaylist() {
         if (!s.failed && s.metrics.flow.counters.realPresented > 0 && impl_->networkHistorySession != s.sessionId) {
             impl_->networkHistorySession = s.sessionId;
             if (const auto address = ProtectedNetworkAddress::protect(impl_->sourceLabel)) {
-                impl_->facade.noteRecentNetwork(*address);
                 impl_->playlist->noteNetworkAddress(*address);
-                emit recentFilesChanged();
             } else {
                 veyra::log::warn("playlist", "network playback address could not be protected");
             }
@@ -480,10 +478,10 @@ void QmlPlayerBridge::openDirectPath(const QString& path, bool startupFullscreen
     impl_->screenCropPreview = false;
     endExclusionMove(false);
     impl_->exclusionSelected=-1;
-    if ((!network || fromLocalStrm) && PlaylistModel::supported(path) && !impl_->playlist->containsPath(path)) impl_->playlist->addPaths({path});
+    if ((!network || fromLocalStrm) && PlaylistModel::supported(path) && !impl_->playlist->containsPath(path)) impl_->playlist->addPlayed(path);
     impl_->playlistPath = path;
     impl_->playlist->setPlayback(path, QStringLiteral("opening"));
-    rememberPosition(true);
+    impl_->savePrefs();
     impl_->exportQueue.setSelectedId(0);
     ++impl_->liveOpenGen; impl_->pendingLiveText.clear();   // a waiting live open is dropped
     impl_->exportTrimStartSeconds = 0.0;
@@ -507,10 +505,6 @@ void QmlPlayerBridge::openDirectPath(const QString& path, bool startupFullscreen
     ++impl_->thumbnailGeneration;
     emit thumbnailSourceChanged(network?QString():openTarget);
     emit thumbnailGenerationChanged();
-    if (!network || fromLocalStrm) {
-        impl_->facade.noteRecentFile(wideOf(path));
-        emit recentFilesChanged();
-    }
     // Switch to a page with a video area, then settle the native window's
     // geometry, and only then open. The presenter samples the window's client
     // size once at initialisation; opening before that point is what produced a
@@ -540,10 +534,6 @@ void QmlPlayerBridge::openDirectPath(const QString& path, bool startupFullscreen
     bindOpeningSession(startupFullscreen);
     impl_->playlistSession = impl_->openingSessionId;
     impl_->resumeSession = 0;
-    if ((!network || fromLocalStrm) && (impl_->prefBool("rememberPosition", true) || impl_->prefBool("autoResume", false))) {
-        const auto saved = impl_->prefs.value("positions").toMap().value(path).toMap();
-        if (!saved.isEmpty()) { impl_->resumeSession = impl_->openingSessionId; impl_->resumeAt = saved.value("at").toDouble(); }
-    }
     refreshSubtitles(network ? std::wstring{} : wide, sidecarHint);
 }
 
@@ -708,7 +698,7 @@ void QmlPlayerBridge::stopPlayback() {
     flushHdrMemory();
     impl_->playlistSession = 0;
     impl_->playlist->setPlayback(impl_->playlistPath, QStringLiteral("stopped"));
-    rememberPosition(true);
+    impl_->savePrefs();
     ++impl_->liveOpenGen; impl_->pendingLiveText.clear();
     impl_->openingSource = false;
     impl_->openingSessionId = 0;

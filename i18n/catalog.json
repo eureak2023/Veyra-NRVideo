@@ -19686,20 +19686,6 @@
    "tr": "Film belleğini temizle; ekran belleği kalsın"
   },
   {
-   "zh": "只清空这个列表，不会删除文件。",
-   "src": "qml/HomePage.qml",
-   "zh-TW": "只清空這個列表，不會刪除檔案。",
-   "en": "Only clears this list; no file is deleted.",
-   "ja": "このリストだけを消去します。ファイルは削除されません。",
-   "ko": "목록만 비우며 파일은 삭제하지 않습니다.",
-   "es": "Sólo aclara esta lista; ningún archivo se elimina.",
-   "fr": "Seulement efface cette liste; aucun fichier n'est supprimé.",
-   "de": "Löscht nur diese Liste; keine Datei wird gelöscht.",
-   "pt-BR": "Só limpa esta lista; nenhum ficheiro é apagado.",
-   "ru": "Очистите этот список; файл не удаляется.",
-   "tr": "Yalnızca bu listeyi temizler; hiçbir dosya silinmez."
-  },
-  {
    "zh": "只用软件内补帧（VFG / DLSS / XeSS）时：请到 NVIDIA App 关闭 Smooth Motion，避免双重插帧卡顿。",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "只用軟體內補幀（VFG / DLSS / XeSS）時：請到 NVIDIA App 關閉 Smooth Motion，避免雙重插幀卡頓。",
@@ -20594,20 +20580,6 @@
    "pt-BR": "Inicialização e janela",
    "ru": "Запуск и окно",
    "tr": "Başlangıç ve pencere"
-  },
-  {
-   "zh": "启动后自动继续上次内容",
-   "src": "qml/SettingsPage.qml",
-   "zh-TW": "啟動後自動繼續上次內容",
-   "en": "Automatically resume on startup",
-   "ja": "起動時に前回の再生を再開",
-   "ko": "시작 시 자동으로 재개",
-   "es": "Reanudar automáticamente al iniciar",
-   "fr": "Reprendre automatiquement au démarrage",
-   "de": "Beim Start automatisch fortsetzen",
-   "pt-BR": "Retomar automaticamente ao iniciar",
-   "ru": "Продолжать автоматически при запуске",
-   "tr": "Açılışta otomatik devam et"
   },
   {
    "zh": "启动或首次开启效果时编译耗时很长",
@@ -36613,20 +36585,6 @@
    "tr": "Boyut: en küçük önce"
   },
   {
-   "zh": "文件已不存在",
-   "src": "qml/HomePage.qml",
-   "zh-TW": "檔案已不存在",
-   "en": "The file no longer exists",
-   "ja": "ファイルがもう存在しません",
-   "ko": "파일이 더 이상 존재하지 않습니다.",
-   "es": "El archivo ya no existe",
-   "fr": "Le fichier n'existe plus",
-   "de": "Die Datei existiert nicht mehr",
-   "pt-BR": "O arquivo não existe mais",
-   "ru": "Файла больше нет",
-   "tr": "Dosya artık mevcut değil"
-  },
-  {
    "zh": "文件收尾失败",
    "src": "src/engine/LiveRecorder.cpp",
    "zh-TW": "檔案收尾失敗",
@@ -40475,20 +40433,6 @@
    "pt-BR": "Menor carga de GPU",
    "ru": "Меньше всего нагружает видеокарту",
    "tr": "En Düşük GPU Yükü"
-  },
-  {
-   "zh": "最近",
-   "src": "qml/HomePage.qml",
-   "zh-TW": "最近",
-   "en": "Recent",
-   "ja": "最近",
-   "ko": "최근 항목",
-   "es": "Recientes",
-   "fr": "Récents",
-   "de": "Zuletzt",
-   "pt-BR": "Recentes",
-   "ru": "Недавние",
-   "tr": "Son"
   },
   {
    "zh": "最近 10 秒 · 按键 P50/P95 %1 ms · 鼠标 P50/P95 %2 ms · 发送间隔 P95 %3 ms · 满杆 %4%",
@@ -44859,20 +44803,6 @@
    "tr": "Normal"
   },
   {
-   "zh": "此位置没有可用的回收站，删除后无法恢复。",
-   "src": "qml/Main.qml",
-   "zh-TW": "此位置沒有可用的資源回收筒，刪除後無法復原。",
-   "en": "No Recycle Bin is available here. Deleted files cannot be restored.",
-   "ja": "この場所ではごみ箱を使えません。削除すると元に戻せません。",
-   "ko": "이 위치에서는 휴지통을 쓸 수 없어 삭제하면 복구할 수 없습니다.",
-   "es": "Aquí no hay papelera de reciclaje disponible. Los archivos eliminados no se pueden recuperar.",
-   "fr": "Aucune corbeille n'est disponible ici. Les fichiers supprimés ne pourront pas être récupérés.",
-   "de": "Hier ist kein Papierkorb verfügbar. Gelöschte Dateien können nicht wiederhergestellt werden.",
-   "pt-BR": "Não há Lixeira disponível neste local. Os arquivos excluídos não podem ser recuperados.",
-   "ru": "Корзина здесь недоступна. Удалённые файлы нельзя восстановить.",
-   "tr": "Bu konumda Geri Dönüşüm Kutusu yok. Silinen dosyalar geri getirilemez."
-  },
-  {
    "zh": "此前检测到当前显卡和驱动运行 VFG 中档时触发 CUDA 显存访问错误，已自动避开中档（保留高档或改用低档）。更新驱动或重启显卡设备后可清除记录重试。",
    "src": "qml/NodePage.qml",
    "zh-TW": "先前偵測到目前顯示卡與驅動程式執行 VFG 中檔時觸發 CUDA 視訊記憶體存取錯誤，已自動避開中檔（保留高檔或改用低檔）。更新驅動程式或重新啟動顯示卡裝置後可清除記錄重試。",
@@ -45361,34 +45291,6 @@
    "pt-BR": "Posição horizontal",
    "ru": "Положение по горизонтали",
    "tr": "Yatay konum"
-  },
-  {
-   "zh": "永久删除",
-   "src": "qml/Main.qml",
-   "zh-TW": "永久刪除",
-   "en": "Delete permanently",
-   "ja": "完全に削除",
-   "ko": "영구 삭제",
-   "es": "Eliminar definitivamente",
-   "fr": "Supprimer définitivement",
-   "de": "Endgültig löschen",
-   "pt-BR": "Excluir permanentemente",
-   "ru": "Удалить навсегда",
-   "tr": "Kalıcı olarak sil"
-  },
-  {
-   "zh": "永久删除这些文件？",
-   "src": "qml/Main.qml",
-   "zh-TW": "永久刪除這些檔案？",
-   "en": "Permanently delete these files?",
-   "ja": "これらのファイルを完全に削除しますか？",
-   "ko": "이 파일들을 영구 삭제할까요?",
-   "es": "¿Eliminar estos archivos de forma permanente?",
-   "fr": "Supprimer définitivement ces fichiers ?",
-   "de": "Diese Dateien endgültig löschen?",
-   "pt-BR": "Excluir estes arquivos permanentemente?",
-   "ru": "Удалить эти файлы навсегда?",
-   "tr": "Bu dosyalar kalıcı olarak silinsin mi?"
   },
   {
    "zh": "没有中键时打开。左键拖动空白处平移，Ctrl+左键拖动或 Alt 加方向键也可以。",
@@ -46343,20 +46245,6 @@
    "tr": "Temizle"
   },
   {
-   "zh": "清空历史",
-   "src": "qml/PlaylistWindow.qml",
-   "zh-TW": "清空歷史",
-   "en": "Clear history",
-   "ja": "履歴を消去",
-   "ko": "기록 지우기",
-   "es": "Borrar historial",
-   "fr": "Effacer l’historique",
-   "de": "Verlauf löschen",
-   "pt-BR": "Limpar histórico",
-   "ru": "Очистить историю",
-   "tr": "Geçmişi temizle"
-  },
-  {
    "zh": "清空搜索",
    "src": "qml/PlaylistWindow.qml",
    "zh-TW": "清空搜尋",
@@ -46369,20 +46257,6 @@
    "pt-BR": "Limpar busca",
    "ru": "Очистить поиск",
    "tr": "Aramayı temizle"
-  },
-  {
-   "zh": "清空最近播放记录？",
-   "src": "qml/HomePage.qml",
-   "zh-TW": "清空最近播放記錄？",
-   "en": "Clear recent playback history?",
-   "ja": "最近再生した記録を消去しますか？",
-   "ko": "최근 재생 기록을 지우시겠습니까?",
-   "es": "¿Borrar el historial de reproducción reciente?",
-   "fr": "Effacer l’historique de lecture récent ?",
-   "de": "Wiedergabeverlauf löschen?",
-   "pt-BR": "Limpar o histórico de reprodução recente?",
-   "ru": "Очистить историю воспроизведения?",
-   "tr": "Son oynatma geçmişi temizlensin mi?"
   },
   {
    "zh": "清空等待",
@@ -51873,20 +51747,6 @@
    "tr": "Tüm oyun altyazıları için dil görünümünü tek yerden ayarlar: önce Çince (çeviri yoksa özgün metin), yalnızca özgün metin veya Çince-İngilizce çift dilli."
   },
   {
-   "zh": "继续上次",
-   "src": "qml/HomePage.qml",
-   "zh-TW": "繼續上次",
-   "en": "Continue last",
-   "ja": "前回の続き",
-   "ko": "이전 재생 이어보기",
-   "es": "Continuar la última",
-   "fr": "Reprendre le dernier",
-   "de": "Letzte fortsetzen",
-   "pt-BR": "Continuar a última",
-   "ru": "Продолжить последний",
-   "tr": "Sonuncuya devam et"
-  },
-  {
    "zh": "继续串流",
    "src": "qml/Ps5StopDialog.qml",
    "zh-TW": "繼續串流",
@@ -53397,34 +53257,6 @@
    "pt-BR": "Detectar entrada automaticamente · BMD nativo",
    "ru": "Обнаружение ввода автоматически · Native BMD",
    "tr": "Girişi otomatik algıla · Yerel BMD"
-  },
-  {
-   "zh": "自动继续后进入全屏",
-   "src": "qml/SettingsPage.qml",
-   "zh-TW": "自動繼續後進入全螢幕",
-   "en": "Go fullscreen after resuming",
-   "ja": "自動再開後に全画面表示",
-   "ko": "자동 재개 후 전체 화면",
-   "es": "Pantalla completa tras reanudar",
-   "fr": "Plein écran après la reprise",
-   "de": "Nach dem Fortsetzen im Vollbild",
-   "pt-BR": "Tela cheia após retomar",
-   "ru": "Полный экран после продолжения",
-   "tr": "Devam ettikten sonra tam ekrana geç"
-  },
-  {
-   "zh": "自动继续的画面出现后直接全屏，无需按键；需开启上一项",
-   "src": "qml/SettingsPage.qml",
-   "zh-TW": "自動繼續的畫面出現後直接全螢幕，無需按鍵；需開啟上一項",
-   "en": "Switches to fullscreen when the video appears. Requires automatically resuming the last source.",
-   "ja": "自動再開した映像が表示されたら、キー操作なしで全画面にします。上の項目をオンにする必要があります",
-   "ko": "자동 재개된 화면이 나타나면 키 입력 없이 전체 화면으로 전환합니다. 위 항목을 켜야 합니다.",
-   "es": "Pasa a pantalla completa en cuanto aparece la imagen reanudada, sin pulsar teclas; requiere la opción anterior",
-   "fr": "Passe en plein écran dès que l’image reprise s’affiche, sans touche ; nécessite l’option ci-dessus",
-   "de": "Wechselt ins Vollbild, sobald das fortgesetzte Bild erscheint – ohne Tastendruck; erfordert die Option darüber",
-   "pt-BR": "Entra em tela cheia assim que a imagem retomada aparece, sem pressionar teclas; requer a opção acima",
-   "ru": "Переходит в полный экран, как только появляется продолженное изображение, без нажатия клавиш; требуется параметр выше",
-   "tr": "Video göründüğünde tam ekrana geçer. Son kaynağa otomatik devam etmeyi gerektirir."
   },
   {
    "zh": "自动识别原文",
@@ -56101,20 +55933,6 @@
    "tr": "Video kodlandı. Windows hatası {} yeniden adlandırmayı engelledi. Geçici dosya videonun tamamını içeriyor."
   },
   {
-   "zh": "视频恢复上次进度；采集卡沿用上次设备与设置",
-   "src": "qml/SettingsPage.qml",
-   "zh-TW": "影片恢復上次進度；擷取卡沿用上次裝置與設定",
-   "en": "Resume the video position or reopen the last capture device and settings",
-   "ja": "動画の前回の位置、または前回のキャプチャーデバイスと設定を復元",
-   "ko": "영상은 이전 위치에서 이어 보고 캡처 카드는 이전 장치와 설정으로 다시 연결합니다.",
-   "es": "Recuperar la posición de vídeo o reabrir el último dispositivo de captura y ajustes",
-   "fr": "Reprendre la position de la vidéo ou rouvrir le dernier périphérique de capture et les paramètres",
-   "de": "Wiederaufnahme der Videoposition oder erneutes Öffnen des letzten Aufnahmegeräts und der Einstellungen",
-   "pt-BR": "Retomar a posição do vídeo ou reabrir o último dispositivo de captura e configurações",
-   "ru": "Возобновить положение видео или снова открыть последнее устройство захвата и настройки",
-   "tr": "Video konumuna devam et ya da son yakalama cihazını ve ayarlarını yeniden aç"
-  },
-  {
    "zh": "视频文件 (*.mp4 *.mkv *.mov *.avi *.webm *.ts *.m2ts);;所有文件 (*)",
    "src": "src/ui/bridge/Chain.cpp",
    "zh-TW": "影片檔案 (*.mp4 *.mkv *.mov *.avi *.webm *.ts *.m2ts);;所有檔案 (*)",
@@ -56673,20 +56491,6 @@
    "pt-BR": "Lembrar o último tamanho",
    "ru": "Запоминать последний размер",
    "tr": "Son boyutu hatırla"
-  },
-  {
-   "zh": "记住播放位置",
-   "src": "qml/SettingsPage.qml",
-   "zh-TW": "記住播放位置",
-   "en": "Remember playback position",
-   "ja": "再生位置を記憶",
-   "ko": "재생 위치 기억",
-   "es": "Recordar posición de reproducción",
-   "fr": "Mémoriser la position de lecture",
-   "de": "Wiedergabeposition merken",
-   "pt-BR": "Lembrar posição de reprodução",
-   "ru": "Запоминать позицию воспроизведения",
-   "tr": "Oynatma konumunu hatırla"
   },
   {
    "zh": "记住每部影片",
@@ -64261,20 +64065,6 @@
    "pt-BR": "Reconstrução (ajuste, troca ou salto)",
    "ru": "Перестройка (смена настроек, переключение или перемотка)",
    "tr": "Yeniden kurulum (ayar değişikliği, geçiş ya da atlama)"
-  },
-  {
-   "zh": "重新打开同一个文件时从上次位置继续",
-   "src": "qml/SettingsPage.qml",
-   "zh-TW": "重新開啟同一個檔案時從上次位置繼續",
-   "en": "Continue from the last position when the same file is reopened",
-   "ja": "同じファイルを開き直すと前回の位置から再開",
-   "ko": "동일한 파일을 다시 열면 마지막 위치부터 계속",
-   "es": "Continuar desde la última posición cuando el mismo archivo es reabierto",
-   "fr": "Continuer à partir de la dernière position lorsque le même fichier est rouvert",
-   "de": "Weiter von der letzten Position, wenn die gleiche Datei wieder geöffnet wird",
-   "pt-BR": "Continuar da última posição quando o mesmo ficheiro for reaberto",
-   "ru": "Продолжить с последней позиции, когда тот же файл снова открыт",
-   "tr": "Aynı dosya yeniden açıldığında son konumdan devam et"
   },
   {
    "zh": "重新打开采集设备后仍没有画面。请重新插拔采集卡或重启 Veyra 后重试。",
