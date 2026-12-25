@@ -664,6 +664,32 @@ void __cdecl fatalInvalidParameterHandler(const wchar_t*, const wchar_t*, const 
 }
 } // namespace
 
+// QCoreApplication::arguments() with the text Windows passed. Qt's WinMain hands main()
+// an ANSI argv, so a character outside the system code page (a simplified Chinese file
+// name on Korean Windows) arrives as '?' and the double-clicked file cannot be opened.
+// Qt's own switches stay removed: only the arguments it kept are looked up.
+static QStringList unicodeArguments() {
+    QStringList args = QCoreApplication::arguments();
+    int count = 0;
+    wchar_t** wide = CommandLineToArgvW(GetCommandLineW(), &count);
+    if (!wide) return args;
+    int next = 0;
+    for (QString& arg : args) {
+        for (int i = next; i < count; ++i) {
+            const int size = WideCharToMultiByte(CP_ACP, 0, wide[i], -1, nullptr, 0, nullptr, nullptr);
+            QByteArray ansi(size > 0 ? size : 1, '\0');
+            WideCharToMultiByte(CP_ACP, 0, wide[i], -1, ansi.data(), size, nullptr, nullptr);
+            const QString original = QString::fromWCharArray(wide[i]);
+            if (arg != original && arg != QString::fromLocal8Bit(ansi.constData())) continue;
+            arg = original;
+            next = i + 1;
+            break;
+        }
+    }
+    LocalFree(wide);
+    return args;
+}
+
 static int runApplication(int argc, char** argv, QString& restartProgram, QStringList& restartArgs) {
     const auto startupOrigin = std::chrono::steady_clock::now();
     const bool updateProbe = argc > 2 && std::strcmp(argv[1], "--portable-update-probe") == 0;
@@ -1022,7 +1048,7 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
     // extension falls back to when the player is not running. Parsed here because
     // the bridge below consumes it; the handler is installed by install-protocol.cmd.
     QString protocolUrl;
-    for (const QString& a : QCoreApplication::arguments()) {
+    for (const QString& a : unicodeArguments()) {
         protocolUrl = protocolTarget(a);
         if (!protocolUrl.isEmpty()) break;
     }
@@ -1171,7 +1197,7 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
     //   --video-probe <normal|hidden|no-region|covers-only>  native-window diagnosis
     //   --diagnostic-trace <dir>  start a 性能诊断 recording into <dir> at launch
     //   --diagnostic-seconds <n>  its length (30–1800, default 180)
-    const QStringList args = QCoreApplication::arguments();
+    const QStringList args = unicodeArguments();
     QString openPath;
     QVariantMap testOptions;
     if (updateProbe) testOptions.insert(QStringLiteral("portableUpdateProbe"), true);
@@ -1765,7 +1791,7 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
         }
         restartProgram = QCoreApplication::applicationFilePath();
         // Preserve the selected profile, not transient capture/open/test flags.
-        const auto args = QCoreApplication::arguments();
+        const auto args = unicodeArguments();
         for (int i = 1; i + 1 < args.size(); ++i) {
             if (args[i] == QStringLiteral("--data-dir")) {
                 restartArgs << args[i] << args[i + 1];
