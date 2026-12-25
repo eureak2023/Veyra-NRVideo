@@ -85,6 +85,7 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
         emit gameSubChanged();
     });
     connect(this,&QmlPlayerBridge::mediaOpenRequested,this,[this]{
+        impl_->openingMediaFile=false;   // every kind of open passes here; only a file sets it again
         suspendGameSub();
         flushHdrMemory();
         impl_->hdrTitleApplied.clear();

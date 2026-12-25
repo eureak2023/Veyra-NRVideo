@@ -259,6 +259,7 @@ struct QmlPlayerBridge::Impl {
     uint64_t publishedRevision = 0;
     bool haveSnapshot = false;
     bool openingSource = false;
+    bool openingMediaFile = false;
     uint64_t openingSessionId = 0;
     ui::StartupFullscreenRequest startupFullscreen;
     uint64_t vramNoticeSession = 0;   // the session the video-memory warning was shown for

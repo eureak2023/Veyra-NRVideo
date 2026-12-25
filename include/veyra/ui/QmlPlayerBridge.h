@@ -1151,6 +1151,8 @@ public:
     bool isCapture() const;
     bool hasSource() const;
     bool openingSource() const;
+    // The opening source is a file or address, not a capture card, screen or stream.
+    bool openingMediaFile() const;
     bool sourceLoading() const;
     bool captureEnhancementLoading() const;
     bool nrPreparing() const;

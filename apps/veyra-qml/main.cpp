@@ -133,6 +133,11 @@ bool g_videoHiddenByProbe = false;
 // connect after a capture card left the card's last frame up for 20 s and the
 // window looked frozen (field report 2026-10-01).
 bool g_videoBlanked = false;
+// Set while one file replaces another: the last picture stays up until the new file's
+// first one, so the next / previous file does not flash an empty screen. Only for a
+// short while; a slow open falls back to the empty window and its loading pill.
+bool g_pictureHeld = false;
+constexpr int kPictureHoldMs = 2000;
 
 void blankVideo(const char* why) {
     if (!g_video || g_videoBlanked) return;
@@ -1480,8 +1485,19 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
     // signals alone were not enough: the first layout pass can leave the host at its
     // default 0x0 with no change to observe, which is how the engine once built a
     // swapchain from a 1x1 window. The native calls only run when a value changed.
-    auto follow = [window, &bridge] {
+    auto* holdLimit = new QTimer(&app);
+    holdLimit->setSingleShot(true);
+    holdLimit->setInterval(kPictureHoldMs);
+    const auto holdPicture = [window, holdLimit](bool hold, const char* why) {
+        if (hold) holdLimit->start(); else holdLimit->stop();
+        if (g_pictureHeld == hold) return;
+        g_pictureHeld = hold;
+        window->setProperty("pictureHeld", hold);   // the QML loading pill waits for it
+        veyra::log::info("qml-window", std::format("hold last picture={} ({})", hold, why));
+    };
+    auto follow = [window, &bridge, holdPicture] {
         if (!g_video) return;
+        if (g_pictureHeld && bridge.hasSource() && !bridge.sourceLoading()) holdPicture(false, "new picture");
         syncVideoCursor(window->property("fullscreenCursorHidden").toBool());
         // Only the pre-open hook attaches the popup and converts it to WS_CHILD.
         // GetParent() is null for an unattached WS_POPUP, so reparenting here on
@@ -1489,12 +1505,17 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
         if (!bridge.hasSource()) {
             // The window stays up for the presenter, but empty: the QML stage and its
             // "正在连接" pill show instead of the last source's frozen frame.
-            if (bridge.openingSource()) { blankVideo("opening"); return; }
-            if (IsWindowVisible(g_video)) {
-                veyra::log::info("qml-window", "follow: hide video because source snapshot is inactive");
-                ShowWindow(g_video, SW_HIDE);
+            // A held picture keeps following the layout and its covers below.
+            if (bridge.openingSource()) {
+                if (!g_pictureHeld) { blankVideo("opening"); return; }
+            } else {
+                holdPicture(false, "no source");
+                if (IsWindowVisible(g_video)) {
+                    veyra::log::info("qml-window", "follow: hide video because source snapshot is inactive");
+                    ShowWindow(g_video, SW_HIDE);
+                }
+                return;
             }
-            return;
         }
         static QPointer<QQuickItem> host;
         if (!host) {
@@ -1522,6 +1543,7 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
     // the key is rebindable (设置 → 快捷键) and can be switched off (显示 →
     // 按住 V 查看原画). A second hard-wired V filter here used to override both.
     QObject::connect(window, &QQuickWindow::afterAnimating, &app, follow);
+    QObject::connect(holdLimit, &QTimer::timeout, &app, [holdPicture, follow] { holdPicture(false, "slow open"); follow(); });
     QObject::connect(&bridge, &ui::QmlPlayerBridge::mediaStateChanged, &app, follow);
     QObject::connect(&bridge, &ui::QmlPlayerBridge::snapshotChanged, &app, follow);
     // The first frame may come before the page layout settles; one pass after the
@@ -1591,7 +1613,7 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
 
     // Before every open, place the native window and force the pending layout to
     // be applied so the client size the presenter reads is the real one.
-    bridge.setPreOpenHook([window, &bridge] {
+    bridge.setPreOpenHook([window, &bridge, holdPicture] {
         auto* host = window->findChild<QQuickItem*>(QStringLiteral("videoHost"));
         veyra::log::info("qml", std::format("pre-open: host={} size={}x{} contentChildren={}",
                                             host != nullptr,
@@ -1616,6 +1638,10 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
             return;
         }
         const BOOL wasVisible = IsWindowVisible(g_video);
+        // Runs before the engine drops the old session: hasSource() is still the old
+        // file, or already false when files are changed quickly under a held picture.
+        holdPicture(bridge.openingMediaFile() && wasVisible && !g_videoBlanked &&
+                        (bridge.hasSource() ? !bridge.isCapture() : g_pictureHeld), "open");
         ShowWindow(g_video, SW_SHOWNA);
         veyra::log::info("qml-window", std::format(
             "pre-open: show video wasVisible={} nowVisible={} sourceSnapshot={}",

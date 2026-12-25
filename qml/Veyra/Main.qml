@@ -819,7 +819,7 @@ Window {
         readonly property bool videoCover: true
         property real coverRadius: height / 2
         readonly property bool onVideoPage: root.fullscreen || root.page === "min" || root.page === "pro" || root.page === "node"
-        visible: veyra.sourceLoading && veyra.liveOpeningText.length === 0 && onVideoPage && dialogs.dialog === ""
+        visible: veyra.sourceLoading && !root.pictureHeld && veyra.liveOpeningText.length === 0 && onVideoPage && dialogs.dialog === ""
         z: 70
         x: Math.round(videoHost.x + (videoHost.width - width) / 2)
         y: Math.round(videoHost.y + (videoHost.height - height) / 2)
@@ -934,6 +934,8 @@ Window {
     property bool cineControls: true
     // Also consumed by the native video HWND: a QML cursor alone cannot hide
     // the class cursor of the foreign child window under a stationary pointer.
+    // Set by main.cpp while the last picture stays up between two files (at most 2 s).
+    property bool pictureHeld: false
     readonly property bool fullscreenCursorHidden: fullscreen && (!fullControls || fullLocked)
         && !quickPanelShown && dialogs.dialog === "" && page !== "set"
     function pointerActivity() {
@@ -1428,7 +1430,7 @@ Window {
         // Windowed cinema: floats 14px inside the picture's bottom edge, matching fullscreen.
         cinema: root.cinema && !root.fullscreen
         pictureBottom: root.maximized ? root.height : root.pictureHeight
-        shown: dialogs.dialog === "" && !root.ps5InputLocked && !veyra.moonlightCaptured && !root.onboardingActive && veyra.hasSource && !screenCrop.editing && !root.pillHidden && (root.fullscreen ? root.fullControls && !root.fullLocked && root.page !== "set"
+        shown: dialogs.dialog === "" && !root.ps5InputLocked && !veyra.moonlightCaptured && !root.onboardingActive && (veyra.hasSource || root.pictureHeld) && !screenCrop.editing && !root.pillHidden && (root.fullscreen ? root.fullControls && !root.fullLocked && root.page !== "set"
                                                    : root.cinema && root.shownPage === "min"
                                                      && root.leavingPage === "" && dialogs.dialog === ""
                                                      && root.visibility !== Window.Minimized

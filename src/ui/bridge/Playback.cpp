@@ -26,6 +26,7 @@ bool QmlPlayerBridge::isImage() const { return impl_->snapshot.image; }
 bool QmlPlayerBridge::isCapture() const { return impl_->snapshot.capture; }
 bool QmlPlayerBridge::hasSource() const { return impl_->snapshot.running || impl_->snapshot.image; }
 bool QmlPlayerBridge::openingSource() const { return impl_->openingSource; }
+bool QmlPlayerBridge::openingMediaFile() const { return impl_->openingSource && impl_->openingMediaFile; }
 bool QmlPlayerBridge::sourceLoading() const {
     // "Opening" ends as soon as the new session runs (0.2 s for a 6 GB file on a
     // share), long before its first picture: keep loading until a frame was processed.
@@ -487,8 +488,9 @@ void QmlPlayerBridge::openDirectPath(const QString& path, bool startupFullscreen
     impl_->exportTrimStartSeconds = 0.0;
     impl_->exportTrimEndSeconds = 0.0;
     emit exportChanged();
-    emit mediaOpenRequested();
+    emit mediaOpenRequested();   // clears openingMediaFile
     impl_->openingSource = true;
+    impl_->openingMediaFile = true;
     impl_->openingSessionId = 0;
     impl_->sourceLabel = wide;
     impl_->liveKind.clear();
