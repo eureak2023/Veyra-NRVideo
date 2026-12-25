@@ -83,6 +83,7 @@ public:
     void refreshRecentFiles();
     // Persists the empty list, keeping existing entries if saving fails.
     bool clearRecentFiles();
+    void forgetRecentFiles(const std::vector<std::wstring>& paths);
 
     // --- shell preferences --------------------------------------------------
     // Reduced motion turns off the springs and transitions. Default page is what

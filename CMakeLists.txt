@@ -1699,6 +1699,7 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
     src/ui/bridge/Export.cpp
     src/ui/bridge/Subtitles.cpp
     src/ui/bridge/Playback.cpp
+    src/ui/bridge/DeleteFile.cpp
     src/ui/bridge/M3uImport.cpp
     src/ui/bridge/Enhancement.cpp
     src/ui/bridge/Chain.cpp
@@ -1843,6 +1844,12 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
     set_target_properties(veyra_update_checker_tests PROPERTIES AUTOMOC ON)
     target_compile_options(veyra_update_checker_tests PRIVATE /utf-8)
     target_link_libraries(veyra_update_checker_tests PRIVATE veyra_update_checker Qt6::Test)
+    # Delete key and PgUp / PgDn on real files.
+    add_executable(veyra_delete_file_tests tests/integration/DeletePlayingFileTests.cpp)
+    target_compile_features(veyra_delete_file_tests PRIVATE cxx_std_20)
+    target_compile_options(veyra_delete_file_tests PRIVATE /utf-8)
+    target_link_options(veyra_delete_file_tests PRIVATE /STACK:8388608)
+    target_link_libraries(veyra_delete_file_tests PRIVATE veyra_qml_bridge Qt6::Test)
     add_executable(veyra_playlist_window_tests tests/qml/PlaylistWindowTests.cpp)
     target_compile_features(veyra_playlist_window_tests PRIVATE cxx_std_20)
     target_compile_options(veyra_playlist_window_tests PRIVATE /utf-8)

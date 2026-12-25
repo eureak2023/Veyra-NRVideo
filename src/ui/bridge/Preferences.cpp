@@ -875,7 +875,7 @@ const QVariantMap& shortcutDefaults() {
         {"fullscreenStats", "F10"}, {"toggleGameSub", "Shift+F7"}, {"toggleNpcMode", "Shift+F8"}, {"playlist", "Ctrl+P"}, {"toggleMode", "Tab"},
         {"seekBack", "Left"}, {"seekForward", "Right"},
         {"volumeUp", "Up"}, {"volumeDown", "Down"}, {"mute", "M"},
-        {"prevTrack", "PgUp"}, {"nextTrack", "PgDown"},
+        {"prevTrack", "PgUp"}, {"nextTrack", "PgDown"}, {"deleteFile", "Del"},
         {"rotateVideo", "Ctrl+R"},
         {"subtitleToggle", "B"}, {"subtitleDelayBack", "Z"}, {"subtitleDelayForward", "X"},
         {"subtitleCyclePrimary", "T"}, {"subtitleCycleSecondary", "Y"},

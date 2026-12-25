@@ -1642,6 +1642,15 @@ Window {
     }
     Shortcut { sequence: veyra.shortcuts.prevTrack || ""; autoRepeat: false; enabled: root.playlistActionEnabled; onActivated: veyra.playAdjacentTrack(-1) }
     Shortcut { sequence: veyra.shortcuts.nextTrack || ""; autoRepeat: false; enabled: root.playlistActionEnabled; onActivated: veyra.playAdjacentTrack(1) }
+    Shortcut {
+        objectName: "delete-file-shortcut"
+        sequence: veyra.shortcuts.deleteFile || ""
+        autoRepeat: false
+        // Not on the node page, where Delete removes the selected node.
+        enabled: root.playlistActionEnabled && (root.page === "min" || root.page === "pro")
+                 && !root.keyInText && !veyra.textInputFocused && !permanentDelete.shown
+        onActivated: veyra.deletePlayingFile()
+    }
     Shortcut { sequence: veyra.shortcuts.rotateVideo || ""; autoRepeat: false; enabled: !screenCrop.editing && dialogs.dialog === "" && !root.capturingShortcut; onActivated: veyra.rotatePictureClockwise() }
     // Opening a file, a URL or another page waits until the dialog is closed;
     // export leaves fullscreen first like the dock does, so the page is seen.
@@ -1893,6 +1902,16 @@ Window {
         }
     }
 
+    VConfirm {
+        id: permanentDelete
+        objectName: "permanent-delete-confirm"
+        glyph: "trash"
+        title: qsTr("永久删除这些文件？")
+        acceptText: qsTr("永久删除")
+        onAccepted: veyra.confirmPermanentDelete()
+        onRejected: veyra.cancelPermanentDelete()
+    }
+
     // RivaTuner, NVIDIA's overlay or GamePP started after Veyra (QmlPlayerBridge): RTSS's
     // OSD is kept out until a restart; the other two cannot be, and froze 2.0 in the field.
     VConfirm {
@@ -1913,6 +1932,13 @@ Window {
         target: veyra
         function onPlaylistRequested() { onboarding.close(); playlistWindow.open() }
         function onNotice(text, isError) { toast.show(text, isError) }
+        function onPermanentDeleteRequested(names, fromKey) {
+            const listed = names.slice(0, 8).join("\n") + (names.length > 8 ? "\n… +" + (names.length - 8) : "")
+            permanentDelete.text = listed + "\n\n" + qsTr("此位置没有可用的回收站，删除后无法恢复。")
+            // Asked later (the Recycle Bin refused), a key meant for playback must not confirm.
+            permanentDelete.acceptFocused = fromKey
+            permanentDelete.open()
+        }
         function onWarningNotice(text) { toast.show(text, false, true) }
         function onOverlayRestartSuggested(kind) { onboarding.close(); overlayRestart.kind = kind; overlayRestart.open() }
         function onStartupFullscreenRequested() {

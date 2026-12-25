@@ -378,6 +378,15 @@ void PlayerUiFacade::refreshRecentFiles() {
     }
 }
 
+void PlayerUiFacade::forgetRecentFiles(const std::vector<std::wstring>& paths) {
+    const auto native = [](const std::wstring& path) { return std::filesystem::path(path).lexically_normal().make_preferred().wstring(); };
+    const auto removed = std::erase_if(recent_, [&](const RecentEntry& entry) {
+        return !entry.isNetwork() && std::ranges::any_of(paths, [&](const std::wstring& path) {
+            return _wcsicmp(native(entry.path).c_str(), native(path).c_str()) == 0; });
+    });
+    if (removed) savePreferences();
+}
+
 bool PlayerUiFacade::clearRecentFiles() {
     if (recent_.empty()) return true;
     std::vector<RecentEntry> previous;

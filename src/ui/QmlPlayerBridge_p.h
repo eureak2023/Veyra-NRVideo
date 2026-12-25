@@ -402,6 +402,7 @@ struct QmlPlayerBridge::Impl {
     std::filesystem::path dataDir;
     PlaylistModel* playlist = nullptr;
     QString playlistPath;
+    QStringList pendingDelete;   // waits for the "delete permanently" answer
     uint64_t playlistSession = 0, playlistCompletedSession = 0, networkHistorySession = 0;
     QNetworkAccessManager* m3uNam = nullptr;
     QPointer<QNetworkReply> m3uReply;

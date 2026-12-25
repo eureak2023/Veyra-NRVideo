@@ -24,6 +24,8 @@
 #include <QObject>
 #include <QString>
 #include <QRectF>
+#include <QSet>
+#include <QStringList>
 #include <QJsonObject>
 #include <QUrl>
 #include <QVariantList>
@@ -789,6 +791,12 @@ public:
     bool m3uBusy() const;
     Q_INVOKABLE void showPlaylist();
     Q_INVOKABLE bool playAdjacentTrack(int delta);
+    // Deletes the file being played and the files of its folder that differ only in
+    // extension, after moving on to another file. To the Recycle Bin; where there is
+    // none (a network share), permanentDeleteRequested asks first.
+    Q_INVOKABLE void deletePlayingFile();
+    Q_INVOKABLE void confirmPermanentDelete();
+    Q_INVOKABLE void cancelPermanentDelete();
     Q_INVOKABLE void addPlaylistFilesDialog();
     Q_INVOKABLE void addPlaylistFolderDialog();
     Q_INVOKABLE void importM3uFileDialog();
@@ -1866,6 +1874,7 @@ signals:
     void startupFullscreenRequested();
 
     void playlistRequested();
+    void permanentDeleteRequested(const QStringList& names, bool fromKey);
     void m3uStateChanged();
     void nodeAnchorsChanged();
     void ps5Changed();
@@ -1984,6 +1993,12 @@ private:
     void resumeSource(const QVariantMap& last, bool startupFullscreen);
     void openPath(const QString& path, bool startupFullscreen);
     void openDirectPath(const QString& path, bool startupFullscreen);
+    static QString adjacentFolderFile(const QString& currentPath, int dir, const QSet<QString>& skip, int* siblingCount = nullptr);
+    QString deletablePlayingFile() const;
+    void requestPermanentDelete(const QStringList& files, bool fromKey);
+    void deleteFiles(const QStringList& files, bool permanent);
+    bool playInsteadOf(const QStringList& files);
+    void filesDeleted(const QStringList& files, const QStringList& done, const QStringList& failed, bool permanent, bool inUse);
     bool importM3uFileInternal(const QString& path, bool autoPlayFirst, bool startupFullscreen);
     bool importM3uUrlInternal(const QString& address, bool autoPlayFirst, bool fallbackDirectStream, bool startupFullscreen);
     void resumeCaptureSession(bool startupFullscreen);

@@ -17208,6 +17208,20 @@
    "tr": "Modeli sil"
   },
   {
+   "zh": "删除正在播放的文件",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "刪除正在播放的檔案",
+   "en": "Delete the file being played",
+   "ja": "再生中のファイルを削除",
+   "ko": "재생 중인 파일 삭제",
+   "es": "Eliminar el archivo en reproducción",
+   "fr": "Supprimer le fichier en cours de lecture",
+   "de": "Wiedergegebene Datei löschen",
+   "pt-BR": "Excluir o arquivo em reprodução",
+   "ru": "Удалить воспроизводимый файл",
+   "tr": "Oynatılan dosyayı sil"
+  },
+  {
    "zh": "删除此层",
    "src": "qml/NrLayerEditor.qml",
    "zh-TW": "刪除此層",
@@ -20244,6 +20258,20 @@
    "pt-BR": "Mesclar a camada de realce (experimental)",
    "ru": "Слой усиления слияния (экспериментальный)",
    "tr": "İyileştirme katmanını birleştir (deneysel)"
+  },
+  {
+   "zh": "同名的其他文件也会删除",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "同名的其他檔案也會刪除",
+   "en": "Other files with the same name are deleted too",
+   "ja": "同じ名前の他のファイルも削除されます",
+   "ko": "이름이 같은 다른 파일도 함께 삭제됩니다",
+   "es": "También se eliminan los demás archivos con el mismo nombre",
+   "fr": "Les autres fichiers du même nom sont aussi supprimés",
+   "de": "Andere Dateien mit demselben Namen werden ebenfalls gelöscht",
+   "pt-BR": "Outros arquivos com o mesmo nome também são excluídos",
+   "ru": "Другие файлы с тем же именем тоже удаляются",
+   "tr": "Aynı ada sahip diğer dosyalar da silinir"
   },
   {
    "zh": "同名的色彩预设已存在",
@@ -27946,6 +27974,20 @@
    "tr": "Kumanda algılandı"
   },
   {
+   "zh": "已永久删除 %1（共 %2 个文件）",
+   "src": "src/ui/bridge/DeleteFile.cpp",
+   "zh-TW": "已永久刪除 %1（共 %2 個檔案）",
+   "en": "Permanently deleted %1 (files: %2)",
+   "ja": "%1 を完全に削除しました（%2 個のファイル）",
+   "ko": "%1 영구 삭제됨 (파일 %2개)",
+   "es": "%1 eliminado definitivamente (archivos: %2)",
+   "fr": "%1 supprimé définitivement (fichiers : %2)",
+   "de": "%1 endgültig gelöscht (Dateien: %2)",
+   "pt-BR": "%1 excluído permanentemente (arquivos: %2)",
+   "ru": "%1 удалён навсегда (файлов: %2)",
+   "tr": "%1 kalıcı olarak silindi (dosya: %2)"
+  },
+  {
    "zh": "已注册：MP4、MKV、AVI 等视频可用 Veyra 打开。Windows 只允许在“默认应用”设置里选择默认播放器。",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "已註冊：MP4、MKV、AVI 等影片可用 Veyra 開啟。Windows 只允許在「預設應用程式」設定裡選擇預設播放器。",
@@ -28210,6 +28252,20 @@
    "pt-BR": "Assinado, mas nenhuma consola foi encontrada sob esta conta. Entre no console com a mesma conta e habilite recursos remotos em Configurações → Dispositivos e conexões → Recursos remotos.",
    "ru": "Зарегистрировано, но консоли под этим аккаунтом не нашлось. Войдите в консоль с той же учетной записью и включите удаленные функции в разделе Настройки → Устройства и соединения → Удаленные функции.",
    "tr": "Oturum açıldı ama bu hesapta konsol bulunamadı. Konsolda aynı hesapla oturum açın ve Ayarlar → Cihazlar ve bağlantılar → Uzak özellikler altında uzak özellikleri etkinleştirin."
+  },
+  {
+   "zh": "已移到回收站：%1（共 %2 个文件）",
+   "src": "src/ui/bridge/DeleteFile.cpp",
+   "zh-TW": "已移到資源回收筒：%1（共 %2 個檔案）",
+   "en": "Moved to the Recycle Bin: %1 (files: %2)",
+   "ja": "ごみ箱に移動しました：%1（%2 個のファイル）",
+   "ko": "휴지통으로 옮김: %1 (파일 %2개)",
+   "es": "Movido a la papelera: %1 (archivos: %2)",
+   "fr": "Déplacé vers la corbeille : %1 (fichiers : %2)",
+   "de": "In den Papierkorb verschoben: %1 (Dateien: %2)",
+   "pt-BR": "Movido para a Lixeira: %1 (arquivos: %2)",
+   "ru": "Перемещено в корзину: %1 (файлов: %2)",
+   "tr": "Geri Dönüşüm Kutusu'na taşındı: %1 (dosya: %2)"
   },
   {
    "zh": "已移除该 M3U 频道源",
@@ -37579,6 +37635,20 @@
    "tr": "Şifreli PSN kayıt dosyası silinemiyor. Lütfen klasör izinlerini kontrol edin."
   },
   {
+   "zh": "无法删除，文件可能正在使用或没有权限：%1",
+   "src": "src/ui/bridge/DeleteFile.cpp",
+   "zh-TW": "無法刪除，檔案可能正在使用或沒有權限：%1",
+   "en": "Could not delete %1. It may be in use, or you may not have permission.",
+   "ja": "削除できません。使用中か、権限がない可能性があります：%1",
+   "ko": "삭제하지 못했습니다. 사용 중이거나 권한이 없을 수 있습니다: %1",
+   "es": "No se pudo eliminar %1. Puede estar en uso o faltar permisos.",
+   "fr": "Impossible de supprimer %1. Le fichier est peut-être utilisé ou les droits manquent.",
+   "de": "%1 konnte nicht gelöscht werden. Die Datei ist evtl. in Gebrauch oder die Berechtigung fehlt.",
+   "pt-BR": "Não foi possível excluir %1. O arquivo pode estar em uso ou falta permissão.",
+   "ru": "Не удалось удалить %1. Возможно, файл используется или нет прав.",
+   "tr": "%1 silinemedi. Dosya kullanımda olabilir veya izniniz olmayabilir."
+  },
+  {
    "zh": "无法加载录制字幕/HUD 合成着色器",
    "src": "src/engine/LiveRecorder.cpp",
    "zh-TW": "無法載入錄製字幕／HUD 合成著色器",
@@ -44789,6 +44859,20 @@
    "tr": "Normal"
   },
   {
+   "zh": "此位置没有可用的回收站，删除后无法恢复。",
+   "src": "qml/Main.qml",
+   "zh-TW": "此位置沒有可用的資源回收筒，刪除後無法復原。",
+   "en": "No Recycle Bin is available here. Deleted files cannot be restored.",
+   "ja": "この場所ではごみ箱を使えません。削除すると元に戻せません。",
+   "ko": "이 위치에서는 휴지통을 쓸 수 없어 삭제하면 복구할 수 없습니다.",
+   "es": "Aquí no hay papelera de reciclaje disponible. Los archivos eliminados no se pueden recuperar.",
+   "fr": "Aucune corbeille n'est disponible ici. Les fichiers supprimés ne pourront pas être récupérés.",
+   "de": "Hier ist kein Papierkorb verfügbar. Gelöschte Dateien können nicht wiederhergestellt werden.",
+   "pt-BR": "Não há Lixeira disponível neste local. Os arquivos excluídos não podem ser recuperados.",
+   "ru": "Корзина здесь недоступна. Удалённые файлы нельзя восстановить.",
+   "tr": "Bu konumda Geri Dönüşüm Kutusu yok. Silinen dosyalar geri getirilemez."
+  },
+  {
    "zh": "此前检测到当前显卡和驱动运行 VFG 中档时触发 CUDA 显存访问错误，已自动避开中档（保留高档或改用低档）。更新驱动或重启显卡设备后可清除记录重试。",
    "src": "qml/NodePage.qml",
    "zh-TW": "先前偵測到目前顯示卡與驅動程式執行 VFG 中檔時觸發 CUDA 視訊記憶體存取錯誤，已自動避開中檔（保留高檔或改用低檔）。更新驅動程式或重新啟動顯示卡裝置後可清除記錄重試。",
@@ -45277,6 +45361,34 @@
    "pt-BR": "Posição horizontal",
    "ru": "Положение по горизонтали",
    "tr": "Yatay konum"
+  },
+  {
+   "zh": "永久删除",
+   "src": "qml/Main.qml",
+   "zh-TW": "永久刪除",
+   "en": "Delete permanently",
+   "ja": "完全に削除",
+   "ko": "영구 삭제",
+   "es": "Eliminar definitivamente",
+   "fr": "Supprimer définitivement",
+   "de": "Endgültig löschen",
+   "pt-BR": "Excluir permanentemente",
+   "ru": "Удалить навсегда",
+   "tr": "Kalıcı olarak sil"
+  },
+  {
+   "zh": "永久删除这些文件？",
+   "src": "qml/Main.qml",
+   "zh-TW": "永久刪除這些檔案？",
+   "en": "Permanently delete these files?",
+   "ja": "これらのファイルを完全に削除しますか？",
+   "ko": "이 파일들을 영구 삭제할까요?",
+   "es": "¿Eliminar estos archivos de forma permanente?",
+   "fr": "Supprimer définitivement ces fichiers ?",
+   "de": "Diese Dateien endgültig löschen?",
+   "pt-BR": "Excluir estes arquivos permanentemente?",
+   "ru": "Удалить эти файлы навсегда?",
+   "tr": "Bu dosyalar kalıcı olarak silinsin mi?"
   },
   {
    "zh": "没有中键时打开。左键拖动空白处平移，Ctrl+左键拖动或 Alt 加方向键也可以。",
@@ -62791,6 +62903,20 @@
    "pt-BR": "Experimente se a imagem apresentar artefatos em uma GPU integrada Intel. Desative a decodificação por software e reconecte.",
    "ru": "Попробуйте при искажении изображения на встроенной графике Intel. Отключите программное декодирование и переподключитесь.",
    "tr": "Intel tümleşik ekran kartında video bozuluyorsa bunu deneyin. Uygulamak için yazılımla çözmeyi kapatıp yeniden bağlanın."
+  },
+  {
+   "zh": "部分同名文件无法删除：%1",
+   "src": "src/ui/bridge/DeleteFile.cpp",
+   "zh-TW": "部分同名檔案無法刪除：%1",
+   "en": "Some files with the same name could not be deleted: %1",
+   "ja": "同じ名前のファイルの一部を削除できませんでした：%1",
+   "ko": "이름이 같은 파일 중 일부를 삭제하지 못했습니다: %1",
+   "es": "No se pudieron eliminar algunos archivos con el mismo nombre: %1",
+   "fr": "Certains fichiers du même nom n'ont pas pu être supprimés : %1",
+   "de": "Einige Dateien mit demselben Namen konnten nicht gelöscht werden: %1",
+   "pt-BR": "Alguns arquivos com o mesmo nome não puderam ser excluídos: %1",
+   "ru": "Некоторые файлы с тем же именем не удалось удалить: %1",
+   "tr": "Aynı ada sahip bazı dosyalar silinemedi: %1"
   },
   {
    "zh": "部分帧提交偏晚被下一帧顶掉或屏幕重复显示上一帧；检查是否开启了同步模式“自动”、全屏独占并降低 GPU 负载。",

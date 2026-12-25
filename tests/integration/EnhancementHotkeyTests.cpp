@@ -138,7 +138,9 @@ struct EnhancementHotkeyBridgeTest {
 
     static void defaults(QmlPlayerBridge& bridge) {
         const auto keys = bridge.shortcuts();
-        check(keys.size() == 35, "35 rebindable actions (28 upstream + 7 enhancement)");
+        check(keys.size() == 36, "36 rebindable actions (28 upstream + delete file + 7 enhancement)");
+        check(keys.value("deleteFile").toString() == "Del" && keys.value("prevTrack").toString() == "PgUp" &&
+              keys.value("nextTrack").toString() == "PgDown", "delete, previous and next file keys");
         bool all = true;
         for (int i = 0; i < kIds.size(); ++i) all &= keys.value(kIds[i]).toString() == kKeys[i];
         check(all, "the 7 enhancement actions have their Ctrl+Alt defaults");
@@ -496,6 +498,38 @@ int shell(QmlPlayerBridge& bridge) {
     win->contentItem()->forceActiveFocus();
     check(QTest::qWaitFor([&] { return win->isActive() && !bridge.textInputFocused() && compare->property("enabled").toBool(); }, 2000),
           "shortcuts come back when the other window closes");
+
+    // Delete key and its question. Nothing is open here, so no file can be touched.
+    auto* deleteKey = object->findChild<QObject*>("delete-file-shortcut");
+    auto* question = object->findChild<QObject*>("permanent-delete-confirm");
+    check(deleteKey && question, "delete shortcut and its question exist");
+    if (deleteKey && question) {
+        const QString page = win->property("page").toString();
+        win->setProperty("page", "home");
+        check(!deleteKey->property("enabled").toBool(), "Delete is off on Home");
+        win->setProperty("page", "min");
+        check(deleteKey->property("enabled").toBool(), "Delete is on for the player page");
+        QSignalSpy pressed(deleteKey, SIGNAL(activated())), accepted(question, SIGNAL(accepted())), rejected(question, SIGNAL(rejected()));
+        QTest::keyClick(win, Qt::Key_Delete);
+        check(QTest::qWaitFor([&] { return pressed.size() == 1; }, 1000) && !question->property("shown").toBool(),
+              "Delete with nothing playing reaches the action and asks nothing");
+        const auto ask = [&](bool fromKey = true) { emit bridge.permanentDeleteRequested({"1.mp4", "1.nfo"}, fromKey); return question->property("shown").toBool(); };
+        check(ask() && question->property("text").toString().startsWith("1.mp4\n1.nfo\n") && !deleteKey->property("enabled").toBool(),
+              "the question lists the files and blocks a second Delete");
+        QTest::keyClick(win, Qt::Key_Escape);
+        check(QTest::qWaitFor([&] { return rejected.size() == 1; }, 1000) && accepted.isEmpty() && !question->property("shown").toBool(), "Esc cancels");
+        check(ask(), "the question opens again");
+        QTest::keyClick(win, Qt::Key_Return);
+        check(QTest::qWaitFor([&] { return accepted.size() == 1; }, 1000) && !question->property("shown").toBool(), "Enter deletes");
+        check(ask(false), "the later question opens");
+        QTest::keyClick(win, Qt::Key_Space);
+        QTest::keyClick(win, Qt::Key_Return);
+        QTest::qWait(100);
+        check(accepted.size() == 1 && question->property("shown").toBool(), "a stray Space or Enter does not confirm the later question");
+        QTest::keyClick(win, Qt::Key_Escape);
+        win->setProperty("page", page);
+        QTest::qWait(100);
+    }
 
     // Fullscreen control lock blocks them like the playlist key.
     win->setProperty("fullLocked", true);

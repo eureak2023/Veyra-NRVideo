@@ -1783,6 +1783,7 @@ VPage {
                                 { id: "seekForward", a: qsTr("前进 5 秒") },
                                 { id: "prevTrack", a: qsTr("上一集 / 上一个文件") },
                                 { id: "nextTrack", a: qsTr("下一集 / 下一个文件") },
+                                { id: "deleteFile", a: qsTr("删除正在播放的文件"), note: qsTr("同名的其他文件也会删除") },
                                 { id: "volumeUp", a: qsTr("提高音量") },
                                 { id: "volumeDown", a: qsTr("降低音量") },
                                 { id: "mute", a: qsTr("静音 / 取消静音") },

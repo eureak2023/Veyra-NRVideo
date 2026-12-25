@@ -265,14 +265,27 @@ bool QmlPlayerBridge::playAdjacentTrack(int delta) {
     // Prefer the active playlist when it has multiple tracks.
     if (impl_->playlist && impl_->playlist->count() > 1 && impl_->playlist->currentIndex() >= 0) {
         if (dir > 0 ? impl_->playlist->next() : impl_->playlist->previous()) return true;
-        emit notice(dir > 0 ? tr("已是播放列表最后一项") : tr("已是播放列表第一项"), false);
+        // Every opened file joins the end of the list, so a file just opened has no
+        // next item there: go on with its folder. Streams have no folder.
+        if (!QFileInfo(impl_->playlistPath).isFile()) {
+            emit notice(dir > 0 ? tr("已是播放列表最后一项") : tr("已是播放列表第一项"), false);
+            return false;
+        }
+    }
+    // Step through sibling media in the same folder.
+    if (impl_->playlistPath.isEmpty() || !QFileInfo(impl_->playlistPath).isFile()) return false;
+    int siblings = 0;
+    const QString target = adjacentFolderFile(impl_->playlistPath, dir, {}, &siblings);
+    if (target.isEmpty()) {
+        emit notice(siblings <= 1 ? tr("当前文件夹没有更多可切换的媒体文件")
+                    : dir > 0 ? tr("已是当前文件夹最后一集") : tr("已是当前文件夹第一集"), false);
         return false;
     }
-    // Single-file playback: naturally step through sibling media in the same folder.
-    const QString currentPath = impl_->playlistPath;
-    if (currentPath.isEmpty()) return false;
+    openPath(target);
+    return true;
+}
+QString QmlPlayerBridge::adjacentFolderFile(const QString& currentPath, int dir, const QSet<QString>& skip, int* siblingCount) {
     const QFileInfo currentInfo(currentPath);
-    if (!currentInfo.isFile()) return false;
     static const QSet<QString> imageExts{"jpg", "jpeg", "png", "bmp", "webp"};
     const bool currentIsImage = imageExts.contains(currentInfo.suffix().toLower());
     const QDir dirObj = currentInfo.absoluteDir();
@@ -285,10 +298,7 @@ bool QmlPlayerBridge::playAdjacentTrack(int delta) {
         if (itemIsImage != currentIsImage) continue;
         siblings.push_back(info);
     }
-    if (siblings.size() <= 1) {
-        emit notice(tr("当前文件夹没有更多可切换的媒体文件"), false);
-        return false;
-    }
+    if (siblingCount) *siblingCount = int(siblings.size());
     QCollator collator;
     collator.setNumericMode(true);
     collator.setCaseSensitivity(Qt::CaseInsensitive);
@@ -303,14 +313,12 @@ bool QmlPlayerBridge::playAdjacentTrack(int delta) {
             break;
         }
     }
-    if (currentIdx < 0) return false;
-    const int targetIdx = currentIdx + dir;
-    if (targetIdx < 0 || targetIdx >= siblings.size()) {
-        emit notice(dir > 0 ? tr("已是当前文件夹最后一集") : tr("已是当前文件夹第一集"), false);
-        return false;
+    if (currentIdx < 0) return {};
+    for (int k = currentIdx + dir; k >= 0 && k < siblings.size(); k += dir) {
+        const QString path = siblings[k].absoluteFilePath();
+        if (!skip.contains(QDir::cleanPath(path).toCaseFolded())) return QDir::toNativeSeparators(path);
     }
-    openPath(QDir::toNativeSeparators(siblings[targetIdx].absoluteFilePath()));
-    return true;
+    return {};
 }
 void QmlPlayerBridge::addPlaylistFilesDialog() {
     const auto paths = QFileDialog::getOpenFileNames(nullptr, tr("添加文件到播放列表"), {},
