@@ -31,9 +31,10 @@ int wmain(int argc,wchar_t** argv){
         WavePcmFormat lowParsed{},nativeParsed{};parseWavePcm(&low,sizeof(low),lowParsed);parseWavePcm(&native,sizeof(native),nativeParsed);
         check(preferCaptureAudioFormat(nativeParsed,lowParsed)&&!preferCaptureAudioFormat(lowParsed,nativeParsed),"capture format preference chooses native 48 kHz over enumeration order");
     }
-    for(auto mask:{0x3fu,0x60fu})for(unsigned rate:{44100u,48000u,96000u}){
+    // Mask 0: only the channel count is known, played as the usual 5.1.
+    for(auto mask:{0x3fu,0x60fu,0u})for(unsigned rate:{44100u,48000u,96000u}){
         const auto path=root/(std::to_wstring(mask)+L"-"+std::to_wstring(rate)+L".wav");wave(path,rate,mask);
-        AudioPipeline pipe;bool ok=pipe.open(path.wstring())&&pipe.pcmFormat()==AudioFormat{6,mask};
+        AudioPipeline pipe;bool ok=pipe.open(path.wstring())&&pipe.pcmFormat()==AudioFormat{6,mask?mask:0x3fu};
         if(ok){pipe.startThread(nullptr);const auto until=std::chrono::steady_clock::now()+std::chrono::seconds(3);while(pipe.bufferedMs()<500&&std::chrono::steady_clock::now()<until)Sleep(2);pipe.stopThread();
             std::vector<float> pcm(10000*6+16,-9);double pts=-1;const auto n=pipe.pull(pcm.data(),10000,&pts);ok=n==10000;
             double error=0;for(size_t i=100;i<n;++i)for(unsigned c=0;c<6;++c)error=std::max(error,std::abs(double(pcm[i*6+c]-.04f*(c+1))));

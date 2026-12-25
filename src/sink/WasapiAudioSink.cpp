@@ -130,6 +130,19 @@ bool AudioPipeline::open(std::shared_ptr<media::DemuxSession> session)
     return selectTrack(si);
 }
 
+// The usual speaker layout for a channel count, for streams that carry only the count
+// (an AAC program config element FFmpeg cannot name, a WAV without a channel mask).
+// FFmpeg's own tools make the same guess. Invalid when there is no usual layout.
+static AudioFormat assumedFormat(int channels)
+{
+    AVChannelLayout layout{};
+    av_channel_layout_default(&layout,channels);
+    AudioFormat format{0,0};
+    if(layout.order==AV_CHANNEL_ORDER_NATIVE&&layout.u.mask<=UINT32_MAX)format={unsigned(layout.nb_channels),uint32_t(layout.u.mask)};
+    av_channel_layout_uninit(&layout);
+    return format;
+}
+
 bool AudioPipeline::selectTrack(int si)
 {
     if(thread_.joinable()||(!fmt_&&!session_)||si<0)return false;
@@ -156,6 +169,10 @@ bool AudioPipeline::selectTrack(int si)
     const auto& layout=candidate->ch_layout;
     if(layout.order==AV_CHANNEL_ORDER_NATIVE&&layout.u.mask<=UINT32_MAX)format={unsigned(layout.nb_channels),uint32_t(layout.u.mask)};
     else if(layout.nb_channels==1)format={1,SPEAKER_FRONT_CENTER};
+    else if(layout.order==AV_CHANNEL_ORDER_UNSPEC&&layout.nb_channels>2){
+        format=assumedFormat(layout.nb_channels);
+        log::info("audio-format",std::format("stream={} has no speaker layout; assuming the usual one for {} channels, mask=0x{:X}",si,layout.nb_channels,format.mask));
+    }
     else if(layout.nb_channels!=2)result=AVERROR(EINVAL);
     if(result<0||!format.valid()){
         log::error("audio-track",std::format("decoder rejected stream={} code={}",si,result));
@@ -461,7 +478,7 @@ void AudioPipeline::pushDecoded(const AVFrame* frame)
     const auto& layout=frame->ch_layout;
     const bool layoutMatches=layout.nb_channels==int(pcmFormat_.channels)&&
         ((layout.order==AV_CHANNEL_ORDER_NATIVE&&layout.u.mask==pcmFormat_.mask)||
-         (layout.order==AV_CHANNEL_ORDER_UNSPEC&&layout.nb_channels<=2));
+         (layout.order==AV_CHANNEL_ORDER_UNSPEC&&(layout.nb_channels<=2||assumedFormat(layout.nb_channels)==pcmFormat_)));
     if(!layoutMatches||frame->sample_rate<=0){
         log::error("audio-format","Decoded audio channel layout changed; reopen source required");
         stopFlag_=true;return;
