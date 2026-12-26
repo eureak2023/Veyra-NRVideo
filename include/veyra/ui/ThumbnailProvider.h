@@ -21,6 +21,9 @@ public:
     // The key frame at or before seconds (timeline seconds, container start
     // subtracted), or a negative value when the index has nothing for it.
     double atOrBefore(double seconds) const;
+    // The key frame closest to seconds on either side, for a skip that should
+    // land near where it was aimed rather than always before or always after it.
+    double nearest(double seconds) const;
 private:
     mutable std::mutex mutex_;
     QString path_;

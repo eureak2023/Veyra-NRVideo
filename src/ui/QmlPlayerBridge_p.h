@@ -327,6 +327,7 @@ struct QmlPlayerBridge::Impl {
     std::wstring sourceLabel;
     int thumbnailGeneration = 0;
     std::function<double(double)> keyframeLookup;   // seekToKeyframe, set by main.cpp
+    std::function<double(double)> keyframeNearest;   // skip snap, set by main.cpp
     std::chrono::steady_clock::time_point lastScrubSeek{};   // seekToKeyframe's last request
     // seekBy: skips pressed while an earlier one is not on screen yet add up here.
     std::optional<double> queuedSkip;

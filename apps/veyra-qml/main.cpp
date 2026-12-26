@@ -1170,6 +1170,7 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
     QObject::connect(&bridge, &ui::QmlPlayerBridge::thumbnailSourceChanged, &app,
                      [thumbnails](const QString& path) { thumbnails->setSource(path); });
     bridge.setKeyframeLookup([index = thumbnails->keyframes()](double seconds) { return index->atOrBefore(seconds); });
+    bridge.setKeyframeNearest([index = thumbnails->keyframes()](double seconds) { return index->nearest(seconds); });
     engine.addImportPath(QCoreApplication::applicationDirPath() + "/qml");
     engine.rootContext()->setContextProperty(QStringLiteral("veyra"), &bridge);
     bridge.setQmlEngine(&engine);   // Qt.uiLanguage drives the per-language font (Theme.qml)

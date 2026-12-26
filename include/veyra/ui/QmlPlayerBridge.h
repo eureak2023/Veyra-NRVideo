@@ -1744,6 +1744,7 @@ public:
     // main.cpp: where seekToKeyframe looks key frames up (ThumbnailProvider's
     // KeyframeIndex); returns a negative value when it has none.
     void setKeyframeLookup(std::function<double(double)> lookup);
+    void setKeyframeNearest(std::function<double(double)> lookup);
     Q_INVOKABLE void seekBy(double seconds);
     QJsonObject playbackStatus() const;
     // V held down: the engine shows the unprocessed frame until release

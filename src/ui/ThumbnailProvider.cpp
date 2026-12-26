@@ -58,6 +58,25 @@ void KeyframeIndex::set(const QString& path, std::vector<int64_t> microseconds) 
     microseconds_ = std::move(microseconds);
 }
 
+double KeyframeIndex::nearest(double seconds) const {
+    if (!(seconds >= 0)) return -1;
+    const auto target = int64_t(seconds * 1000000.0);
+    std::lock_guard lock(mutex_);
+    if (microseconds_.size() < 2 || target > microseconds_.back()) return -1;
+    auto it = std::upper_bound(microseconds_.begin(), microseconds_.end(), target);
+    if (it == microseconds_.begin()) return -1;
+    const int64_t before = *std::prev(it);
+    // The key frame after the target is the closer one once the target is past
+    // the middle of the pair. Asking only for the one before means a skip is
+    // always short of where it was aimed by up to a whole GOP, and asking from
+    // half a step ahead - which is what this replaced - means it always
+    // overshoots: a 10 s skip measured 16 s on a 4 s GOP.
+    const int64_t pick = it != microseconds_.end() && *it - target < target - before ? *it : before;
+    // One microsecond past the key frame: the engine's backward demux seek still
+    // lands on it, and its picture is not discarded as "before the target".
+    return double(pick + 1) / 1000000.0;
+}
+
 double KeyframeIndex::atOrBefore(double seconds) const {
     if (!(seconds >= 0)) return -1;
     const auto target = int64_t(seconds * 1000000.0);
@@ -274,9 +293,12 @@ void ThumbnailProvider::publishKeyframes(Reader& r) {
 // snap and "jump to key frame" were there and inert for a whole session of plain
 // skipping. Priming it costs one file open on a worker and decodes nothing.
 void ThumbnailProvider::primeKeyframes(const QString& path) {
-    // A stream would pay for a second connection, and carries no index anyway.
-    if (path.isEmpty() || !QFileInfo::exists(path)) return;
+    if (path.isEmpty()) return;
     std::thread([index = keyframes_, path] {
+        // A stream would pay for a second connection and carries no index
+        // anyway. Off the caller's thread: on a network share even this stat
+        // blocks, and the caller is the UI thread.
+        if (!QFileInfo::exists(path)) return;
         const auto started = std::chrono::steady_clock::now();
         Reader reader;
         if (!reader.open(path)) return;
