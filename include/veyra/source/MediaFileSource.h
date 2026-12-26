@@ -216,6 +216,11 @@ private:
     // Container start time in microseconds: PTS values are absolute, so subtracting
     // it makes frame timestamps media-relative (0..duration) like every other source.
     int64_t startTimeUs_ = 0;
+    // Where the last seek was aiming, while the decode is still catching up to it.
+    // INT64_MIN once the target is reached (or when no seek is outstanding): the
+    // frames before it are discarded before the graph, so they are decoded as
+    // cheaply as the codec allows. See setSkipNonReference.
+    int64_t catchUpTargetUs_ = INT64_MIN;
     std::wstring path_;
     bool preferHardwareDecode_ = false;
     bool requireHardwareDecode_ = false; // "强制硬解": never fall back to software

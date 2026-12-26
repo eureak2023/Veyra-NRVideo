@@ -120,7 +120,13 @@ public:
     DecodeReceiveStatus receiveStatus() const { return receiveStatus_; }
 
     void flushBuffers(); // seek boundary (Playbook 13.4)
-    void recoverAtKeyframe(); // compressed input loss: discard until a new key frame
+    void recoverAtKeyframe();
+    // Drop non-reference frames until the next call with false. Used for the decode
+    // between a seek's key frame and its target: those pictures are discarded before
+    // the graph anyway, so decoding the B frames among them buys nothing. The codec
+    // honours this on the hardware path too (hevc and h264 check it before the
+    // hwaccel call), which is where the saving is worth having.
+    void setSkipNonReference(bool skip); // compressed input loss: discard until a new key frame
     // AVERROR of the last failed sendPacket / receiveFrame (0 when none). Damaged
     // network data reports AVERROR_INVALIDDATA; the caller decides whether to skip it.
     int lastError() const { return lastError_; }

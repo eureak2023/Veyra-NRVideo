@@ -960,6 +960,19 @@ void FFmpegVideoDecoder::flushBuffers()
     }
 }
 
+void FFmpegVideoDecoder::setSkipNonReference(bool skip)
+{
+    if (context_ == nullptr) return;
+    // Never fight the key-frame recovery above: while that is waiting for its key
+    // frame the stream is unusable, and relaxing it here would let broken pictures
+    // through. NONREF is only ever set from DEFAULT.
+    if (skip) {
+        if (context_->skip_frame == AVDISCARD_DEFAULT) context_->skip_frame = AVDISCARD_NONREF;
+    } else if (context_->skip_frame == AVDISCARD_NONREF) {
+        context_->skip_frame = AVDISCARD_DEFAULT;
+    }
+}
+
 void FFmpegVideoDecoder::recoverAtKeyframe()
 {
     flushBuffers();

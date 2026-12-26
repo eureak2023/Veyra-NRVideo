@@ -1406,6 +1406,24 @@ readAgain:   // a damaged picture was dropped (corrupt policy WaitKeyframe): fet
     const int tbNum = deinterlacer_.active()?deinterlacer_.timeBaseNum():decoder_.frameTimeBaseNum();
     const int tbDen = deinterlacer_.active()?deinterlacer_.timeBaseDen():decoder_.frameTimeBaseDen();
     out.pts = framePts(frame, tbNum, tbDen, startTimeUs_);
+    // Catching up to a seek: everything more than half a second short of the target
+    // is thrown away before the graph, so ask the codec to skip the non-reference
+    // pictures among them. The half second is margin - the saving is in the long
+    // stretch, and the frames either side of the target must still be exact.
+    if (catchUpTargetUs_ != INT64_MIN) {
+        const int64_t here = out.pts.isUnknown() ? INT64_MIN : rationalToUs(out.pts);
+        if (here == INT64_MIN || here >= catchUpTargetUs_ - 500000) {
+            catchUpTargetUs_ = INT64_MIN;
+            decoder_.setSkipNonReference(false);
+        } else {
+            // VEYRA_SEEK_KEEP_NONREF=1 leaves them in, to measure what the skip buys.
+            static const bool keep = [] {
+                const char* e = std::getenv("VEYRA_SEEK_KEEP_NONREF");
+                return e != nullptr && *e == '1';
+            }();
+            decoder_.setSkipNonReference(!keep);
+        }
+    }
     if (!out.pts.isUnknown() && frame->pts == AV_NOPTS_VALUE && (ptsFallbacks_++ % 300) == 0)
         veyra::log::info("source-file", std::format("frame pts missing; using {} (count={})", frame->best_effort_timestamp != AV_NOPTS_VALUE ? "best_effort_timestamp" : "pkt_dts", ptsFallbacks_));
     if (frame->duration > 0 && tbDen > 0) {
@@ -2010,6 +2028,7 @@ bool MediaFileSource::seek(const pipeline::Rational& targetSeconds)
     noOutputSince_ = {};
     lastPtsUs_ = INT64_MIN;
     resumeAfterUs_ = INT64_MIN;
+    catchUpTargetUs_ = targetUs;
     ++epoch_;
     ++seekCount_;
     veyra::log::info("source-file", std::format("seek targetUs={} epoch={}", targetUs, epoch_));
@@ -2018,6 +2037,7 @@ bool MediaFileSource::seek(const pipeline::Rational& targetSeconds)
 
 void MediaFileSource::close() noexcept
 {
+    catchUpTargetUs_ = INT64_MIN;
     errorMessage_.clear();
     decodeAheadError_.clear();
     decodeAheadSoftwareFallback_ = false;
