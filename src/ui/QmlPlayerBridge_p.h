@@ -328,6 +328,11 @@ struct QmlPlayerBridge::Impl {
     int thumbnailGeneration = 0;
     std::function<double(double)> keyframeLookup;   // seekToKeyframe, set by main.cpp
     std::chrono::steady_clock::time_point lastScrubSeek{};   // seekToKeyframe's last request
+    // seekBy: skips pressed while an earlier one is not on screen yet add up here.
+    std::optional<double> queuedSkip;
+    uint64_t queuedSkipSession = 0;
+    uint64_t pressedSkipSession = 0;   // the file on screen when the key went down
+    std::chrono::steady_clock::time_point lastSkip{};
     // The live source kind and label ("" for a file), for the page headers.
     QString liveKind, liveLabel;
     // A live open waiting for the destination page to settle; the

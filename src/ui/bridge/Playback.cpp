@@ -710,6 +710,7 @@ void QmlPlayerBridge::stopPlayback() {
 void QmlPlayerBridge::seekTo(double seconds) {
     if(!timelineSeekable())return;
     if(!restoreNrLabPreview())return;
+    impl_->queuedSkip.reset();
     suspendGameSub();
     liveTranslation_->setPlayback(impl_->snapshot.sessionId, false, true);
     impl_->engine.seek(seconds);
@@ -736,8 +737,57 @@ double QmlPlayerBridge::seekToKeyframe(double seconds, double previous) {
 void QmlPlayerBridge::setKeyframeLookup(std::function<double(double)> lookup) {
     impl_->keyframeLookup=std::move(lookup);
 }
+// A new seek cancels the one before it. Skips therefore wait for the last one's picture
+// (bounded, for a seek that never presents): a held key used to restart the same seek
+// every 30 ms and stay where it was until it was released.
 void QmlPlayerBridge::seekBy(double seconds) {
-    seekTo(std::max(0.0, impl_->snapshot.position + seconds));
+    if(!timelineSeekable())return;
+    const auto now=std::chrono::steady_clock::now();
+    const auto s=impl_->engine.snapshot();
+    const bool waiting=s.seekRequested!=s.seekPresented;
+    const bool inFlight=waiting&&now-impl_->lastSkip<std::chrono::milliseconds(700);
+    const auto& key=impl_->lastShortcutKey;
+    const bool held=key.autoRepeat&&QDateTime::currentMSecsSinceEpoch()-key.atMs<100;
+    if(!held)impl_->pressedSkipSession=s.sessionId;
+    else if(impl_->pressedSkipSession!=s.sessionId)return;   // held on into the next file
+    if(impl_->queuedSkipSession!=s.sessionId)impl_->queuedSkip.reset();
+    // The key repeats again in a moment. At most about a minute per second, so a held key can still be aimed.
+    if(held&&(inFlight||impl_->queuedSkip||now-impl_->lastSkip<std::chrono::milliseconds(80)))return;
+    const double end=duration()>0?duration():std::numeric_limits<double>::max();
+    const double from=impl_->queuedSkip?*impl_->queuedSkip:waiting?std::min(s.seekTarget,end):s.position;
+    double target=std::max(0.0,from+seconds);
+    if(inFlight){   // every press counts, in one seek
+        const bool polling=impl_->queuedSkip.has_value();
+        impl_->queuedSkip=target;
+        impl_->queuedSkipSession=s.sessionId;
+        if(!polling)QTimer::singleShot(5,this,[this]{runQueuedSkip();});
+        return;
+    }
+    // A held key only has to show where it is: a key frame near the target needs no
+    // frames decoded before it.
+    if(held&&target>0&&impl_->keyframeLookup&&!liveTimeshift().value(QStringLiteral("enabled")).toBool()){
+        const double reach=std::abs(seconds)/2;
+        const double keyframe=impl_->keyframeLookup(target+reach);
+        if(keyframe>=0&&keyframe>target-reach)target=keyframe;
+    }
+    // Holding the key stops short of the end instead of running into the next file.
+    if(held&&seconds>0&&target>end-2)return;
+    impl_->lastSkip=now;
+    seekTo(target);
+}
+void QmlPlayerBridge::runQueuedSkip() {
+    if(!impl_->queuedSkip)return;
+    const auto s=impl_->engine.snapshot();
+    if(s.sessionId!=impl_->queuedSkipSession){impl_->queuedSkip.reset();return;}
+    const auto now=std::chrono::steady_clock::now();
+    if(s.seekRequested!=s.seekPresented&&now-impl_->lastSkip<std::chrono::milliseconds(700)){
+        QTimer::singleShot(5,this,[this]{runQueuedSkip();});
+        return;
+    }
+    impl_->lastSkip=now;
+    const double target=*impl_->queuedSkip;
+    impl_->queuedSkip.reset();
+    seekTo(target);
 }
 void QmlPlayerBridge::openUrl(const QUrl& url) {
     if(!url.isLocalFile()){openNetworkAddress(url.toString(QUrl::FullyEncoded));return;}

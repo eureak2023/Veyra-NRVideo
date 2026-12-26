@@ -1996,6 +1996,7 @@ private:
     QString deletablePlayingFile() const;
     void deleteFiles(const QStringList& files, bool permanent);
     bool playInsteadOf(const QStringList& files);
+    void runQueuedSkip();
     void filesDeleted(const QStringList& files, const QStringList& done, const QStringList& failed, bool permanent, bool inUse);
     bool importM3uFileInternal(const QString& path, bool autoPlayFirst, bool startupFullscreen);
     bool importM3uUrlInternal(const QString& address, bool autoPlayFirst, bool fallbackDirectStream, bool startupFullscreen);
