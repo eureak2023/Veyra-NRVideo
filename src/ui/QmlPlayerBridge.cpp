@@ -206,6 +206,18 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
     applyPreference(QStringLiteral("prewarmEnhancement"));
     applyPreference(QStringLiteral("prewarmNgxCore"));
     impl_->engine.setRawFileStartEnabled(true);
+    // Mosaic restoration always starts off, whatever the last session left behind.
+    // Turning it on launches a multi-gigabyte GPU process and lets playback hold
+    // itself to buffer, so it is not a state to inherit from a session days ago -
+    // and on a machine whose restoration runtime has since moved, an inherited "on"
+    // would only produce an error on every open. The switch is one keystroke away
+    // (Ctrl+Alt+L), and the stored value is cleared rather than ignored so the
+    // Settings row agrees with what the engine is actually doing.
+    if (impl_->prefBool("mosaicRestore", false)) {
+        impl_->prefs[QStringLiteral("mosaicRestore")] = false;
+        if (!impl_->savePrefs()) veyra::log::warn("ui-prefs", "mosaic restoration not reset to off");
+    }
+    applyPreference(QStringLiteral("mosaicRestore"));
     impl_->engine.setFullscreenMemoryProtection(impl_->prefBool("fullscreenMemoryProtection",false));
     impl_->engine.setDisplayProcessing(impl_->prefBool("processAtDisplaySize",false));
     impl_->engine.setVirtualCameraIncludeOverlays(impl_->prefBool("virtualCameraSubtitles",true));
@@ -530,6 +542,11 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
         if(wasXeSSSrRestricted!=(impl_->snapshot.running&&(impl_->snapshot.image||impl_->snapshot.capture)))
             emit effectCapabilitiesChanged();
         if(wasSession!=impl_->snapshot.sessionId||oldSourceAspect!=sourceAspect())emit compareChanged();
+        // Mosaic restoration reports its own progress - models loading, restoring
+        // ahead, applied, fell back - and the Settings row follows it.
+        if(prevSnap.mosaicRestoreState!=impl_->snapshot.mosaicRestoreState||
+           prevSnap.mosaicRestoreModel!=impl_->snapshot.mosaicRestoreModel||
+           prevSnap.mosaicRestoreNotice!=impl_->snapshot.mosaicRestoreNotice)emit mosaicRestoreChanged();
         // Live recording state: skip QVariantMap allocations on idle/unchanged ticks.
         {
             pollVirtualCamera();

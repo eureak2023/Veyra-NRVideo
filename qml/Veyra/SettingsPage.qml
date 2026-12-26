@@ -514,6 +514,25 @@ VPage {
                                 onMoved: veyra.setPreference("hdrSdrBrightness", Math.round(value))
                             }
                         }
+                        // 马赛克修复（source/MosaicRestore.h）：由独立的 GPU 边车进程完成，
+                        // 来不及时显示原画面，不暂停、不报错。
+                        VRow {
+                            label: qsTr("马赛克修复")
+                            hint: veyra.mosaicRestoreAvailable
+                                  ? (veyra.mosaicRestoreDetail || qsTr("对本地 8 位 SDR 视频实时去除马赛克，立即生效；来不及时显示原画面。每次启动默认关闭"))
+                                  : qsTr("未找到修复运行组件，请先在下方选择目录")
+                            VSwitch {
+                                objectName: "set-mosaic-restore"
+                                enabled: veyra.mosaicRestoreAvailable
+                                checked: veyra.preferences.mosaicRestore === true
+                                onToggled: checked => veyra.setPreference("mosaicRestore", checked)
+                            }
+                        }
+                        VRow {
+                            label: qsTr("修复组件目录")
+                            hint: veyra.preferences.mosaicRestoreBundle || qsTr("自动查找；组件不随 Veyra 发布，需自行准备")
+                            VButton { objectName: "set-mosaic-dir"; text: qsTr("更改…"); onClicked: veyra.chooseMosaicRestoreBundle() }
+                        }
                         VRow {
                             label: qsTr("自动去隔行")
                             hint: veyra.deinterlaceAvailable ? qsTr("只处理标记为隔行的视频，优先使用 GPU；软解使用兼容算法。下次打开视频生效。") : qsTr("当前软件包未包含去隔行组件")
@@ -1781,6 +1800,7 @@ VPage {
                                 { id: "fgToggle", a: qsTr("补帧开关") },
                                 { id: "srToggle", a: qsTr("超分开关") },
                                 { id: "nrToggle", a: qsTr("NR 开关") },
+                                { id: "mosaicToggle", a: qsTr("马赛克修复开关"), note: qsTr("需先在「设置 → 播放与解码」准备修复组件") },
                                 { id: "compareToggle", a: qsTr("画面对比开关") },
                                 { id: "screenshot", a: qsTr("截图") },
                                 { id: "record", a: qsTr("开始 / 停止录制") },

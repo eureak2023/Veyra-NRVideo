@@ -51,6 +51,13 @@ public:
     void setDecodeAheadAllowed(bool allowed) noexcept { decodeAheadAllowed_ = allowed; }
 
     uint64_t framesRead() const { return framesRead_; }
+    // Positive container start time in microseconds, 0 when there is none. Every
+    // timestamp this class reports has it subtracted (framePts), so anything that
+    // talks to a second decoder of the same file - the mosaic restoration sidecar -
+    // has to add it back to land on the stamps the container actually carries.
+    // Clamped exactly as framePts clamps it: a NEGATIVE container start is not
+    // subtracted there, so adding it back would shift every lookup the wrong way.
+    int64_t containerStartUs() const { return startTimeUs_ > 0 ? startTimeUs_ : 0; }
     uint64_t seekCount() const { return seekCount_; }
     uint64_t epoch() const { return epoch_; }
     const std::wstring& errorMessage() const { return errorMessage_; }

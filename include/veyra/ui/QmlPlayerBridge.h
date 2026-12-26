@@ -75,6 +75,13 @@ class QmlPlayerBridge : public QObject {
     Q_PROPERTY(QString smartSrStatus READ smartSrStatus NOTIFY mediaStateChanged)
     // The running graph detects render extents: list-mode anti-aliasing is behind SR.
     Q_PROPERTY(bool smartSrRunning READ smartSrRunning NOTIFY mediaStateChanged)
+    // Mosaic restoration (source/MosaicRestore.h). "state" is what the running session
+    // reports - off / unavailable / starting / loading / waiting / active / failed -
+    // not the setting, so the UI can say that it is on but has not kicked in yet.
+    Q_PROPERTY(QString mosaicRestoreState READ mosaicRestoreState NOTIFY mosaicRestoreChanged)
+    Q_PROPERTY(QString mosaicRestoreDetail READ mosaicRestoreDetail NOTIFY mosaicRestoreChanged)
+    // False when no sidecar bundle can be found at all: the setting is greyed out.
+    Q_PROPERTY(bool mosaicRestoreAvailable READ mosaicRestoreAvailable NOTIFY mosaicRestoreChanged)
     Q_PROPERTY(bool fullscreenMemorySafe READ fullscreenMemorySafe NOTIFY mediaStateChanged)
     Q_PROPERTY(double queuedFrames READ queuedFrames NOTIFY telemetryChanged)
     Q_PROPERTY(bool queuedFramesKnown READ queuedFramesKnown NOTIFY telemetryChanged)
@@ -827,6 +834,9 @@ public:
     QString srStageNote() const;
     bool srUnscaled4kNotice() const;
     QString smartSrStatus() const;
+    QString mosaicRestoreState() const;
+    QString mosaicRestoreDetail() const;
+    bool mosaicRestoreAvailable() const;
     bool smartSrRunning() const;
     double queuedFrames() const;
     bool queuedFramesKnown() const;
@@ -1095,6 +1105,10 @@ public:
     QString dataDirectory() const;
     QString logFile() const;
     Q_INVOKABLE void chooseScreenshotDirectory();
+    // Where the mosaic restoration sidecar bundle lives. It is a separate GPU runtime
+    // with its own model weights and is never shipped with Veyra, so the viewer points
+    // at their own copy; empty falls back to the built-in search.
+    Q_INVOKABLE void chooseMosaicRestoreBundle();
     QVariantMap shortcuts() const;
     Q_INVOKABLE bool setShortcut(const QString& action, const QString& sequence);
     Q_INVOKABLE void resetShortcuts();
@@ -1838,6 +1852,7 @@ public:
     Q_INVOKABLE bool toggleFgHotkey();
     Q_INVOKABLE bool toggleSrHotkey();
     Q_INVOKABLE bool toggleNrHotkey();           // every NR layer, like the NR master switch
+    Q_INVOKABLE bool toggleMosaicHotkey();       // mosaic restoration (source/MosaicRestore.h)
     Q_INVOKABLE bool toggleCompare();            // off <-> the last compare view (only original by default)
     bool textInputFocused() const;
     Q_INVOKABLE bool selectExportPreset(int index);
@@ -1902,6 +1917,7 @@ signals:
     void colourLibraryChanged();
     // Emitted only when structural/media state changes (never 60 Hz frame ticks).
     void mediaStateChanged();
+    void mosaicRestoreChanged();
     void inputSignalChanged();
     // Emitted at ~4 Hz (or on seek/pause) for timeline position/progress/speed.
     void playbackTickChanged();

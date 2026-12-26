@@ -156,6 +156,24 @@ bool QmlPlayerBridge::toggleNrHotkey() {
     return true;
 }
 
+bool QmlPlayerBridge::toggleMosaicHotkey() {
+    // Say why rather than do nothing: the restoration runtime is not shipped with
+    // Veyra, so the most likely reason this key appears dead is that it is absent.
+    if (!impl_->engine.mosaicRestoreAvailable()) {
+        emit notice(tr("未找到马赛克修复运行组件"), true);
+        return false;
+    }
+    const bool was = impl_->prefBool("mosaicRestore", false);
+    // Through the preference, so the Settings switch and this key cannot disagree
+    // and the choice is remembered; it reaches the running session on its next frame.
+    if (!setPreference(QStringLiteral("mosaicRestore"), !was)) return false;
+    const bool now = impl_->prefBool("mosaicRestore", false);
+    if (now == was) return false;
+    veyra::log::info("ui-hotkey", std::format("mosaic restore {}", now ? "on" : "off"));
+    emit notice(tr("马赛克修复") + QStringLiteral(" · ") + onOff(now), false);
+    return true;
+}
+
 bool QmlPlayerBridge::toggleCompare() {
     const int target = impl_->compareMode == 0 ? impl_->lastCompareMode : 0;
     // Shown first on purpose: when frame generation is live, setCompareMode's

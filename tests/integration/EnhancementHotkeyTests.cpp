@@ -34,8 +34,8 @@ void check(bool ok, const char* label) {
     if (!ok) ++failures;
 }
 void skip(const char* label) { ++skips; std::printf("SKIP %s\n", label); }
-const QStringList kIds{"presetNext", "presetPrev", "fgMultiplierCycle", "fgToggle", "srToggle", "nrToggle", "compareToggle"};
-const QStringList kKeys{"Ctrl+Alt+PgDown", "Ctrl+Alt+PgUp", "Ctrl+Alt+G", "Ctrl+Alt+F", "Ctrl+Alt+S", "Ctrl+Alt+N", "Ctrl+Alt+C"};
+const QStringList kIds{"presetNext", "presetPrev", "fgMultiplierCycle", "fgToggle", "srToggle", "nrToggle", "compareToggle", "mosaicToggle"};
+const QStringList kKeys{"Ctrl+Alt+PgDown", "Ctrl+Alt+PgUp", "Ctrl+Alt+G", "Ctrl+Alt+F", "Ctrl+Alt+S", "Ctrl+Alt+N", "Ctrl+Alt+C", "Ctrl+Alt+L"};
 bool writeFile(const QString& path, const QByteArray& bytes) {
     QFile f(path);
     return f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(bytes) == bytes.size();
@@ -138,7 +138,7 @@ struct EnhancementHotkeyBridgeTest {
 
     static void defaults(QmlPlayerBridge& bridge) {
         const auto keys = bridge.shortcuts();
-        check(keys.size() == 36, "36 rebindable actions (28 upstream + delete file + 7 enhancement)");
+        check(keys.size() == 37, "37 rebindable actions (28 upstream + delete file + 7 enhancement + mosaic restoration)");
         check(keys.value("deleteFile").toString() == "Del" && keys.value("prevTrack").toString() == "PgUp" &&
               keys.value("nextTrack").toString() == "PgDown", "delete, previous and next file keys");
         bool all = true;
@@ -558,6 +558,21 @@ int shell(QmlPlayerBridge& bridge) {
     check(run("srToggle") && !bridge.srEnabled(), "srToggle dispatches to the SR switch");
     T::arm(bridge, veyra::engine::EffectType::NrEnhance);
     check(run("nrToggle") && !bridge.nrAnyEnabled(), "nrToggle dispatches to the NR master switch");
+    // mosaicToggle reaches the restoration switch. Which branch it takes depends on
+    // whether the restoration runtime exists on this machine - it is not shipped with
+    // Veyra - so assert the effect of each branch rather than assuming one of them.
+    {
+        const bool available = bridge.mosaicRestoreAvailable();
+        const bool before = bridge.preferences().value("mosaicRestore").toBool();
+        const bool dispatched = run("mosaicToggle");
+        const bool after = bridge.preferences().value("mosaicRestore").toBool();
+        check(dispatched && (available
+                  ? after != before
+                  : after == before && lastNotice(notices) == QmlPlayerBridge::tr("未找到马赛克修复运行组件")),
+              available ? "mosaicToggle flips the restoration switch"
+                        : "mosaicToggle explains that the restoration runtime is missing");
+        if (available) (void)run("mosaicToggle");   // leave the preference as it was
+    }
     T::fgNode(bridge);
     T::arm(bridge, veyra::engine::EffectType::FrameGeneration);
     check(run("fgToggle") && !bridge.fgEnabled(), "fgToggle dispatches to the FG switch");

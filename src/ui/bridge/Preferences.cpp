@@ -462,7 +462,9 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
                                    "sourcePresetMemory", "playlistPinned", "fgBorderGuard", "fgAntiFlicker", "amdFlowPyramid", "amdFlowObject",
                                    "vfgPerfOptimized", "fsr4Win10Unlock", "autoWindowsHdr", "proMetersCollapsed",
                                    // Node canvas: left-drag pan for a keyboard or trackpad with no middle button.
-                                   "nodeHandPan", "nrStudioPinned", "recordPsychoAq"};
+                                   "nodeHandPan", "nrStudioPinned", "recordPsychoAq",
+                                   // 设置 → 播放 → 马赛克修复 (source/MosaicRestore.h); local video files only.
+                                   "mosaicRestore"};
     QVariant stored;
     if (ranges.contains(key)) {
         bool ok = false; const int n = value.toInt(&ok);
@@ -489,6 +491,13 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
         const QString mode = value.toString();
         if (mode != QLatin1String("sdr") && mode != QLatin1String("both") && mode != QLatin1String("hdr")) return false;
         stored = mode;
+    } else if (key == QLatin1String("mosaicRestoreBundle")) {
+        // Directory holding the restoration sidecar bundle. It is a multi-gigabyte GPU
+        // runtime with its own weights and is never shipped here, so the viewer points
+        // at their own copy; empty falls back to the built-in search.
+        const QString dir = value.toString();
+        if (!dir.isEmpty() && !QFileInfo(dir).isDir()) { emit notice(tr("马赛克修复组件目录不存在：%1").arg(dir), true); return false; }
+        stored = dir;
     } else if (key == QLatin1String("recordDir")) {
         const QString dir = value.toString();
         if (!dir.isEmpty() && !QFileInfo(dir).isDir()) { emit notice(tr("录制目录不存在：%1").arg(dir), true); return false; }
@@ -671,6 +680,12 @@ void QmlPlayerBridge::applyPreference(const QString& key) {
                 impl_->engine.captureOverlays().gameSubHud.publish({});
         }
         drawSubtitleOverlay();
+        return;
+    }
+    if(key==QLatin1String("mosaicRestore")||key==QLatin1String("mosaicRestoreBundle")){
+        impl_->engine.setMosaicRestoreBundle(impl_->prefString("mosaicRestoreBundle").toStdWString());
+        impl_->engine.setMosaicRestore(impl_->prefBool("mosaicRestore",false));
+        emit mosaicRestoreChanged();
         return;
     }
     if(key==QLatin1String("captureAudioMonitor"))
@@ -885,7 +900,10 @@ const QVariantMap& shortcutDefaults() {
         // Enhancement hotkeys. Ctrl+Alt keeps them off playback keys.
         {"presetNext", "Ctrl+Alt+PgDown"}, {"presetPrev", "Ctrl+Alt+PgUp"},
         {"fgMultiplierCycle", "Ctrl+Alt+G"}, {"fgToggle", "Ctrl+Alt+F"},
-        {"srToggle", "Ctrl+Alt+S"}, {"nrToggle", "Ctrl+Alt+N"}, {"compareToggle", "Ctrl+Alt+C"}
+        {"srToggle", "Ctrl+Alt+S"}, {"nrToggle", "Ctrl+Alt+N"}, {"compareToggle", "Ctrl+Alt+C"},
+        // Mosaic restoration (source/MosaicRestore.h). Ctrl+Alt+M is the diagnostics
+        // mark and reserved; L keeps the letter ffplay-fsr1 uses for the same feature.
+        {"mosaicToggle", "Ctrl+Alt+L"}
     };
     return d;
 }
@@ -1120,6 +1138,11 @@ QString QmlPlayerBridge::logFile() const { return qApp ? qApp->property("veyraLo
 void QmlPlayerBridge::chooseScreenshotDirectory() {
     const QString dir = QFileDialog::getExistingDirectory(nullptr, tr("选择截图目录"), screenshotDirectory());
     if (!dir.isEmpty()) setPreference(QStringLiteral("screenshotDir"), dir);
+}
+void QmlPlayerBridge::chooseMosaicRestoreBundle() {
+    const QString dir = QFileDialog::getExistingDirectory(nullptr, tr("选择马赛克修复组件目录"),
+        impl_->prefString("mosaicRestoreBundle"));
+    if (!dir.isEmpty()) setPreference(QStringLiteral("mosaicRestoreBundle"), dir);
 }
 void QmlPlayerBridge::openScreenshotDirectory() {
     const QString dir = screenshotDirectory();

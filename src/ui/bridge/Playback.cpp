@@ -8,6 +8,7 @@
 #include "veyra/media/M3uPlaylist.h"
 #include "veyra/pipeline/NrReuse.h"
 #include "veyra/ui/NetworkHistory.h"
+#include "veyra/source/MosaicRestore.h"
 
 namespace veyra::ui {
 // --- playback ---------------------------------------------------------------
@@ -19,6 +20,47 @@ QString QmlPlayerBridge::statusText() const {
     }
     return uiText(snapshot.status);
 }
+// --- mosaic restoration (source/MosaicRestore.h) ----------------------------
+// The state is what the session observed, never what the setting says: "active"
+// means restored pictures really reached the graph. The engine degrades silently to
+// the original picture, so without this the viewer could not tell a restoration that
+// is running from one that quietly never started.
+QString QmlPlayerBridge::mosaicRestoreState() const {
+    using S = source::MosaicRestoreState;
+    switch (S(impl_->snapshot.mosaicRestoreState)) {
+    case S::Unavailable: return QStringLiteral("unavailable");
+    case S::Starting: return QStringLiteral("starting");
+    case S::Loading: return QStringLiteral("loading");
+    case S::Waiting: return QStringLiteral("waiting");
+    case S::Active: return QStringLiteral("active");
+    case S::Failed: return QStringLiteral("failed");
+    default: return QStringLiteral("off");
+    }
+}
+QString QmlPlayerBridge::mosaicRestoreDetail() const {
+    using S = source::MosaicRestoreState;
+    const auto& snapshot = impl_->snapshot;
+    const auto model = QString::fromStdString(snapshot.mosaicRestoreModel);
+    switch (S(snapshot.mosaicRestoreState)) {
+    case S::Unavailable:
+        return snapshot.mosaicRestoreNotice.empty()
+            ? tr("未找到马赛克修复运行组件")
+            : uiText(snapshot.mosaicRestoreNotice);
+    case S::Starting: return tr("正在启动修复组件…");
+    case S::Loading:
+        return model.isEmpty() ? tr("正在加载模型（首次较慢）…")
+                               : tr("正在加载模型 %1（首次较慢）…").arg(model);
+    case S::Waiting: return tr("正在预先修复，暂显示原画面");
+    case S::Buffering: return tr("正在等修复跟上，播放暂停一下");
+    case S::Active:
+        return snapshot.mosaicRestoreMissed == 0
+            ? tr("修复画面已生效（%1）").arg(model.isEmpty() ? tr("已连接") : model)
+            : tr("修复画面已生效，%1 帧回退到原画面").arg(snapshot.mosaicRestoreMissed);
+    case S::Failed: return tr("修复组件已停止，已恢复原画面");
+    default: return {};
+    }
+}
+bool QmlPlayerBridge::mosaicRestoreAvailable() const { return impl_->engine.mosaicRestoreAvailable(); }
 bool QmlPlayerBridge::running() const { return impl_->snapshot.running; }
 bool QmlPlayerBridge::paused() const { return impl_->snapshot.transport == engine::TransportState::Paused; }
 bool QmlPlayerBridge::failed() const { return impl_->snapshot.failed; }

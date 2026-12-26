@@ -1477,7 +1477,7 @@ Window {
     // stream, so only a chord the capture forwards (F7-F10) reaches the handler
     // above. Typing in a text field of any Veyra window keeps its keys
     // (AltGr letters such as ś/ń/ć are Ctrl+Alt chords).
-    readonly property var enhanceHotkeyIds: ["presetNext", "presetPrev", "fgMultiplierCycle", "fgToggle", "srToggle", "nrToggle", "compareToggle"]
+    readonly property var enhanceHotkeyIds: ["presetNext", "presetPrev", "fgMultiplierCycle", "fgToggle", "srToggle", "nrToggle", "compareToggle", "mosaicToggle"]
     readonly property bool enhanceHotkeysAllowed: root.playbackShortcutInputAllowed && !root.fullLocked
         && !root.keyInText && !veyra.textInputFocused && !root.ps5InputLocked && !veyra.moonlightCaptured
     function runEnhanceHotkey(id) {
@@ -1489,6 +1489,7 @@ Window {
         case "srToggle": veyra.toggleSrHotkey(); break
         case "nrToggle": veyra.toggleNrHotkey(); break
         case "compareToggle": veyra.toggleCompare(); break
+        case "mosaicToggle": veyra.toggleMosaicHotkey(); break
         }
     }
     function toggleNpcMode() {
@@ -1694,6 +1695,7 @@ Window {
     Shortcut { objectName: "hotkey-srToggle"; sequence: veyra.shortcuts.srToggle || ""; autoRepeat: false; enabled: root.enhanceHotkeysAllowed; onActivated: root.runEnhanceHotkey("srToggle") }
     Shortcut { objectName: "hotkey-nrToggle"; sequence: veyra.shortcuts.nrToggle || ""; autoRepeat: false; enabled: root.enhanceHotkeysAllowed; onActivated: root.runEnhanceHotkey("nrToggle") }
     Shortcut { objectName: "hotkey-compareToggle"; sequence: veyra.shortcuts.compareToggle || ""; autoRepeat: false; enabled: root.enhanceHotkeysAllowed; onActivated: root.runEnhanceHotkey("compareToggle") }
+    Shortcut { objectName: "hotkey-mosaicToggle"; sequence: veyra.shortcuts.mosaicToggle || ""; autoRepeat: false; enabled: root.enhanceHotkeysAllowed; onActivated: root.runEnhanceHotkey("mosaicToggle") }
 
     // Toasts: a refused edit, a finished export, a failed open.
     UpdateBanner {

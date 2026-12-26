@@ -42,6 +42,7 @@
 #include "veyra/engine/AdaptiveFgMultiplier.h"
 #include "veyra/engine/FramePacingRepair.h"
 #include "veyra/source/MediaFileSource.h"
+#include "veyra/source/MosaicRestore.h"
 #include "veyra/source/CaptureCardSource.h"
 #include "veyra/source/DeckLinkCapture.h"
 #include "veyra/source/ScreenCaptureSource.h"
@@ -215,6 +216,9 @@ void logFrameFlow(const diagnostics::FrameFlowMetrics& m,const char* state){
 }
 EngineController::EngineController()
     : hdmiBitstream_(std::make_shared<sink::HdmiBitstreamOutput>(sink::setBitstreamRenderEndpoint)) {
+    // Owns no process until a session asks for one, so this costs nothing; it exists
+    // from the start because the UI thread and the playback thread both reach for it.
+    mosaicSidecar_=std::make_unique<source::MosaicRestoreSidecar>();
     virtualCamera_->setOverlays(&captureOverlays_);
     recorder_->setOverlays(&captureOverlays_);
     replay_->setOverlays(&captureOverlays_);
@@ -319,6 +323,18 @@ void EngineController::setEnhancementPrewarmEnabled(bool enabled){
     wake_.notify_one();
 }
 void EngineController::setRawFileStartEnabled(bool enabled){rawFileStart_=enabled;}
+// Mosaic restoration. Only a flag and a path: the sidecar is started by the session
+// that first needs it and then stays up, so turning the setting on mid-playback costs
+// nothing here and the running session picks it up on its next frame.
+void EngineController::setMosaicRestore(bool enabled){mosaicRestore_=enabled;}
+void EngineController::setMosaicRestoreBundle(std::wstring directory){
+    {std::lock_guard lock(mutex_);mosaicBundle_=std::move(directory);}
+    if(mosaicSidecar_)mosaicSidecar_->setBundleDirectory(mosaicBundle_);
+}
+bool EngineController::mosaicRestoreAvailable()const{
+    std::wstring directory;{std::lock_guard lock(mutex_);directory=mosaicBundle_;}
+    return !source::MosaicRestoreSidecar::locate(directory).empty();
+}
 void EngineController::setNgxCorePrewarmEnabled(bool enabled){
     if(corePrewarmEnabled_.exchange(enabled)==enabled||enabled)return;
     {
@@ -1132,8 +1148,25 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
 #ifdef VEYRA_ENABLE_XBOX
     if(xb)activeSource=xb.get();
 #endif
+    // Mosaic restoration (source/MosaicRestore.h) wraps the FILE source and nothing
+    // else: a capture card or a stream has no second decode to run against, and an
+    // export job owns its own MediaFileSource, which this must not reach - an export
+    // has to produce every frame and cannot take "show the original on underrun".
+    // The decorator is per session; the sidecar behind it is not, so stepping through
+    // a folder costs an OPEN rather than another model load.
+    std::optional<source::MosaicRestoreSource> mosaicRestore;
+    if(activeSource==&source){
+        // mosaicSidecar_ is created in the constructor, not here: the UI thread reads
+        // the pointer (setMosaicRestoreBundle) while this one runs.
+        {std::lock_guard lock(mutex_);mosaicSidecar_->setBundleDirectory(mosaicBundle_);}
+        mosaicRestore.emplace(source,mosaicSidecar_.get(),mosaicRestore_);
+        activeSource=&*mosaicRestore;
+    }
     if(options.captureReplayForTest)veyra::log::info("capture-test","file replay exercises live scheduler; no physical capture device or latency measurement");
     bool audioStarted=false;bool failed=false;
+    // Mosaic restoration's buffer gate; declared out here so teardown can release
+    // the audio endpoint it may be holding (see syncMosaicHold below).
+    bool mosaicHoldPushed=false,mosaicClockFrozen=false;double mosaicFrozenMs=0;
     try {
         do {
             Status st=Status::Ok;gfx::DeviceContextDesc dd;dd.commandSlotCount=16;
@@ -1283,6 +1316,10 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
                 }
                 if(stop_)break;
                 if(!isMoonlight&&!isXbox&&!sourceOpened){status(isScreen?screenSource.status():physicalCapture&&!captureSource.errorMessage().empty()?captureSource.errorMessage():!isCapture&&!source.errorMessage().empty()?source.errorMessage():L"无法打开视频，请查看诊断",true);break;}
+                // The engine timeline subtracts a positive container start time while the
+                // restoration sidecar reports the stamps the container carries, so the two
+                // differ by exactly that on a recording that has one.
+                if(mosaicRestore)mosaicRestore->setContainerStart(double(source.containerStartUs())/1000000.0);
 #ifdef VEYRA_ENABLE_REMOTEPLAY
                 }
 #endif
@@ -3192,6 +3229,49 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
                 source.setPlaybackPositionMs(nowMs());
                 if(Clock::now()>=nextNetworkPublish){nextNetworkPublish=Clock::now()+std::chrono::milliseconds(100);publishNetwork();}
             };
+            // Mosaic restoration asking playback to wait while it rebuilds its cushion
+            // (source/MosaicRestore.h). The same hold a network source that ran dry
+            // already uses: the audio endpoint stops, so the media clock - which is the
+            // audio device clock - stands still and the picture waits with it. Without
+            // an endpoint the wall-clock anchor is frozen instead, exactly as
+            // networkTick does it. Nothing here writes paused_: this is not a transport
+            // state the viewer chose, and the Play button must not flip.
+            auto syncMosaicHold=[&]{
+                const bool hold=mosaicRestore&&mosaicRestore->holding();
+                if(hold!=mosaicHoldPushed){
+                    // No debounce, unlike the network gate: that one smooths a phase that
+                    // flaps several times a second, while this one is already hysteretic
+                    // and a late hold would let the sound run past the frozen picture.
+                    if(audioStarted)audioPipe.setNetworkHold(hold);
+                    mosaicHoldPushed=hold;
+                    if(!hold){
+                        // Coming back from a stretch with no presents, the pacing history
+                        // describes a world that no longer exists - the same reason
+                        // pause-resume resets it.
+                        if(frameFlow)frameFlow->resetPace();
+                        if(presenter)presenter->resetScanoutPace();
+                    }
+                }
+                // Published here rather than with the rest of the frame statistics: a
+                // held turn processes no frame, so a state written there would freeze
+                // at whatever it was before the hold - and "buffering" is exactly the
+                // state the viewer needs to see while the picture stands still.
+                if(mosaicRestore){
+                    const auto mosaic=mosaicRestore->status();
+                    std::lock_guard lock(mutex_);
+                    snapshot_.mosaicRestoreState=uint8_t(mosaic.state);
+                    snapshot_.mosaicRestoreModel=mosaic.model;
+                    snapshot_.mosaicRestoreNotice=mosaic.notice;
+                    snapshot_.mosaicRestoreFrames=mosaic.restored;snapshot_.mosaicRestoreMissed=mosaic.missed;
+                }
+                if(hold){
+                    if(!audioStarted){
+                        if(!mosaicClockFrozen){mosaicClockFrozen=true;mosaicFrozenMs=nowMs();}
+                        anchor=Clock::now();anchorMs=mosaicFrozenMs;
+                    }
+                    watchdog_->beat();
+                }else mosaicClockFrozen=false;
+            };
             uint64_t hdrDisplayCheck=0;
             CaptureReconnectBudget captureRetries;
             std::optional<Clock::time_point> captureRetryAt;
@@ -4283,6 +4363,9 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
                 if(cachedFrame&&((initialRemoteFramePending||initialFileFramePending)||(transaction&&(!isCapture||paused_)))){frame=cachedFrame;pkt=cachedPacket;initialRemoteFramePending=false;initialFileFramePending=false;}
                 else if(!isImage){
                     auto rs=readSource(pkt,&frame);
+                    // The restoration gate decided inside that read; apply it now, before
+                    // the Waiting branch below sends the turn back round.
+                    syncMosaicHold();
                     // Keep the accepted transaction and rollback state alive until
                     // the next real capture sample arrives. Never bind old PTS to now.
                     while(transaction&&isCapture&&rs==source::SourceReadStatus::Waiting&&!stop_){
@@ -7200,6 +7283,8 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
     graph->shutdown();recentGraphCache.evict("session-close");
     veyra::log::info("engine","teardown: closing sources");
     if(captureDriver)captureDriver->close();
+    // Never leave the audio endpoint held by a restoration gate that is gone.
+    if(mosaicHoldPushed&&audioStarted)audioPipe.setNetworkHold(false);
     screenSource.close();source.close();av_frame_free(&cachedFrame);av_frame_free(&imageFrame);
     veyra::log::info("engine",captureDriver?"teardown: capture detached; driver cleanup requested":"teardown: sources closed");
     capturePreparation.finish(capturePreviewWindow);

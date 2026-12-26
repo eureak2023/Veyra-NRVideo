@@ -1031,6 +1031,7 @@ if(VEYRA_FFMPEG_ROOT AND EXISTS "${VEYRA_FFMPEG_ROOT}/include/libavformat/avform
   add_library(veyra_sources STATIC
     src/source/NativeCaptureSink.cpp
     src/source/MediaFileSource.cpp
+    src/source/MosaicRestore.cpp
     src/source/CaptureCardSource.cpp
     src/source/DeckLinkCapture.cpp
     src/source/DeckLinkDriver.cpp
@@ -1544,6 +1545,16 @@ include_directories(${FFMPEG_INCLUDE_DIRS})
   target_compile_features(veyra_raw_file_start_tests PRIVATE cxx_std_20)
   target_compile_options(veyra_raw_file_start_tests PRIVATE /utf-8)
   target_link_libraries(veyra_raw_file_start_tests PRIVATE veyra_engine)
+  # Mosaic restoration through a real session: the engine's own seek path, the live
+  # toggle and sharing the GPU with NR. Needs the sidecar bundle and an NVIDIA GPU;
+  # it skips when the bundle is absent, so a source build can still run it.
+  add_executable(veyra_mosaic_restore_session_tests tests/integration/MosaicRestoreSessionTests.cpp)
+  target_compile_features(veyra_mosaic_restore_session_tests PRIVATE cxx_std_20)
+  target_compile_options(veyra_mosaic_restore_session_tests PRIVATE /utf-8)
+  target_link_libraries(veyra_mosaic_restore_session_tests PRIVATE veyra_engine)
+  # PlayerSnapshot is a large structure and this test holds several at once; the
+  # default 1 MB stack overflows before the first case runs.
+  target_link_options(veyra_mosaic_restore_session_tests PRIVATE /STACK:33554432)
   add_executable(veyra_scheduling_chain_tests tests/integration/SchedulingChainTests.cpp)
   add_executable(veyra_capture_latency_tests tests/integration/CaptureLatencyComparisonTests.cpp)
   target_compile_features(veyra_capture_latency_tests PRIVATE cxx_std_20)
@@ -2239,6 +2250,19 @@ target_link_options(veyra_hdr_tuning_tests PRIVATE /STACK:33554432)
   target_compile_features(veyra_ffx_version_select_tests PRIVATE cxx_std_20)
   target_include_directories(veyra_ffx_version_select_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
   add_test(NAME veyra_ffx_version_select_tests COMMAND veyra_ffx_version_select_tests)
+
+  # Mosaic restoration: the sidecar wire format (a contract with a Python program that
+  # ffplay-fsr1 also reads) and the out-of-order frame matcher. No GPU, no sidecar.
+  add_executable(veyra_mosaic_restore_tests tests/unit/MosaicRestoreTests.cpp)
+  target_compile_features(veyra_mosaic_restore_tests PRIVATE cxx_std_20)
+  # Same as veyra_sources: FFmpeg's own headers warn (C4244 in libavutil/common.h),
+  # and they arrive here through the source contract headers.
+  target_compile_options(veyra_mosaic_restore_tests PRIVATE /WX- /utf-8)
+  target_compile_definitions(veyra_mosaic_restore_tests PRIVATE
+    UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+  target_include_directories(veyra_mosaic_restore_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(veyra_mosaic_restore_tests PRIVATE veyra_sources)
+  add_test(NAME veyra_mosaic_restore_tests COMMAND veyra_mosaic_restore_tests)
 
   add_executable(veyra_effect_chain_tests tests/unit/EffectChainTests.cpp src/engine/EffectChain.cpp)
   target_compile_features(veyra_effect_chain_tests PRIVATE cxx_std_20)

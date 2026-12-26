@@ -1625,6 +1625,20 @@
    "tr": "10 bit 4:2:0. Konsol HDR10 gönderirken **HDR · PQ** ile eşleştirin. P010 sinyali SDR ise SDR olarak okuyun. 4K60 HDR yapamayan bir kartta önce 1440p60 HDR denerdim."
   },
   {
+   "zh": "10 位以上视频不支持马赛克修复",
+   "src": "src/source/MosaicRestore.cpp",
+   "zh-TW": "10 位以上影片不支援馬賽克修復",
+   "en": "Mosaic restoration does not support video above 8 bits",
+   "ja": "10 ビット以上の動画はモザイク修復に対応しません",
+   "ko": "10비트 이상 영상은 모자이크 복원을 지원하지 않습니다",
+   "es": "La restauración de mosaico no admite vídeo de más de 8 bits",
+   "fr": "La restauration de la mosaïque ne prend pas en charge la vidéo au-delà de 8 bits",
+   "de": "Die Mosaik-Rekonstruktion unterstützt kein Video über 8 Bit",
+   "pt-BR": "A restauração de mosaico não é compatível com vídeo acima de 8 bits",
+   "ru": "Восстановление мозаики не поддерживает видео более 8 бит",
+   "tr": "Mozaik onarımı 8 bitin üzerindeki videoyu desteklemez"
+  },
+  {
    "zh": "10 分钟",
    "src": "qml/PerfDiagnosticsDialog.qml",
    "zh-TW": "10 分鐘",
@@ -4255,6 +4269,20 @@
    "pt-BR": "Passagem direta do fluxo HDMI",
    "ru": "Сквозная передача битового потока HDMI",
    "tr": "HDMI bit akışı doğrudan geçişi"
+  },
+  {
+   "zh": "HDR / Dolby Vision 视频不支持马赛克修复",
+   "src": "src/source/MosaicRestore.cpp",
+   "zh-TW": "HDR / Dolby Vision 影片不支援馬賽克修復",
+   "en": "Mosaic restoration does not support HDR / Dolby Vision video",
+   "ja": "HDR / Dolby Vision 動画はモザイク修復に対応しません",
+   "ko": "HDR / Dolby Vision 영상은 모자이크 복원을 지원하지 않습니다",
+   "es": "La restauración de mosaico no admite vídeo HDR / Dolby Vision",
+   "fr": "La restauration de la mosaïque ne prend pas en charge la vidéo HDR / Dolby Vision",
+   "de": "Die Mosaik-Rekonstruktion unterstützt kein HDR-/Dolby-Vision-Video",
+   "pt-BR": "A restauração de mosaico não é compatível com vídeo HDR / Dolby Vision",
+   "ru": "Восстановление мозаики не поддерживает видео HDR / Dolby Vision",
+   "tr": "Mozaik onarımı HDR / Dolby Vision videoyu desteklemez"
   },
   {
    "zh": "HDR 10bit 不支持此系统编码路径（仅 8bit NV12）",
@@ -12937,6 +12965,20 @@
    "tr": "Yalnızca sürücü sınırları ve adım aralığı içindeki boyutlar kabul edilir; gerçek format bağlantıda kontrol edilir"
   },
   {
+   "zh": "仅支持本地视频文件",
+   "src": "src/source/MosaicRestore.cpp",
+   "zh-TW": "僅支援本機影片檔",
+   "en": "Local video files only",
+   "ja": "ローカルの動画ファイルのみ対応します",
+   "ko": "로컬 비디오 파일만 지원합니다",
+   "es": "Solo archivos de vídeo locales",
+   "fr": "Fichiers vidéo locaux uniquement",
+   "de": "Nur lokale Videodateien",
+   "pt-BR": "Somente arquivos de vídeo locais",
+   "ru": "Только локальные видеофайлы",
+   "tr": "Yalnızca yerel video dosyaları"
+  },
+  {
    "zh": "仅支持英伟达 NR",
    "src": "src/ui/bridge/Playback.cpp",
    "zh-TW": "僅支援英偉達 NR",
@@ -14295,6 +14337,48 @@
    "tr": "Onar"
   },
   {
+   "zh": "修复画面尺寸与视频不一致",
+   "src": "src/source/MosaicRestore.cpp",
+   "zh-TW": "修復畫面尺寸與影片不一致",
+   "en": "The restored picture does not match the video size",
+   "ja": "修復された映像のサイズが動画と一致しません",
+   "ko": "복원된 화면 크기가 영상과 일치하지 않습니다",
+   "es": "La imagen restaurada no coincide con el tamaño del vídeo",
+   "fr": "L'image restaurée ne correspond pas à la taille de la vidéo",
+   "de": "Das rekonstruierte Bild passt nicht zur Videogröße",
+   "pt-BR": "A imagem restaurada não corresponde ao tamanho do vídeo",
+   "ru": "Восстановленное изображение не совпадает с размером видео",
+   "tr": "Onarılan görüntü video boyutuyla uyuşmuyor"
+  },
+  {
+   "zh": "修复画面已生效（%1）",
+   "src": "src/ui/bridge/Playback.cpp",
+   "zh-TW": "修復畫面已生效（%1）",
+   "en": "The restored picture is in use (%1)",
+   "ja": "修復された映像を表示しています（%1）",
+   "ko": "복원된 화면이 적용되었습니다(%1)",
+   "es": "Se está usando la imagen restaurada (%1)",
+   "fr": "L'image restaurée est utilisée (%1)",
+   "de": "Das rekonstruierte Bild ist aktiv (%1)",
+   "pt-BR": "A imagem restaurada está em uso (%1)",
+   "ru": "Используется восстановленное изображение (%1)",
+   "tr": "Onarılan görüntü kullanılıyor (%1)"
+  },
+  {
+   "zh": "修复画面已生效，%1 帧回退到原画面",
+   "src": "src/ui/bridge/Playback.cpp",
+   "zh-TW": "修復畫面已生效，%1 影格回退到原畫面",
+   "en": "The restored picture is in use; %1 frames fell back to the original",
+   "ja": "修復された映像を表示しています。%1 フレームは元の映像に戻りました",
+   "ko": "복원된 화면이 적용되었습니다. %1프레임은 원본으로 대체되었습니다",
+   "es": "Se está usando la imagen restaurada; %1 fotogramas volvieron al original",
+   "fr": "L'image restaurée est utilisée ; %1 images sont revenues à l'original",
+   "de": "Das rekonstruierte Bild ist aktiv; %1 Bilder fielen auf das Original zurück",
+   "pt-BR": "A imagem restaurada está em uso; %1 quadros voltaram ao original",
+   "ru": "Используется восстановленное изображение; %1 кадров показаны в оригинале",
+   "tr": "Onarılan görüntü kullanılıyor; %1 kare özgün görüntüye döndü"
+  },
+  {
    "zh": "修复组件",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "修復元件",
@@ -14307,6 +14391,34 @@
    "pt-BR": "Componentes de reparação",
    "ru": "Ремонт компонентов",
    "tr": "Bileşenleri onar"
+  },
+  {
+   "zh": "修复组件已停止，已恢复原画面",
+   "src": "src/ui/bridge/Playback.cpp",
+   "zh-TW": "修復組件已停止，已恢復原畫面",
+   "en": "The restoration component stopped; the original picture is back",
+   "ja": "修復コンポーネントが停止しました。元の映像に戻りました",
+   "ko": "복원 구성 요소가 중지되어 원본 화면으로 돌아갔습니다",
+   "es": "El componente de restauración se detuvo; vuelve la imagen original",
+   "fr": "Le composant de restauration s'est arrêté ; l'image d'origine est de retour",
+   "de": "Die Rekonstruktionskomponente wurde beendet; das Originalbild ist zurück",
+   "pt-BR": "O componente de restauração parou; a imagem original voltou",
+   "ru": "Компонент восстановления остановлен; вернулось исходное изображение",
+   "tr": "Onarım bileşeni durdu; özgün görüntüye dönüldü"
+  },
+  {
+   "zh": "修复组件目录",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "修復組件目錄",
+   "en": "Restoration component folder",
+   "ja": "修復コンポーネントのフォルダー",
+   "ko": "복원 구성 요소 폴더",
+   "es": "Carpeta del componente de restauración",
+   "fr": "Dossier du composant de restauration",
+   "de": "Ordner der Rekonstruktionskomponente",
+   "pt-BR": "Pasta do componente de restauração",
+   "ru": "Папка компонента восстановления",
+   "tr": "Onarım bileşeni klasörü"
   },
   {
    "zh": "修改时间：新 → 旧",
@@ -24528,6 +24640,20 @@
    "pt-BR": "Experimental: as imagens capturadas não podem ser agitadas, de modo que isto aproxima o SMAA T2x / 4x sem jitter; mais estável nas cenas paradas, pode fantasma em movimento",
    "ru": "Экспериментальный: захваченные кадры не могут быть дрожащими, поэтому это приближенно SMAA T2x / 4x без дрожания; более устойчивые на неподвижных сценах, могут призрак на движении",
    "tr": "Deneysel: yakalanan kareler titretilemez, bu yüzden bu, titretme olmadan SMAA T2x / 4x'e yaklaşır; durağan sahnelerde daha sabit, harekette gölgelenme yapabilir"
+  },
+  {
+   "zh": "对本地 8 位 SDR 视频实时去除马赛克，立即生效；来不及时显示原画面。每次启动默认关闭",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "對本機 8 位 SDR 影片即時去除馬賽克，立即生效；來不及時顯示原畫面。每次啟動預設關閉",
+   "en": "Removes mosaics from local 8-bit SDR video in real time, effective immediately; shows the original picture when it cannot keep up. Off at every start",
+   "ja": "ローカルの 8 ビット SDR 動画のモザイクをリアルタイムで除去します。すぐに反映され、間に合わないときは元の映像を表示します。起動時は毎回オフ",
+   "ko": "로컬 8비트 SDR 영상의 모자이크를 실시간으로 제거합니다. 즉시 적용되며, 처리가 늦으면 원본 화면을 표시합니다. 시작할 때마다 꺼집니다",
+   "es": "Elimina mosaicos de vídeo SDR local de 8 bits en tiempo real, con efecto inmediato; muestra la imagen original cuando no llega a tiempo. Desactivado en cada inicio",
+   "fr": "Supprime les mosaïques des vidéos SDR 8 bits locales en temps réel, effet immédiat ; affiche l'image d'origine lorsqu'elle ne suit pas. Désactivé à chaque démarrage",
+   "de": "Entfernt Mosaike aus lokalen 8-Bit-SDR-Videos in Echtzeit, sofort wirksam; zeigt das Originalbild, wenn es nicht mithält. Bei jedem Start aus",
+   "pt-BR": "Remove mosaicos de vídeo SDR local de 8 bits em tempo real, com efeito imediato; mostra a imagem original quando não consegue acompanhar. Desligado a cada início",
+   "ru": "Удаляет мозаику из локального 8-битного SDR-видео в реальном времени, применяется сразу; показывает исходное изображение, если не успевает. При каждом запуске выключено",
+   "tr": "Yerel 8 bit SDR videodaki mozaiği gerçek zamanlı kaldırır, hemen etkili olur; yetişemediğinde özgün görüntüyü gösterir. Her başlangıçta kapalı"
   },
   {
    "zh": "对比",
@@ -40729,6 +40855,20 @@
    "tr": "Açık kaynak yok"
   },
   {
+   "zh": "未找到修复运行组件，请先在下方选择目录",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "未找到修復執行組件，請先在下方選擇目錄",
+   "en": "No restoration runtime found; choose its folder below first",
+   "ja": "修復ランタイムが見つかりません。先に下でフォルダーを選択してください",
+   "ko": "복원 런타임을 찾지 못했습니다. 먼저 아래에서 폴더를 선택하세요",
+   "es": "No se encontró el runtime de restauración; elija primero su carpeta abajo",
+   "fr": "Runtime de restauration introuvable ; choisissez d'abord son dossier ci-dessous",
+   "de": "Keine Rekonstruktions-Runtime gefunden; wählen Sie unten zuerst deren Ordner",
+   "pt-BR": "Runtime de restauração não encontrado; escolha a pasta abaixo primeiro",
+   "ru": "Среда восстановления не найдена; сначала выберите её папку ниже",
+   "tr": "Onarım çalışma bileşeni bulunamadı; önce aşağıdan klasörünü seçin"
+  },
+  {
    "zh": "未找到分析器 veyra_frame_analyzer.exe，原始数据已保存",
    "src": "src/ui/PerfDiagnostics.cpp",
    "zh-TW": "未找到分析器 veyra_frame_analyzer.exe，原始資料已儲存",
@@ -40825,6 +40965,20 @@
    "pt-BR": "Nenhum dispositivo de captura encontrado. Conecte um e clique em Atualizar.",
    "ru": "Устройство захвата не найдено. Подключите один и нажмите Refresh.",
    "tr": "Yakalama cihazı bulunamadı. Birini bağlayıp Yenile'ye tıklayın."
+  },
+  {
+   "zh": "未找到马赛克修复运行组件",
+   "src": "src/source/MosaicRestore.cpp",
+   "zh-TW": "未找到馬賽克修復執行組件",
+   "en": "No mosaic restoration runtime was found",
+   "ja": "モザイク修復ランタイムが見つかりません",
+   "ko": "모자이크 복원 런타임을 찾지 못했습니다",
+   "es": "No se encontró el runtime de restauración de mosaico",
+   "fr": "Aucun runtime de restauration de mosaïque trouvé",
+   "de": "Keine Mosaik-Rekonstruktions-Runtime gefunden",
+   "pt-BR": "Nenhum runtime de restauração de mosaico encontrado",
+   "ru": "Среда восстановления мозаики не найдена",
+   "tr": "Mozaik onarımı çalışma bileşeni bulunamadı"
   },
   {
    "zh": "未提供",
@@ -43557,6 +43711,34 @@
    "tr": "Yerel konuşma tanıma modeli yükleniyor…"
   },
   {
+   "zh": "正在加载模型 %1（首次较慢）…",
+   "src": "src/ui/bridge/Playback.cpp",
+   "zh-TW": "正在載入模型 %1（首次較慢）…",
+   "en": "Loading the model %1 (slow the first time)…",
+   "ja": "モデル %1 を読み込んでいます（初回は時間がかかります）…",
+   "ko": "모델 %1을(를) 불러오는 중입니다(처음에는 느립니다)…",
+   "es": "Cargando el modelo %1 (lento la primera vez)…",
+   "fr": "Chargement du modèle %1 (lent la première fois)…",
+   "de": "Modell %1 wird geladen (beim ersten Mal langsam)…",
+   "pt-BR": "Carregando o modelo %1 (lento na primeira vez)…",
+   "ru": "Загрузка модели %1 (в первый раз медленно)…",
+   "tr": "%1 modeli yükleniyor (ilk seferinde yavaştır)…"
+  },
+  {
+   "zh": "正在加载模型（首次较慢）…",
+   "src": "src/ui/bridge/Playback.cpp",
+   "zh-TW": "正在載入模型（首次較慢）…",
+   "en": "Loading the model (slow the first time)…",
+   "ja": "モデルを読み込んでいます（初回は時間がかかります）…",
+   "ko": "모델을 불러오는 중입니다(처음에는 느립니다)…",
+   "es": "Cargando el modelo (lento la primera vez)…",
+   "fr": "Chargement du modèle (lent la première fois)…",
+   "de": "Modell wird geladen (beim ersten Mal langsam)…",
+   "pt-BR": "Carregando o modelo (lento na primeira vez)…",
+   "ru": "Загрузка модели (в первый раз медленно)…",
+   "tr": "Model yükleniyor (ilk seferinde yavaştır)…"
+  },
+  {
    "zh": "正在匹配 Veyra 音频…",
    "src": "src/ui/GameSubController.cpp",
    "zh-TW": "正在比對 Veyra 音訊…",
@@ -43639,6 +43821,20 @@
    "pt-BR": "Solicitando um código de entrada da Microsoft...",
    "ru": "Запрос кода входа от Microsoft...",
    "tr": "Microsoft'tan oturum açma kodu isteniyor…"
+  },
+  {
+   "zh": "正在启动修复组件…",
+   "src": "src/ui/bridge/Playback.cpp",
+   "zh-TW": "正在啟動修復組件…",
+   "en": "Starting the restoration component…",
+   "ja": "修復コンポーネントを起動しています…",
+   "ko": "복원 구성 요소를 시작하는 중…",
+   "es": "Iniciando el componente de restauración…",
+   "fr": "Démarrage du composant de restauration…",
+   "de": "Rekonstruktionskomponente wird gestartet…",
+   "pt-BR": "Iniciando o componente de restauração…",
+   "ru": "Запуск компонента восстановления…",
+   "tr": "Onarım bileşeni başlatılıyor…"
   },
   {
    "zh": "正在启动画面文字识别…",
@@ -44243,6 +44439,20 @@
    "tr": "Xbox yayın hizmetinde oturum açılıyor…"
   },
   {
+   "zh": "正在等修复跟上，播放暂停一下",
+   "src": "src/ui/bridge/Playback.cpp",
+   "zh-TW": "正在等修復跟上，播放暫停一下",
+   "en": "Paused for a moment while restoration catches up",
+   "ja": "修復が追いつくまで再生を少し止めています",
+   "ko": "복원이 따라올 때까지 재생을 잠시 멈춥니다",
+   "es": "Reproducción detenida un momento mientras la restauración se pone al día",
+   "fr": "Lecture suspendue un instant, le temps que la restauration rattrape",
+   "de": "Wiedergabe kurz angehalten, bis die Rekonstruktion aufgeholt hat",
+   "pt-BR": "Reprodução pausada um instante enquanto a restauração alcança",
+   "ru": "Воспроизведение ненадолго остановлено, пока восстановление догоняет",
+   "tr": "Onarım yetişene kadar oynatma kısa süre durduruldu"
+  },
+  {
    "zh": "正在等待 PS5 验证…",
    "src": "qml/Ps5LoginPinField.qml",
    "zh-TW": "正在等待 PS5 驗證…",
@@ -44759,6 +44969,20 @@
    "pt-BR": "Reiniciando o Veyra",
    "ru": "Перезапуск Veyra",
    "tr": "Veyra yeniden başlatılıyor"
+  },
+  {
+   "zh": "正在预先修复，暂显示原画面",
+   "src": "src/ui/bridge/Playback.cpp",
+   "zh-TW": "正在預先修復，暫顯示原畫面",
+   "en": "Restoring ahead; the original picture is shown for now",
+   "ja": "先行して修復しています。しばらく元の映像を表示します",
+   "ko": "미리 복원하는 중입니다. 당분간 원본 화면을 표시합니다",
+   "es": "Restaurando por adelantado; por ahora se muestra la imagen original",
+   "fr": "Restauration en avance ; l'image d'origine est affichée pour l'instant",
+   "de": "Wird im Voraus rekonstruiert; vorerst wird das Originalbild gezeigt",
+   "pt-BR": "Restaurando adiantado; por enquanto é exibida a imagem original",
+   "ru": "Восстановление с опережением; пока показывается исходное изображение",
+   "tr": "Önden onarılıyor; şimdilik özgün görüntü gösteriliyor"
   },
   {
    "zh": "正在预检本批文件和轨道",
@@ -53189,6 +53413,20 @@
    "tr": "Otomatik ekran senkronu"
   },
   {
+   "zh": "自动查找；组件不随 Veyra 发布，需自行准备",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "自動尋找；組件不隨 Veyra 發佈，需自行準備",
+   "en": "Found automatically; the component does not ship with Veyra and has to be supplied",
+   "ja": "自動で検索します。コンポーネントは Veyra に同梱されないため、別途用意してください",
+   "ko": "자동으로 찾습니다. 구성 요소는 Veyra에 포함되지 않으므로 직접 준비해야 합니다",
+   "es": "Se busca automáticamente; el componente no se distribuye con Veyra y debe aportarlo usted",
+   "fr": "Recherché automatiquement ; le composant n'est pas fourni avec Veyra et doit être procuré",
+   "de": "Wird automatisch gesucht; die Komponente gehört nicht zum Lieferumfang von Veyra",
+   "pt-BR": "Localizado automaticamente; o componente não acompanha o Veyra e precisa ser fornecido",
+   "ru": "Ищется автоматически; компонент не входит в поставку Veyra, его нужно подготовить самостоятельно",
+   "tr": "Otomatik aranır; bileşen Veyra ile dağıtılmaz, kendiniz sağlamanız gerekir"
+  },
+  {
    "zh": "自动档在预览中按增强耗时调整 100%–40%；预建实例约增加 1.7GB 显存及半秒启动时间。视频导出固定按最高 1440p 处理，输出尺寸不变。",
    "src": "qml/NrLayerEditor.qml",
    "zh-TW": "自動檔在預覽中依增強耗時調整 100%–40%；預建執行個體約增加 1.7GB 顯示記憶體及半秒啟動時間。影片匯出固定依最高 1440p 處理，輸出尺寸不變。",
@@ -55863,6 +56101,20 @@
    "tr": "Video dışa aktarma tamamlandı ({})"
   },
   {
+   "zh": "视频尺寸未知",
+   "src": "src/source/MosaicRestore.cpp",
+   "zh-TW": "影片尺寸未知",
+   "en": "The video size is unknown",
+   "ja": "動画のサイズが不明です",
+   "ko": "영상 크기를 알 수 없습니다",
+   "es": "Se desconoce el tamaño del vídeo",
+   "fr": "La taille de la vidéo est inconnue",
+   "de": "Die Videogröße ist unbekannt",
+   "pt-BR": "O tamanho do vídeo é desconhecido",
+   "ru": "Размер видео неизвестен",
+   "tr": "Video boyutu bilinmiyor"
+  },
+  {
    "zh": "视频尾帧呈现失败，请查看诊断",
    "src": "src/engine/EngineController.cpp",
    "zh-TW": "影片尾幀呈現失敗，請查看診斷",
@@ -55959,6 +56211,20 @@
    "pt-BR": "Arquivos de vídeo são interpolados na própria taxa; não é preciso remover duplicados",
    "ru": "Видеофайлы интерполируются со своей частотой кадров; удалять повторы не нужно",
    "tr": "Video dosyalarında kare üretimi kendi kare hızında yapılır; yinelenen kare kaldırma gerekmez"
+  },
+  {
+   "zh": "视频格式不支持马赛克修复",
+   "src": "src/source/MosaicRestore.cpp",
+   "zh-TW": "影片格式不支援馬賽克修復",
+   "en": "Mosaic restoration does not support this video format",
+   "ja": "この動画形式はモザイク修復に対応しません",
+   "ko": "이 영상 형식은 모자이크 복원을 지원하지 않습니다",
+   "es": "La restauración de mosaico no admite este formato de vídeo",
+   "fr": "La restauration de la mosaïque ne prend pas en charge ce format vidéo",
+   "de": "Die Mosaik-Rekonstruktion unterstützt dieses Videoformat nicht",
+   "pt-BR": "A restauração de mosaico não é compatível com este formato de vídeo",
+   "ru": "Восстановление мозаики не поддерживает этот формат видео",
+   "tr": "Mozaik onarımı bu video biçimini desteklemez"
   },
   {
    "zh": "视频编码",
@@ -62569,6 +62835,20 @@
    "tr": "Profil seç"
   },
   {
+   "zh": "选择马赛克修复组件目录",
+   "src": "src/ui/bridge/Preferences.cpp",
+   "zh-TW": "選擇馬賽克修復組件目錄",
+   "en": "Choose the mosaic restoration component folder",
+   "ja": "モザイク修復コンポーネントのフォルダーを選択",
+   "ko": "모자이크 복원 구성 요소 폴더 선택",
+   "es": "Elija la carpeta del componente de restauración de mosaico",
+   "fr": "Choisir le dossier du composant de restauration de mosaïque",
+   "de": "Ordner der Mosaik-Rekonstruktionskomponente wählen",
+   "pt-BR": "Escolha a pasta do componente de restauração de mosaico",
+   "ru": "Выберите папку компонента восстановления мозаики",
+   "tr": "Mozaik onarımı bileşeni klasörünü seçin"
+  },
+  {
    "zh": "选档方式：两种选法写的是同一条曲线，切换只影响界面上怎么叫它",
    "src": "qml/ProDisplayPanel.qml",
    "zh-TW": "選檔方式：兩種選法寫的是同一條曲線，切換只影響介面上怎麼叫它",
@@ -65145,6 +65425,20 @@
    "tr": "Taramalı"
   },
   {
+   "zh": "隔行视频去隔行后不支持马赛克修复",
+   "src": "src/source/MosaicRestore.cpp",
+   "zh-TW": "隔行影片去隔行後不支援馬賽克修復",
+   "en": "Mosaic restoration does not support deinterlaced video",
+   "ja": "インターレース解除後の動画はモザイク修復に対応しません",
+   "ko": "디인터레이스된 영상은 모자이크 복원을 지원하지 않습니다",
+   "es": "La restauración de mosaico no admite vídeo desentrelazado",
+   "fr": "La restauration de la mosaïque ne prend pas en charge la vidéo désentrelacée",
+   "de": "Die Mosaik-Rekonstruktion unterstützt kein deinterlactes Video",
+   "pt-BR": "A restauração de mosaico não é compatível com vídeo desentrelaçado",
+   "ru": "Восстановление мозаики не поддерживает деинтерлейсированное видео",
+   "tr": "Mozaik onarımı taramasızlaştırılmış videoyu desteklemez"
+  },
+  {
    "zh": "隔行视频画面损坏或尺寸改变，已停止处理",
    "src": "src/source/MediaFileSource.cpp",
    "zh-TW": "隔行影片畫面損毀或尺寸變更，已停止處理",
@@ -65227,6 +65521,20 @@
    "pt-BR": "Ative primeiro o Replay instantâneo em Configurações → Gravação e câmera",
    "ru": "Сначала включите мгновенный повтор в «Настройки → Запись и камера»",
    "tr": "Önce Ayarlar → Kayıt ve Kamera bölümünden Anında Yeniden Oynatma'yı etkinleştirin"
+  },
+  {
+   "zh": "需先在「设置 → 播放与解码」准备修复组件",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "需先在「設定 → 播放與解碼」準備修復組件",
+   "en": "Prepare the restoration component in Settings → Playback and decoding first",
+   "ja": "先に「設定 → 再生とデコード」で修復コンポーネントを用意してください",
+   "ko": "먼저 「설정 → 재생과 디코딩」에서 복원 구성 요소를 준비하세요",
+   "es": "Prepare primero el componente de restauración en Ajustes → Reproducción y decodificación",
+   "fr": "Préparez d'abord le composant de restauration dans Réglages → Lecture et décodage",
+   "de": "Bereiten Sie zuerst die Rekonstruktionskomponente unter Einstellungen → Wiedergabe und Dekodierung vor",
+   "pt-BR": "Prepare primeiro o componente de restauração em Configurações → Reprodução e decodificação",
+   "ru": "Сначала подготовьте компонент восстановления в «Настройки → Воспроизведение и декодирование»",
+   "tr": "Önce Ayarlar → Oynatma ve kod çözme bölümünde onarım bileşenini hazırlayın"
   },
   {
    "zh": "需系统解码/转换",
@@ -67831,6 +68139,48 @@
    "pt-BR": "Home = a página para escolher uma fonte (clique no logotipo no topo também retorna aqui)",
    "ru": "Home = страница для выбора источника (нажатие на логотип вверху также возвращается здесь)",
    "tr": "Ana sayfa = kaynak seçme sayfası (üstteki logoya tıklamak da buraya döndürür)"
+  },
+  {
+   "zh": "马赛克修复",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "馬賽克修復",
+   "en": "Mosaic restoration",
+   "ja": "モザイク修復",
+   "ko": "모자이크 복원",
+   "es": "Restauración de mosaico",
+   "fr": "Restauration de la mosaïque",
+   "de": "Mosaik-Rekonstruktion",
+   "pt-BR": "Restauração de mosaico",
+   "ru": "Восстановление мозаики",
+   "tr": "Mozaik onarımı"
+  },
+  {
+   "zh": "马赛克修复开关",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "馬賽克修復開關",
+   "en": "Mosaic restoration on / off",
+   "ja": "モザイク修復の切替",
+   "ko": "모자이크 복원 켜기 / 끄기",
+   "es": "Activar o desactivar la restauración de mosaico",
+   "fr": "Activer ou désactiver la restauration de la mosaïque",
+   "de": "Mosaik-Rekonstruktion ein / aus",
+   "pt-BR": "Ativar ou desativar a restauração de mosaico",
+   "ru": "Включить или выключить восстановление мозаики",
+   "tr": "Mozaik onarımını aç / kapat"
+  },
+  {
+   "zh": "马赛克修复组件目录不存在：%1",
+   "src": "src/ui/bridge/Preferences.cpp",
+   "zh-TW": "馬賽克修復組件目錄不存在：%1",
+   "en": "The mosaic restoration component folder does not exist: %1",
+   "ja": "モザイク修復コンポーネントのフォルダーがありません：%1",
+   "ko": "모자이크 복원 구성 요소 폴더가 없습니다: %1",
+   "es": "La carpeta del componente de restauración de mosaico no existe: %1",
+   "fr": "Le dossier du composant de restauration de mosaïque n'existe pas : %1",
+   "de": "Der Ordner der Mosaik-Rekonstruktionskomponente existiert nicht: %1",
+   "pt-BR": "A pasta do componente de restauração de mosaico não existe: %1",
+   "ru": "Папка компонента восстановления мозаики не существует: %1",
+   "tr": "Mozaik onarımı bileşeni klasörü yok: %1"
   },
   {
    "zh": "驱动全局理解与材质重构力度",

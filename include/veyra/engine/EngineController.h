@@ -44,7 +44,7 @@
 #include "veyra/engine/ScreenTextCapture.h"
 #include "veyra/engine/ConsoleAimReadback.h"
 #include "veyra/engine/DisplayStateService.h"
-namespace veyra::source { struct RemotePlayConnectDesc; class RemotePlaySessionSource; struct MoonlightConnectDesc; class MoonlightSessionSource; struct XboxConnectDesc; class IXboxSource; class XboxSessionSource; }
+namespace veyra::source { struct RemotePlayConnectDesc; class RemotePlaySessionSource; struct MoonlightConnectDesc; class MoonlightSessionSource; struct XboxConnectDesc; class IXboxSource; class XboxSessionSource;class MosaicRestoreSidecar; }
 namespace veyra::remoteplay { struct ControllerState;struct ControllerFeedback;class MappedController; }
 namespace veyra::sink { struct RgbaImage; }
 namespace veyra::gfx { class D3D12DeviceContext; class CommandSlotRing; }
@@ -107,6 +107,12 @@ struct PlayerSnapshot {
     EnhancementSettings desired,applied;bool applying=false;
     bool captureEnhancementLoading=false;
     bool nrActive=false,srActive=false,fgActive=false;
+    // Mosaic restoration, as source::MosaicRestoreState. Descriptive: Active means
+    // restored pictures really reached the graph, not that the feature is switched on.
+    uint8_t mosaicRestoreState=0;
+    std::string mosaicRestoreModel;    // detection model the sidecar reported
+    std::wstring mosaicRestoreNotice;  // why it is unavailable, for the UI
+    uint64_t mosaicRestoreFrames=0,mosaicRestoreMissed=0;
     uint8_t nrModelLabModels=0;
     uint32_t activeNvidiaFlowGrid=0;
     bool nrAutoActive=false;
@@ -308,6 +314,15 @@ public:
     // the background, then switches to them. Off unless the shell enables it.
     void setRawFileStartEnabled(bool enabled);
     void setEnhancementPrewarmEnabled(bool);
+    // Real-time mosaic restoration for local video files (source/MosaicRestore.h).
+    // Live: the running session picks the change up on its next frame, because the
+    // restored picture enters as an ordinary CPU frame and nothing is rebuilt.
+    void setMosaicRestore(bool enabled);
+    // Directory holding the restoration sidecar bundle; empty uses the built-in search.
+    void setMosaicRestoreBundle(std::wstring directory);
+    // True when a sidecar bundle can be found at all, so the UI can grey the setting
+    // out instead of offering something that will only report itself unavailable.
+    bool mosaicRestoreAvailable() const;
     bool requestSettings(EnhancementSettings,std::optional<ChainRuntimeOrder> = std::nullopt,uint64_t* acceptedRevision=nullptr);
     void requestPresentation(PresentationSettings);
     enum class ConsoleRenderMode { Normal, LowLatency, MeasureWithoutFg, MeasureWithFg };
@@ -504,6 +519,12 @@ private:
     std::atomic<bool> prewarmEnabled_{false}; // off until the saved preference enables it (default off since 2026-10-05)
     std::atomic<bool> corePrewarmEnabled_{false}; // R5
     std::atomic<bool> rawFileStart_{false};
+    // Mosaic restoration (source/MosaicRestore.h). The sidecar outlives a single
+    // file: its models cost tens of seconds to load and are per-process, so opening
+    // another video is a command to it rather than a restart.
+    std::atomic<bool> mosaicRestore_{false};
+    std::unique_ptr<source::MosaicRestoreSidecar> mosaicSidecar_;
+    std::wstring mosaicBundle_;   // mutex_
     std::condition_variable wake_;std::function<void()> pending_;bool shutdown_=false,busy_=false;
     // Owner-thread stall detection (field logs(15)); created before worker_ starts.
     std::unique_ptr<EngineWatchdog> watchdog_;
