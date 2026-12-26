@@ -751,8 +751,10 @@ void QmlPlayerBridge::seekBy(double seconds) {
     if(!held)impl_->pressedSkipSession=s.sessionId;
     else if(impl_->pressedSkipSession!=s.sessionId)return;   // held on into the next file
     if(impl_->queuedSkipSession!=s.sessionId)impl_->queuedSkip.reset();
-    // The key repeats again in a moment. At most about a minute per second, so a held key can still be aimed.
-    if(held&&(inFlight||impl_->queuedSkip||now-impl_->lastSkip<std::chrono::milliseconds(80)))return;
+    const std::chrono::milliseconds heldInterval(std::clamp(int(std::abs(seconds)*1000/60),80,250));
+    // The key repeats again in a moment. About a minute per second (more only for steps
+    // over 15 s), so a held key can still be aimed.
+    if(held&&(inFlight||impl_->queuedSkip||now-impl_->lastSkip<heldInterval))return;
     const double end=duration()>0?duration():std::numeric_limits<double>::max();
     const double from=impl_->queuedSkip?*impl_->queuedSkip:waiting?std::min(s.seekTarget,end):s.position;
     double target=std::max(0.0,from+seconds);

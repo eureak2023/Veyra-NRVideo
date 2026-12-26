@@ -934,6 +934,8 @@ Window {
     property bool cineControls: true
     // Also consumed by the native video HWND: a QML cursor alone cannot hide
     // the class cursor of the foreign child window under a stationary pointer.
+    // 设置 → 播放与解码 → 跳转间隔
+    readonly property int skipSeconds: Number(veyra.preferences?.skipSeconds) || 10
     // Set by main.cpp while the last picture stays up between two files (at most 2 s).
     property bool pictureHeld: false
     readonly property bool fullscreenCursorHidden: fullscreen && (!fullControls || fullLocked)
@@ -1578,8 +1580,8 @@ Window {
         onActivated: root.toggleQuickPanel()
     }
     // Rebindable playback, volume, episode, rotation, open & subtitle shortcuts (Issue #116).
-    Shortcut { sequence: veyra.shortcuts.seekBack || ""; enabled: !screenCrop.editing && dialogs.dialog === "" && !root.capturingShortcut; onActivated: veyra.seekBy(-5) }
-    Shortcut { sequence: veyra.shortcuts.seekForward || ""; enabled: !screenCrop.editing && dialogs.dialog === "" && !root.capturingShortcut; onActivated: veyra.seekBy(5) }
+    Shortcut { sequence: veyra.shortcuts.seekBack || ""; enabled: !screenCrop.editing && dialogs.dialog === "" && !root.capturingShortcut; onActivated: veyra.seekBy(-root.skipSeconds) }
+    Shortcut { sequence: veyra.shortcuts.seekForward || ""; enabled: !screenCrop.editing && dialogs.dialog === "" && !root.capturingShortcut; onActivated: veyra.seekBy(root.skipSeconds) }
     // Arrows in a text field move its cursor, not the volume.
     Shortcut { sequence: veyra.shortcuts.volumeUp || ""; enabled: !dialogs.captureGuideOpen && dialogs.dialog === "" && !root.keyInText && !root.capturingShortcut; onActivated: veyra.volume = Math.min(veyra.maximumVolume, veyra.volume + 0.05) }
     Shortcut { sequence: veyra.shortcuts.volumeDown || ""; enabled: !dialogs.captureGuideOpen && dialogs.dialog === "" && !root.keyInText && !root.capturingShortcut; onActivated: veyra.volume = Math.max(0, veyra.volume - 0.05) }

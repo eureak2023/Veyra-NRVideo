@@ -12,6 +12,7 @@ import QtQuick.Effects
 
 Rectangle {
     id: bar
+    readonly property int skipSeconds: Number(veyra.preferences?.skipSeconds) || 10
     signal requestPage(string page)
     signal requestDialog(string key)
     signal requestFullscreen()
@@ -447,8 +448,8 @@ Rectangle {
                 BarIconBtn {
                     visible: bar.hasTimeline && !bar.compact && !bar.narrowWorkspace
                     glyph: "back10"
-                    tip: qsTr("后退 10 秒")
-                    onTapped: veyra.seekBy(-10)
+                    tip: qsTr("后退 %1 秒").arg(bar.skipSeconds)
+                    onTapped: veyra.seekBy(-bar.skipSeconds)
                 }
                 // Live console streams use the existing transport slot for disconnect.
                 Ps5StreamStopButton {
@@ -460,8 +461,8 @@ Rectangle {
                 BarIconBtn {
                     visible: !stopStream.visible && bar.hasTimeline && !bar.compact && !bar.narrowWorkspace
                     glyph: "fwd10"
-                    tip: qsTr("前进 10 秒")
-                    onTapped: veyra.seekBy(10)
+                    tip: qsTr("前进 %1 秒").arg(bar.skipSeconds)
+                    onTapped: veyra.seekBy(bar.skipSeconds)
                 }
 
                 Rectangle {

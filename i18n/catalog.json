@@ -17474,32 +17474,18 @@
    "tr": "Erken Nöral Bloklar"
   },
   {
-   "zh": "前进 10 秒",
+   "zh": "前进 %1 秒",
    "src": "qml/CineBar.qml",
-   "zh-TW": "前進 10 秒",
-   "en": "Forward 10 s",
-   "ja": "10 秒進む",
-   "ko": "10초 앞으로",
-   "es": "Avanzar 10 s",
-   "fr": "Avancer de 10 s",
-   "de": "10 s vorwärts",
-   "pt-BR": "Avançar 10 s",
-   "ru": "Вперёд на 10 с",
-   "tr": "10 sn ileri"
-  },
-  {
-   "zh": "前进 5 秒",
-   "src": "qml/SettingsPage.qml",
-   "zh-TW": "前進 5 秒",
-   "en": "Seek Forward 5 s",
-   "ja": "5 秒進む",
-   "ko": "5초 앞으로",
-   "es": "Avanzar 5 s",
-   "fr": "Avancer de 5 s",
-   "de": "5 s vorwärts",
-   "pt-BR": "Avançar 5 s",
-   "ru": "Вперёд на 5 с",
-   "tr": "5 sn ileri sar"
+   "zh-TW": "前進 %1 秒",
+   "en": "Forward %1 s",
+   "ja": "%1 秒進む",
+   "ko": "%1초 앞으로",
+   "es": "Avanzar %1 s",
+   "fr": "Avancer de %1 s",
+   "de": "%1 s vorwärts",
+   "pt-BR": "Avançar %1 s",
+   "ru": "Вперёд на %1 с",
+   "tr": "%1 sn ileri"
   },
   {
    "zh": "剔除所有效果",
@@ -20498,32 +20484,18 @@
    "tr": "Altyapı uyarısı: %1"
   },
   {
-   "zh": "后退 10 秒",
+   "zh": "后退 %1 秒",
    "src": "qml/CineBar.qml",
-   "zh-TW": "後退 10 秒",
-   "en": "Back 10 s",
-   "ja": "10 秒戻る",
-   "ko": "10초 뒤로",
-   "es": "Retroceder 10 s",
-   "fr": "Reculer de 10 s",
-   "de": "10 s zurück",
-   "pt-BR": "Voltar 10 s",
-   "ru": "Назад на 10 с",
-   "tr": "10 sn geri"
-  },
-  {
-   "zh": "后退 5 秒",
-   "src": "qml/SettingsPage.qml",
-   "zh-TW": "後退 5 秒",
-   "en": "Seek Back 5 s",
-   "ja": "5 秒戻る",
-   "ko": "5초 뒤로",
-   "es": "Retroceder 5 s",
-   "fr": "Reculer de 5 s",
-   "de": "5 s zurück",
-   "pt-BR": "Voltar 5 s",
-   "ru": "Назад на 5 с",
-   "tr": "5 sn geri sar"
+   "zh-TW": "後退 %1 秒",
+   "en": "Back %1 s",
+   "ja": "%1 秒戻る",
+   "ko": "%1초 뒤로",
+   "es": "Retroceder %1 s",
+   "fr": "Reculer de %1 s",
+   "de": "%1 s zurück",
+   "pt-BR": "Voltar %1 s",
+   "ru": "Назад на %1 с",
+   "tr": "%1 sn geri"
   },
   {
    "zh": "向 Xbox 发送键鼠报告（仅 V1 传输引擎支持；V2 增强版或主机／游戏不接受时自动保持虚拟手柄输入）。",
@@ -26152,6 +26124,20 @@
    "pt-BR": "Inferior esquerdo",
    "ru": "Слева внизу",
    "tr": "Sol alt"
+  },
+  {
+   "zh": "左右方向键和播放条的后退 / 前进按钮每次跳转的秒数，立即生效",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "左右方向鍵和播放列的後退 / 前進按鈕每次跳轉的秒數，立即生效",
+   "en": "Seconds skipped by each press of the Left / Right keys and the back / forward buttons on the playback bar. Applies at once",
+   "ja": "左右キーと再生バーの戻る / 進むボタンを 1 回押すごとにスキップする秒数。すぐに反映されます",
+   "ko": "좌우 방향키와 재생 막대의 뒤로/앞으로 버튼을 한 번 누를 때 건너뛰는 시간입니다. 바로 적용됩니다",
+   "es": "Segundos que se saltan con cada pulsación de las teclas izquierda / derecha y de los botones retroceder / avanzar de la barra de reproducción. Se aplica al instante",
+   "fr": "Secondes sautées à chaque appui sur les touches gauche / droite et sur les boutons reculer / avancer de la barre de lecture. Effet immédiat",
+   "de": "Sekunden pro Druck auf die Pfeiltasten links / rechts und die Zurück- / Vorwärts-Tasten der Wiedergabeleiste. Wirkt sofort",
+   "pt-BR": "Segundos saltados a cada toque nas teclas esquerda / direita e nos botões voltar / avançar da barra de reprodução. Aplica-se de imediato",
+   "ru": "Сколько секунд перематывает каждое нажатие клавиш влево / вправо и кнопок назад / вперёд на панели воспроизведения. Применяется сразу",
+   "tr": "Sol / sağ tuşlarına ve oynatma çubuğundaki geri / ileri düğmelerine her basışta atlanan saniye. Hemen uygulanır"
   },
   {
    "zh": "左拨片 1",
@@ -59851,6 +59837,20 @@
    "pt-BR": "A procura falhou",
    "ru": "Поиск провалился",
    "tr": "Atlama başarısız"
+  },
+  {
+   "zh": "跳转间隔",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "跳轉間隔",
+   "en": "Skip interval",
+   "ja": "スキップ間隔",
+   "ko": "건너뛰기 간격",
+   "es": "Intervalo de salto",
+   "fr": "Intervalle de saut",
+   "de": "Sprungweite",
+   "pt-BR": "Intervalo de salto",
+   "ru": "Шаг перемотки",
+   "tr": "Atlama aralığı"
   },
   {
    "zh": "跳过源帧",

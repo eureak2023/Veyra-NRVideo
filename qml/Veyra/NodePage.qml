@@ -491,8 +491,8 @@ VPage {
                         ghost: false
                         onRequestStop: root.requestDialog("ps5-stop")
                     }
-                    VButton { Layout.row: 0; Layout.column: 2; visible: !stopStream.visible; icon: true; iconName: "back10"; onClicked: veyra.seekBy(-10) }
-                    VButton { Layout.row: 0; Layout.column: 3; icon: true; iconName: "fwd10"; onClicked: veyra.seekBy(10) }
+                    VButton { Layout.row: 0; Layout.column: 2; visible: !stopStream.visible; icon: true; iconName: "back10"; onClicked: veyra.seekBy(-(Number(veyra.preferences?.skipSeconds) || 10)) }
+                    VButton { Layout.row: 0; Layout.column: 3; icon: true; iconName: "fwd10"; onClicked: veyra.seekBy(Number(veyra.preferences?.skipSeconds) || 10) }
 
                     // .nv-stats: each entry separated by a hairline, mono numbers.
                     Flickable {

@@ -33,6 +33,7 @@ Item {
         property var audioTracks: []
         property var seeks: []
         property var relativeSeeks: []
+        property var preferences: ({})
         property var keyframeSeeks: []
         property var stopRequests: []
         property var ps5: ({canEndStream:false, ending:false})
@@ -75,7 +76,7 @@ Item {
             root.Window.window.height = 650
             root.Window.window.requestActivate()
             veyra.seeks = []; veyra.keyframeSeeks = []; veyra.duration = 100; veyra.isCapture = false
-            veyra.relativeSeeks = []; veyra.stopRequests = []
+            veyra.relativeSeeks = []; veyra.stopRequests = []; veyra.preferences = {}
             veyra.ps5 = {canEndStream:false, ending:false}
             veyra.hasSource = false
             veyra.currentPresetName = ""
@@ -152,6 +153,9 @@ Item {
             mouseClick(forward, forward.width / 2, forward.height / 2)
             compare(veyra.relativeSeeks.length, 1)
             compare(veyra.relativeSeeks[0], 10)
+            veyra.preferences = {skipSeconds: 30}   // 设置 → 播放与解码 → 跳转间隔
+            mouseClick(forward, forward.width / 2, forward.height / 2)
+            compare(veyra.relativeSeeks[1], 30)
             const rail = findChild(bar, "cine-seek")
             mouseClick(rail, rail.width * .6, rail.height / 2)
             fuzzyCompare(veyra.seeks[veyra.seeks.length-1], 60, 1)

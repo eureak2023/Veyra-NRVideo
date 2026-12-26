@@ -500,6 +500,18 @@ int shell(QmlPlayerBridge& bridge) {
           "shortcuts come back when the other window closes");
 
     // Delete key. Nothing is open here, so no file can be touched.
+    // The skip interval: 10 s by default, chosen on the real settings page.
+    check(object->property("skipSeconds").toInt() == 10, "Left / Right skip 10 s by default");
+    const QVariant before = win->property("page");
+    win->setProperty("page", "set");
+    QObject* skip = nullptr;
+    QTest::qWaitFor([&] { return (skip = object->findChild<QObject*>("set-skip-seconds")) != nullptr; }, 5000);
+    check(skip && QMetaObject::invokeMethod(skip, "picked", Q_ARG(QString, QStringLiteral("30"))) &&
+          object->property("skipSeconds").toInt() == 30 && bridge.preferences().value("skipSeconds").toInt() == 30 &&
+          skip->property("value").toString().contains("30"), "the settings page changes the skip interval at once");
+    check(!bridge.setPreference("skipSeconds", 0) && bridge.setPreference("skipSeconds", 10), "a skip interval of 0 is refused");
+    win->setProperty("page", before);
+    QTest::qWait(100);
     auto* deleteKey = object->findChild<QObject*>("delete-file-shortcut");
     check(deleteKey, "delete shortcut exists");
     if (deleteKey) {

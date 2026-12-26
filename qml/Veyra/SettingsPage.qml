@@ -13,6 +13,7 @@ import QtQuick.Layouts
 
 VPage {
     id: root
+    readonly property int skipSeconds: Number(veyra.preferences?.skipSeconds) || 10
     signal requestPage(string page)
     property Item fullscreenBackground
     property var fullscreenDisplays: []
@@ -456,6 +457,17 @@ VPage {
                                 options: [{ id: "auto", label: qsTr("自动") }, { id: "hardware", label: qsTr("强制硬解") }, { id: "software", label: qsTr("软解") }]
                                 current: veyra.preferences.decode || "auto"
                                 onPicked: id => veyra.setPreference("decode", id)
+                            }
+                        }
+                        VRow {
+                            label: qsTr("跳转间隔")
+                            hint: qsTr("左右方向键和播放条的后退 / 前进按钮每次跳转的秒数，立即生效")
+                            VSelect {
+                                objectName: "set-skip-seconds"
+                                implicitWidth: 170
+                                options: [3, 5, 10, 15, 30, 60].map(n => ({ id: String(n), label: qsTr("%1 秒").arg(n) }))
+                                value: qsTr("%1 秒").arg(root.skipSeconds)
+                                onPicked: id => veyra.setPreference("skipSeconds", Number(id))
                             }
                         }
                         VRow {
@@ -1751,8 +1763,8 @@ VPage {
                         Repeater {
                             model: [
                                 { id: "playPause", a: qsTr("播放 / 暂停") },
-                                { id: "seekBack", a: qsTr("后退 5 秒") },
-                                { id: "seekForward", a: qsTr("前进 5 秒") },
+                                { id: "seekBack", a: qsTr("后退 %1 秒").arg(root.skipSeconds) },
+                                { id: "seekForward", a: qsTr("前进 %1 秒").arg(root.skipSeconds) },
                                 { id: "prevTrack", a: qsTr("上一集 / 上一个文件") },
                                 { id: "nextTrack", a: qsTr("下一集 / 下一个文件") },
                                 { id: "deleteFile", a: qsTr("删除正在播放的文件"), note: qsTr("同名的其他文件也会删除") },
