@@ -1131,6 +1131,13 @@ Window {
         // Judged where the press landed: by the release the page may already have changed.
         property bool pressOnCover: false
         property bool pressOnPicture: false
+        // What playback was doing before this gesture started. A double click on the
+        // picture toggles play twice so the two cancel out, but they only cancel when
+        // both taps are delivered - and the second one is dropped whenever the window
+        // geometry moves between them, which is exactly what the double click itself
+        // causes. Playback then stays paused while the window maximises (field report
+        // 2026-12-26). The double tap below puts this back instead of trusting the pair.
+        property bool pausedBeforeTap: false
         onPressedChanged: if (pressed) {
             pressOnCover = root.overVideoCover(point.scenePosition)
             pressOnPicture = root.pictureContains(point.scenePosition)
@@ -1149,6 +1156,7 @@ Window {
             root.contentItem.forceActiveFocus()
             if (veyra.isCapture || veyra.duration <= 0) return
             if (veyra.protectionDrawShape.length > 0 || veyra.exclusionOverlayVisible || veyra.compareMode === 2) return
+            if (pictureTap.tapCount === 1) pictureTap.pausedBeforeTap = veyra.paused
             if (pictureTap.tapCount <= 2) veyra.togglePlayPause()
         }
     }
@@ -1166,6 +1174,7 @@ Window {
             if (root.fullscreen) {
                 if (root.quickPanelShown && ((root.proPage && root.proPage.overlayContains(p.x, p.y)) || (root.nodePage && root.nodePage.overlayContains(p.x, p.y)))) return
                 root.toggleFullscreen()
+                root.restorePlaybackAfterDoubleTap()
                 return
             }
             if (root.page !== "min" && root.page !== "pro" && root.page !== "node") return
@@ -1174,6 +1183,7 @@ Window {
             if (p.x < videoHost.x || p.y < videoHost.y || p.x > videoHost.x + videoHost.width
                 || p.y > videoHost.y + videoHost.height) return
             root.toggleFullscreen()
+            root.restorePlaybackAfterDoubleTap()
         }
     }
     // The mouse wheel over the picture changes the volume, one 5% step per notch
@@ -1491,6 +1501,17 @@ Window {
         case "compareToggle": veyra.toggleCompare(); break
         case "mosaicToggle": veyra.toggleMosaicHotkey(); break
         }
+    }
+    // Undo whatever this double click did to playback. Deferred, because the two tap
+    // handlers are separate objects and their order is not defined: running after the
+    // event has been delivered is the only way to see the state both of them left.
+    // Only ever flips a running session, so a double click on a finished file cannot
+    // reopen it through setPaused.
+    function restorePlaybackAfterDoubleTap() {
+        Qt.callLater(function() {
+            if (!veyra.running || veyra.isImage) return
+            if (veyra.paused !== pictureTap.pausedBeforeTap) veyra.togglePlayPause()
+        })
     }
     function toggleNpcMode() {
         veyra.gameSubNpcMode = veyra.gameSubNpcMode === 1 ? 0 : 1
