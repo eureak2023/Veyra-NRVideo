@@ -1,5 +1,6 @@
 #include "veyra/ui/ThumbnailProvider.h"
 
+#include <QFileInfo>
 #include <QImage>
 
 #include "veyra/engine/PosterFrame.h"
@@ -17,6 +18,7 @@ extern "C" {
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
+#include <thread>
 #include <vector>
 
 namespace veyra::ui {
@@ -33,11 +35,14 @@ AVPixelFormat softwareFormat(AVCodecContext*, const AVPixelFormat* formats) {
 ThumbnailProvider::ThumbnailProvider() : QQuickImageProvider(QQuickImageProvider::Image) {}
 
 void ThumbnailProvider::setSource(const QString& path) {
+    bool changed = false;
     {
         std::lock_guard lock(mutex_);
+        changed = source_ != path;
         source_ = path;
     }
     keyframes_->reset(path);
+    if (changed) primeKeyframes(path);
 }
 
 void KeyframeIndex::reset(const QString& path) {
@@ -234,13 +239,12 @@ QImage thumbnailFrom(ThumbnailProvider::Reader& r, int64_t milliseconds) {
 }
 } // namespace
 
-void ThumbnailProvider::publishKeyframes(Reader& r) {
-    AVStream* stream = r.format->streams[r.streamIndex];
+namespace {
+// The container's key-frame times, on the engine timeline: engine timestamps
+// subtract the container start (MediaFileSource framePts).
+std::vector<int64_t> keyframeTimes(const AVFormatContext* format, AVStream* stream) {
     const int count = avformat_index_get_entries_count(stream);
-    if (count == r.indexedEntries) return;
-    r.indexedEntries = count;
-    // Engine timestamps subtract the container start (MediaFileSource framePts).
-    const int64_t startUs = r.format->start_time == AV_NOPTS_VALUE ? 0 : r.format->start_time;
+    const int64_t startUs = format->start_time == AV_NOPTS_VALUE ? 0 : format->start_time;
     std::vector<int64_t> keyframes;
     keyframes.reserve(size_t(count));
     for (int i = 0; i < count; ++i) {
@@ -251,8 +255,44 @@ void ThumbnailProvider::publishKeyframes(Reader& r) {
     }
     std::sort(keyframes.begin(), keyframes.end());
     keyframes.erase(std::unique(keyframes.begin(), keyframes.end()), keyframes.end());
+    return keyframes;
+}
+} // namespace
+
+void ThumbnailProvider::publishKeyframes(Reader& r) {
+    AVStream* stream = r.format->streams[r.streamIndex];
+    const int count = avformat_index_get_entries_count(stream);
+    if (count == r.indexedEntries) return;
+    r.indexedEntries = count;
+    std::vector<int64_t> keyframes = keyframeTimes(r.format, stream);
     veyra::log::info("thumb-keyframes", std::format("entries={} keyframes={}", count, keyframes.size()));
     keyframes_->set(r.path, std::move(keyframes));
+}
+
+// The index used to appear only once a thumbnail had been drawn, so a skip could
+// not land on a key frame until the seek bar had been touched: both the held-key
+// snap and "jump to key frame" were there and inert for a whole session of plain
+// skipping. Priming it costs one file open on a worker and decodes nothing.
+void ThumbnailProvider::primeKeyframes(const QString& path) {
+    // A stream would pay for a second connection, and carries no index anyway.
+    if (path.isEmpty() || !QFileInfo::exists(path)) return;
+    std::thread([index = keyframes_, path] {
+        const auto started = std::chrono::steady_clock::now();
+        Reader reader;
+        if (!reader.open(path)) return;
+        AVStream* stream = reader.format->streams[reader.streamIndex];
+        // Matroska defers its Cues, and asking for the entry count is not what
+        // makes it read them - a seek is. It opens holding one entry, not zero,
+        // so this cannot be skipped on "the index is already there": measured on
+        // a 180 s clip, 1 key frame before the seek against the file's own 45.
+        // MP4 carries its sample tables, where the seek costs an I/O seek.
+        av_seek_frame(reader.format, reader.streamIndex, 0, AVSEEK_FLAG_BACKWARD);
+        std::vector<int64_t> keyframes = keyframeTimes(reader.format, stream);
+        veyra::log::info("thumb-keyframes", std::format("primed keyframes={} elapsedMs={:.1f}",
+            keyframes.size(),
+            std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count()));
+        index->set(path, std::move(keyframes));   // dropped if the source moved on
+    }).detach();
 }
 
 QImage ThumbnailProvider::frameAt(const QString& path, int64_t milliseconds) {

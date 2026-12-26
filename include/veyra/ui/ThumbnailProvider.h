@@ -41,6 +41,7 @@ public:
 private:
     QImage frameAt(const QString& path, int64_t milliseconds);
     void publishKeyframes(Reader& reader);
+    void primeKeyframes(const QString& path);
     static QImage coverArt(const QString& path);
     std::mutex mutex_;
     QString source_;
