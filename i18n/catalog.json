@@ -60091,6 +60091,34 @@
    "tr": "Yol kopyalandı"
   },
   {
+   "zh": "跳转到关键帧",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "跳轉到關鍵幀",
+   "en": "Skip to the nearest key frame",
+   "ja": "最も近いキーフレームにジャンプ",
+   "ko": "가장 가까운 키프레임으로 이동",
+   "es": "Saltar al fotograma clave más cercano",
+   "fr": "Sauter à l'image clé la plus proche",
+   "de": "Zum nächsten Keyframe springen",
+   "pt-BR": "Pular para o quadro-chave mais próximo",
+   "ru": "Переходить к ближайшему ключевому кадру",
+   "tr": "En yakın anahtar kareye atla"
+  },
+  {
+   "zh": "跳转后落在最近的关键帧，不再解码中间的画面；大码率高分辨率片源快很多，代价是落点最多差半个 GOP",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "跳轉後落在最近的關鍵幀，不再解碼中間的畫面；大碼率高解析度片源快很多，代價是落點最多差半個 GOP",
+   "en": "A skip lands on the nearest key frame instead of decoding the pictures in between. Much faster on a high-bitrate, high-resolution source; it can land up to half a GOP from where you asked",
+   "ja": "ジャンプ先が最も近いキーフレームになり、途中の画像をデコードしません。高ビットレート・高解像度の素材では大幅に速くなりますが、最大で GOP 半分ずれます",
+   "ko": "건너뛰기할 때 중간 화면을 디코딩하지 않고 가장 가까운 키프레임에 도착합니다. 고비트레이트·고해상도 영상에서 훨씬 빠르며, 대가로 최대 GOP 절반만큼 어긋납니다",
+   "es": "El salto aterriza en el fotograma clave más cercano en vez de decodificar las imágenes intermedias. Mucho más rápido en material de alta tasa y resolución; puede caer hasta medio GOP de donde pidió",
+   "fr": "Le saut atterrit sur l'image clé la plus proche au lieu de décoder les images intermédiaires. Bien plus rapide sur une source à haut débit et haute résolution ; l'arrivée peut s'écarter d'un demi-GOP",
+   "de": "Ein Sprung landet auf dem nächsten Keyframe, statt die Bilder dazwischen zu dekodieren. Auf hochbitratigem, hochauflösendem Material deutlich schneller; er kann bis zu ein halbes GOP danebenliegen",
+   "pt-BR": "O salto chega ao quadro-chave mais próximo em vez de decodificar as imagens intermediárias. Bem mais rápido em material de alta taxa e resolução; pode cair até meio GOP do ponto pedido",
+   "ru": "Переход попадает на ближайший ключевой кадр вместо декодирования промежуточных кадров. Значительно быстрее на высокобитрейтном источнике; может отклониться до половины GOP",
+   "tr": "Atlama, aradaki görüntüleri çözmek yerine en yakın anahtar kareye düşer. Yüksek bit hızlı ve çözünürlüklü kaynakta çok daha hızlıdır; istenen noktadan yarım GOP sapabilir"
+  },
+  {
    "zh": "跳转失败",
    "src": "src/engine/EngineController.cpp",
    "zh-TW": "跳轉失敗",

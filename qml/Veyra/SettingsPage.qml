@@ -460,6 +460,15 @@ VPage {
                             }
                         }
                         VRow {
+                            label: qsTr("跳转到关键帧")
+                            hint: qsTr("跳转后落在最近的关键帧，不再解码中间的画面；大码率高分辨率片源快很多，代价是落点最多差半个 GOP")
+                            VSwitch {
+                                objectName: "set-skip-keyframe"
+                                checked: veyra.preferences.skipToKeyframe === true
+                                onToggled: checked => veyra.setPreference("skipToKeyframe", checked)
+                            }
+                        }
+                        VRow {
                             label: qsTr("跳转间隔")
                             hint: qsTr("左右方向键和播放条的后退 / 前进按钮每次跳转的秒数，立即生效")
                             VSelect {

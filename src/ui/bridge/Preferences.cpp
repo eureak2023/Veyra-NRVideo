@@ -464,7 +464,9 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
                                    // Node canvas: left-drag pan for a keyboard or trackpad with no middle button.
                                    "nodeHandPan", "nrStudioPinned", "recordPsychoAq",
                                    // 设置 → 播放 → 马赛克修复 (source/MosaicRestore.h); local video files only.
-                                   "mosaicRestore"};
+                                   "mosaicRestore",
+                                   // 设置 → 播放 → 跳转到关键帧: a skip lands on the nearest key frame.
+                                   "skipToKeyframe"};
     QVariant stored;
     if (ranges.contains(key)) {
         bool ok = false; const int n = value.toInt(&ok);
