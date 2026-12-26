@@ -157,6 +157,15 @@ back`，只有 18% 的画面被修复，但状态一直写着"已生效"。
 5. `D:/Source_AI/ffplay-fsr1/bin/jasna_sidecar/jasna_sidecar.exe` —— 本机 ffplay-fsr1 的那一份，
    放在最后**探测**，没有就报不可用。它是探测而不是依赖。
 
+启动日志会写出**实际命中的那一条**：
+
+```
+[mosaic-restore] restoration sidecar started; loading models (…\runtime_local\jasna_sidecar\jasna_sidecar.exe)
+```
+
+不写路径时，到底用了四个候选里的哪一个只能靠翻正在运行的进程才知道 —— 而它决定了用哪份
+模型权重和哪个 torch 构建。这是组件目录不是播放过的文件，本分支的"不记录播放历史"不受影响。
+
 边车的 cuDNN 需要被钉住：`cudnn64_9.dll` 的子库是**按裸文件名**惰性 LoadLibrary 的，搜索
 exe 目录、system32、PATH，但**不搜** `torch\lib`（torch 用 AddDllDirectory 注册，裸名加载看不到）。
 PATH 上的任何 CUDA Toolkit 都可能顶替掉边车自带的那一份，然后每一次卷积都以

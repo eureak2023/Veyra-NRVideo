@@ -370,7 +370,12 @@ bool MosaicRestoreSidecar::start() {
     ready_.store(false, std::memory_order_release);
     running_.store(true, std::memory_order_release);
     reader_ = std::thread([this] { readerLoop(); });
-    veyra::log::info("mosaic-restore", "restoration sidecar started; loading models");
+    // The path, because which of the four candidate locations answered is otherwise
+    // only visible by inspecting the running process - and it decides which model
+    // weights and which torch build are in play. A component directory, not a
+    // played file: this fork still records no viewing history.
+    veyra::log::info("mosaic-restore", std::format(
+        "restoration sidecar started; loading models ({})", utf8Of(executable)));
     return true;
 }
 
