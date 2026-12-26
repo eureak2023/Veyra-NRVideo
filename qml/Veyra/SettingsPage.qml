@@ -464,7 +464,8 @@ VPage {
                             hint: qsTr("跳转后落在最近的关键帧，不再解码中间的画面；大码率高分辨率片源快很多，代价是落点最多差半个 GOP")
                             VSwitch {
                                 objectName: "set-skip-keyframe"
-                                checked: veyra.preferences.skipToKeyframe === true
+                                // On unless it was turned off: the preference is absent until touched.
+                                checked: veyra.preferences.skipToKeyframe !== false
                                 onToggled: checked => veyra.setPreference("skipToKeyframe", checked)
                             }
                         }

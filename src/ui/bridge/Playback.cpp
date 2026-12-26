@@ -814,11 +814,12 @@ void QmlPlayerBridge::seekBy(double seconds) {
     // frames decoded before it. The same trick is what makes a single skip cheap on a
     // long GOP - measured on a 4K source, 118 frames between the key frame and the
     // target cost 158 ms against 29 ms for 15 - so "\u8df3\u8f6c\u5230\u5173\u952e\u5e27" offers it for every
-    // skip. Off by default: it lands up to half a GOP away from where you asked.
+    // skip, on by default: it lands up to half a GOP away from where you asked,
+    // and the setting is there for whoever would rather have the exact frame.
     // The index is primed when the file opens (ThumbnailProvider::primeKeyframes);
     // before that it was filled by the first thumbnail, so this was dead until
     // the seek bar had been touched.
-    const bool snapToKeyframe = held || impl_->prefBool("skipToKeyframe", false);
+    const bool snapToKeyframe = held || impl_->prefBool("skipToKeyframe", true);
     const auto& snapLookup = impl_->keyframeNearest ? impl_->keyframeNearest : impl_->keyframeLookup;
     if(snapToKeyframe&&target>0&&snapLookup&&!liveTimeshift().value(QStringLiteral("enabled")).toBool()){
         // Only when it lands near where it was aimed: a key frame further than
