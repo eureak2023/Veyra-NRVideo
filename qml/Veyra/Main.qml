@@ -681,7 +681,9 @@ Window {
         // In fullscreen only the picture is on screen, so another page would change
         // nothing visible: leave fullscreen first, as the pill's menu does. The Pro
         // page is the exception: it opens over the fullscreen picture.
+        // Pressed again, the Pro button closes it.
         onRequestPage: p => {
+            if (p === "pro" && root.closeProPage()) return
             if (root.showProInFullscreen(p)) return
             if (root.keepsFullscreen(p)) { root.goPage(p); return }
             if (root.fullscreen && root.goPageTarget(p) !== root.page) root.toggleFullscreen()
@@ -790,6 +792,17 @@ Window {
         const target = goPageTarget(p)
         if (!fullscreen || (target !== "pro" && target !== "node")) return false
         if (!quickPanel) toggleQuickPanel()
+        return true
+    }
+    // The dock's Pro button pressed again: back to the simple player, or in fullscreen
+    // to the picture alone. Returns false while Pro is not on screen.
+    function closeProPage() {
+        if (page !== "pro" && page !== "node") return false
+        if (fullscreen) {
+            if (!quickPanel) return false
+            if (quickReturnPage !== "") quickReturnPage = "min"   // not back to Settings / Export
+            closeQuickPanel()
+        } else goPage("min")
         return true
     }
     // Settings picked while fullscreen: stay fullscreen and show Settings over the
