@@ -101,14 +101,35 @@ Item {
         radius: height / 2
         antialiasing: true
         color: Theme.dockBg
-        border.width: 1
-        border.color: Theme.dockBorder
+        // The hairline is the `outline` child below, not this Rectangle's own
+        // border. A Rectangle does not paint its fill underneath its border, so a
+        // translucent border.color leaves the pill's outline a 1px window onto
+        // whatever sits behind the dock. That is normally invisible - the picture
+        // is a native child window, and it covers everything outside the dock's
+        // own cut-out - but inside the cut-out the outline is the one place the
+        // page behind still shows through, and it came out as a 1px line of
+        // cropped text under the pill (field report 2026-12-27). Measured from
+        // that capture: two device rows at 175% DPI, the glyphs reading 241 where
+        // they are painted at 243, so the outline passed 82% of what was behind
+        // it. Painting the fill across the whole pill and the hairline over the
+        // top looks the same and leaves nothing to see through.
+        border.width: 0
         // Over the picture on the cinema page: cut out of the video window.
         objectName: "videoCover"
         property real coverRadius: height / 2
         // .dock { transform: translate(-50%,-120%); transition: transform .55s spring }
         Behavior on anchors.topMargin {
             NumberAnimation { duration: Theme.d(550); easing.bezierCurve: Theme.spring }
+        }
+
+        Rectangle {
+            id: outline
+            anchors.fill: parent
+            radius: parent.radius
+            antialiasing: true
+            color: "transparent"
+            border.width: 1
+            border.color: Theme.dockBorder
         }
 
         // Shield underlying controls (e.g. ProPage list/node toggle when the window
