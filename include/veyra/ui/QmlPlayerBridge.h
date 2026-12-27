@@ -1974,6 +1974,9 @@ private:
     // Value edit of one group; a change of the chain's validity notifies everything.
     void emitParameterChanged(void (QmlPlayerBridge::*group)(), bool wasValid);
     void logShortcuts();
+    // Mosaic restoration says where it has got to, in the picture rather than only in
+    // Settings (source/MosaicRestore.h). `previous` is the state of the last tick.
+    void announceMosaicRestore(uint8_t previous, bool newSession);
     // The recording settings both recorders follow, and the replay buffer
     // armed (or not) with them; its state for the interface.
     engine::RecordingSettings recordingOptions() const;

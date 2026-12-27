@@ -547,6 +547,7 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
         if(prevSnap.mosaicRestoreState!=impl_->snapshot.mosaicRestoreState||
            prevSnap.mosaicRestoreModel!=impl_->snapshot.mosaicRestoreModel||
            prevSnap.mosaicRestoreNotice!=impl_->snapshot.mosaicRestoreNotice)emit mosaicRestoreChanged();
+        announceMosaicRestore(prevSnap.mosaicRestoreState,wasSession!=impl_->snapshot.sessionId);
         // Live recording state: skip QVariantMap allocations on idle/unchanged ticks.
         {
             pollVirtualCamera();

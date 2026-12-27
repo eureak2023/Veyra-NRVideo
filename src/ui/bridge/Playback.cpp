@@ -61,6 +61,44 @@ QString QmlPlayerBridge::mosaicRestoreDetail() const {
     }
 }
 bool QmlPlayerBridge::mosaicRestoreAvailable() const { return impl_->engine.mosaicRestoreAvailable(); }
+// The hotkey says "on" the moment it is pressed, but the restorer still has to load
+// its models - measured 7.3 s from the key to the first restored picture on a warm
+// engine cache - and it refuses an HDR or 10-bit source outright. Both of those were
+// visible only in Settings, so in the picture the key looked dead. A field log has
+// exactly that: on at 16:59:42.99, off again at 16:59:46.83, a second press 1.5 s
+// before the models were ready. So every step out of Off now says so as a toast.
+void QmlPlayerBridge::announceMosaicRestore(uint8_t previous, bool newSession) {
+    using S = source::MosaicRestoreState;
+    const auto state = S(impl_->snapshot.mosaicRestoreState);
+    // Another file, or the switch turned off, starts the story over: the next run
+    // through loading deserves the same narration the first one got.
+    if (newSession || state == S::Off) impl_->mosaicProgressTold = false;
+    if (state == S(previous)) return;
+    switch (state) {
+    case S::Unavailable:
+    case S::Failed:
+        // Dead ends, and they can arrive long after the start (a sidecar that dies
+        // mid-file): always said, however far the session had got.
+        impl_->mosaicProgressTold = true;
+        emit notice(mosaicRestoreDetail(), true);
+        return;
+    case S::Starting:
+    case S::Loading:
+    case S::Waiting:
+    case S::Active:
+        // Starting counts, short as it looks: the sidecar does not name its model
+        // until it is a couple of seconds in, and those are the seconds that used to
+        // pass with nothing said at all (measured: Starting to +2 s, Loading to +5 s,
+        // the picture at +7 s). Leaving it out left exactly the silence this fills.
+        if (impl_->mosaicProgressTold) return;
+        if (state == S::Active) impl_->mosaicProgressTold = true;
+        emit notice(mosaicRestoreDetail(), false);
+        return;
+    default:
+        // Off, and Buffering, which comes round at every seek and would be noise.
+        return;
+    }
+}
 bool QmlPlayerBridge::running() const { return impl_->snapshot.running; }
 bool QmlPlayerBridge::paused() const { return impl_->snapshot.transport == engine::TransportState::Paused; }
 bool QmlPlayerBridge::failed() const { return impl_->snapshot.failed; }

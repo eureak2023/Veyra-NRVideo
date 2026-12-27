@@ -879,6 +879,10 @@ struct QmlPlayerBridge::Impl {
     }
     double gpuPublished = -2.0;
     bool gpuOverloadNoticed = false;         // last seen GpuPriorityStatus::overloadCapped
+    // Mosaic restoration has reached the picture once for this file: its progress is
+    // narrated on the way there and then falls silent, because the same states come
+    // round again at every seek.
+    bool mosaicProgressTold = false;
     double rateRatio = -1.0;
     std::deque<double> frameTimes;           // frame interval ms, newest last
     // --- design gap: presentation, compare, aspect ---
