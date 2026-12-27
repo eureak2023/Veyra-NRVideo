@@ -46,14 +46,9 @@ QString QmlPlayerBridge::defaultPageLabel() const {
 }
 
 QString QmlPlayerBridge::initialPage() const {
-    // The saved preference unless a test override was set; "last" reopens the
-    // page the previous session ended on.
-    if (!impl_->initialPageOverride.isEmpty()) return impl_->initialPageOverride;
-    if (defaultPage() == QLatin1String("last")) {
-        const QString last = impl_->prefString("lastPage");
-        return last.isEmpty() ? QStringLiteral("home") : last;
-    }
-    return defaultPage();
+    // Always the simple player page in this build, whatever an older profile saved
+    // as defaultPage; --page overrides it (tests, reopening Settings after a restart).
+    return impl_->initialPageOverride.isEmpty() ? QStringLiteral("min") : impl_->initialPageOverride;
 }
 void QmlPlayerBridge::setInitialPage(const QString& value) {
     impl_->initialPageOverride = value;

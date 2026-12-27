@@ -72,7 +72,7 @@ void QmlPlayerBridge::deletePlayingFile() {
 void QmlPlayerBridge::deleteFiles(const QStringList& files, bool permanent) {
     if (!playInsteadOf(files)) {
         stopPlayback();
-        emit navigate(QStringLiteral("home"));
+        emit navigate(QStringLiteral("min"));
     }
     veyra::log::info("ui-delete", std::format("delete files={} permanent={}", files.size(), permanent));
     QThreadPool::globalInstance()->start([files, trash = !permanent, self = QPointer<QmlPlayerBridge>(this)] {

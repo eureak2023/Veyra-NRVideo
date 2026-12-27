@@ -50324,7 +50324,7 @@
    "zh-TW": "程式啟動時的頁面、視窗與恢復行為。",
    "en": "Page, window and resume behaviour at startup.",
    "ja": "起動時のページ、ウィンドウ、再開の動作。",
-   "ko": "시작 페이지·창 크기·이전 재생 이어보기 설정입니다.",
+   "ko": "시작할 때의 창 크기와 파일 연결 설정입니다.",
    "es": "Pagina, ventana y reanudar el comportamiento al iniciarse.",
    "fr": "Page, fenêtre et comportement de reprise au démarrage.",
    "de": "Seiten-, Fenster- und Lebenslaufverhalten beim Start.",

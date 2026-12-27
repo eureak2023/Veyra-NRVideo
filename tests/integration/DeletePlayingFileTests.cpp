@@ -99,9 +99,9 @@ int main(int argc, char** argv) {
     check(playing("c.mp4"), "same-name b.mp4 is not chosen as the next file");
     check(gone({"b.mkv", "b.mp4", "b.png"}) && QFileInfo(file("b.folder")).isDir(), "both b videos and b.png deleted, folder b.folder stays");
     bridge.deletePlayingFile();
-    check(gone({"c.mp4", "c.txt"}) && page == "home" && !playlist->count(), "last file deleted, playback stops and Home opens");
+    check(gone({"c.mp4", "c.txt"}) && page == "min" && !playlist->count(), "last file deleted, playback stops on the simple page");
     check(QDir(root + "/media").entryList(QDir::Files) == QStringList{"a.ko.srt"}, "only a.ko.srt is left");
-    check(bridge.lastSource().isEmpty(), "Home does not offer to resume the deleted file");
+    check(bridge.lastSource().isEmpty(), "the deleted file is not kept as the last source");
     bridge.deletePlayingFile(); QTest::qWait(300);
     check(QFileInfo::exists(file("a.ko.srt")), "Delete with nothing playing does nothing");
     std::printf("DELETE checks=%d failures=%d\n", checks, failures);

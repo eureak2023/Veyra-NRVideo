@@ -46,7 +46,8 @@ Window {
     property real nodeVideoHeight: 330
     // Every navigation goes through here: "专业" means the node page while the
     // node configuration is active, so the dock never drops into the list UI.
-    function goPageTarget(p) { return p === "pro" && veyra.nodeMode === 1 ? "node" : p }
+    // This build has no Home screen (user request): "home" is the simple player page.
+    function goPageTarget(p) { return p === "home" ? "min" : p === "pro" && veyra.nodeMode === 1 ? "node" : p }
     function goPage(p) { page = goPageTarget(p) }
     property string settingsSection: "look"
     property string pendingProTab: ""
@@ -474,8 +475,10 @@ Window {
         anchors.rightMargin: root.controllerInset
         // In fullscreen the picture covers the page, and the native video window
         // passes the pointer through: a hidden page control must not take a click
-        // meant for the picture.
+        // meant for the picture. With nothing open there is no picture: the simple
+        // page then offers its source menu in fullscreen too.
         visible: !root.fullscreen || root.page === "home" || root.page === "set" || root.quickPanelShown
+            || (root.page === "min" && !veyra.hasSource && !veyra.sourceLoading && !root.pictureHeld)
         // Each page is shown while current or while sinking out; the sinking one
         // takes no input (.page.leave { pointer-events: none }).
         HomePage {
@@ -2150,12 +2153,11 @@ Window {
         if (veyra.gameSubEnabled === true) veyra.gameSubUpdates.automaticCheck()
         instantResize = true
         applyStartupSize()
-        // Open on the configured page: the user's saved preference, or the
-        // override a test passes on the command line.
+        // Open on the simple player page, or the override passed on the command line.
         // Straight to that page, without the page transition: animated, the Home page
         // was drawn first and sank away (~0.4 s) before the start page appeared.
         if (veyra.initialPage.length > 0)
-            root.switchPageInstantly(veyra.initialPage === "pro" && veyra.nodeMode === 1 ? "node" : veyra.initialPage)
+            root.switchPageInstantly(root.goPageTarget(veyra.initialPage))
         instantResize = false
         if (root.test.tab !== undefined) {
             root.pendingProTab = root.test.tab
@@ -2166,8 +2168,8 @@ Window {
         videoHost.syncRect()
         if (root.test.menu !== undefined) testMenuTimer.start()
         if (root.test.fullBar !== undefined) testFullTimer.start()
-        // The startup logo intro is not played in this build (user request): Home is
-        // shown at once. The intro components stay unused below.
+        // The startup logo intro is not played in this build (user request): the
+        // start page is shown at once. The intro components stay unused below.
     }
 
     readonly property bool sourceOpen: veyra.hasSource

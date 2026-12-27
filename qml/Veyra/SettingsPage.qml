@@ -347,6 +347,7 @@ VPage {
                     }
                     VGroup {
                         VRow {
+                            visible: false   // this build always starts on the simple player page
                             label: qsTr("打开时的默认页面")
                             hint: qsTr("首页 = 选择片源的页面（点顶部 Logo 也能回到这里）")
                             VSeg {

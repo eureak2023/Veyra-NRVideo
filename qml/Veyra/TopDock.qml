@@ -201,36 +201,6 @@ Item {
 
             Rectangle { implicitWidth: 1; implicitHeight: 16; color: Theme.tint(0.14) }
 
-            // .dock .logo: 40x30, returns to the empty state.
-            // M3: background .2s, :active scale .9 over .4s --spring.
-            Item {
-                implicitWidth: 40
-                implicitHeight: 30
-                scale: logoTap.pressed ? 0.9 : 1
-                Behavior on scale { NumberAnimation { duration: Theme.d(400); easing.bezierCurve: Theme.spring } }
-                Rectangle {
-                    anchors.fill: parent
-                    radius: height / 2
-                    color: logoHover.hovered ? Theme.dockHover : "transparent"
-                    Behavior on color { ColorAnimation { duration: Theme.d(200) } }
-                }
-                Image {
-                    anchors.centerIn: parent
-                    source: Theme.logoImage
-                    sourceSize.width: 26
-                    fillMode: Image.PreserveAspectFit
-                }
-                HoverHandler { id: logoHover; cursorShape: Qt.PointingHandCursor }
-                TapHandler {
-                    id: logoTap
-                    gesturePolicy: TapHandler.WithinBounds
-                    onTapped: dockRoot.requestPage("home")
-                }
-            }
-
-            // .dock-sep
-            Rectangle { implicitWidth: 1; implicitHeight: 16; color: Theme.tint(0.14) }
-
             // .dock-items with the sliding .dock-ind behind the active button.
             Item {
                 implicitWidth: itemsRow.implicitWidth
