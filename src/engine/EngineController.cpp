@@ -271,6 +271,11 @@ EngineController::~EngineController(){
 void EngineController::dispatch(){
     for(;;){std::function<void()> task;{std::unique_lock lock(mutex_);wake_.wait(lock,[&]{return shutdown_||bool(pending_);});if(shutdown_)break;task=std::move(pending_);pending_={};busy_=true;stop_=false;}
         try{task();}catch(const std::exception&){status(L"任务异常，已停止；请查看诊断",true);}
+        // The file this GPU session was kept for was cancelled before it opened.
+        if(prewarmed_&&prewarmed_->carried){
+            bool waiting;{std::lock_guard lock(mutex_);waiting=bool(pending_);}
+            if(!waiting)prewarmed_.reset();
+        }
         {std::lock_guard lock(mutex_);busy_=false;snapshot_.running=false;snapshot_.hdrOutput=false;if(snapshot_.transport==TransportState::Stopping)snapshot_.transport=TransportState::Empty;}
     }
     prewarmed_.reset();
@@ -1049,11 +1054,13 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
     const bool ordinaryFile=!remoteRequest&&!moonlightRequest&&!xboxRequest&&
         !path.starts_with(L"capture:")&&!path.starts_with(L"capture2:")&&!path.starts_with(L"screen:")&&
         extension!=L".png"&&extension!=L".jpg"&&extension!=L".jpeg";
-    if(!(prewarmEnabled_||corePrewarmEnabled_)||!ordinaryFile)prewarmed_.reset();
+    if(!(prewarmEnabled_||corePrewarmEnabled_||(prewarmed_&&prewarmed_->carried))||!ordinaryFile)prewarmed_.reset();
     // A prewarmed session belongs to the adapter that was preferred when it
     // started; a different compute GPU choice opens a new one.
     if(prewarmed_&&prewarmed_->context.initialized()&&gfx::preferredAdapterLuid()&&prewarmed_->context.adapter().luid!=gfx::preferredAdapterLuid())prewarmed_.reset();
     auto gpu=prewarmed_?std::move(prewarmed_):std::make_unique<PreviewGpuSession>();
+    if(gpu->carried)log::info("engine","device and NGX core carried over from the previous file");
+    gpu->carried=false;
     auto& ctx=gpu->context;auto& ring=gpu->ring;source::MediaFileSource source;
     // A GPU hang is reported before Windows resets the GPU (field logs: 13 s later). DRED can
     // only name the stopped command list after the removal, so teardown checks once more.
@@ -7255,7 +7262,6 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
     }catch(const std::exception& e){
         veyra::log::error("engine",std::format("{} (engine run loop)",e.what()));
         status(L"引擎异常，请查看诊断",true);failed=true;}
-    (void)failed;
 #ifdef VEYRA_ENABLE_REMOTEPLAY
     {std::lock_guard lock(mutex_);
         if(activeRemote_==remote){
@@ -7289,7 +7295,10 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
     veyra::log::info("engine",captureDriver?"teardown: capture detached; driver cleanup requested":"teardown: sources closed");
     capturePreparation.finish(capturePreviewWindow);
     pipeline::LmxxfNrBackend::releaseParked("session-close");
-    (void)coreCache.close();
+    bool nextFile=false;
+    if(ordinaryFile&&!failed&&!gpuFailureAwaitingRemoval){std::lock_guard lock(mutex_);nextFile=bool(pending_)&&!shutdown_;}
+    const bool carried=nextFile&&gpu->carry();
+    if(!carried)(void)coreCache.close();
     if(gpuFailureAwaitingRemoval){
         // Usually the drain above already waited for the reset; allow it a little longer.
         uint32_t removed=0;bool alive=ctx.checkDeviceAlive(removed);
@@ -7297,7 +7306,8 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
         if(!alive)ctx.reportDeviceFailure("live-presentation-failed-at-teardown");
         else veyra::log::warn("gpu-failure","device still not removed at teardown; no DRED report available");
     }
-    gpu->shutdown();
+    if(carried)prewarmed_=std::move(gpu);
+    else gpu->shutdown();
     {std::lock_guard lock(mutex_);snapshot_.running=false;snapshot_.hdrOutput=false;snapshot_.audioEndpointRecovering=false;snapshot_.audioRebuffering=false;
         snapshot_.captureRecovering=false;snapshot_.captureReconnectAttempts=0;snapshot_.captureDriverWaitMs=0;}
     CoUninitialize();

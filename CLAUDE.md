@@ -16,6 +16,8 @@ The app **keeps no viewing history**: no saved positions, last file, recent file
 
 Opening a video file shows the original picture first and initializes the AI effects in the background (NGX init alone takes 2–3 s), reusing the capture-card path (`captureStarting` / `CaptureGraphPreparation`). `fileCanStartRaw` in `EngineController.cpp` decides when; the bridge turns it on with `setRawFileStartEnabled(true)`. `VEYRA_TEST_FILE_RAW_START=0/1` forces it for comparisons; test: `veyra_raw_file_start_tests <video> <2 s video> <log dir>`, run from a stage folder.
 
+When another file is already waiting, the closing file hands its device and NGX core to it (`PreviewGpuSession::carry`, NVIDIA except RTX 30/40 patched FG), so NGX initializes once per run of files; with nothing waiting everything is released. Test and timings: `veyra_file_switch_tests <folder> <log dir>` (the folder contents are listed in its header).
+
 ## Rules come first
 
 `AGENTS.md` is the binding execution rulebook (written in Chinese) and overrides defaults. Read it before any change. The points most often violated:

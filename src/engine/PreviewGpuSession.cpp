@@ -127,6 +127,16 @@ bool PreviewGpuSession::adopt(const EnhancementSettings& settings,const pipeline
     log::info("prewarm","event=miss reason=config-dimensions-color-or-budget");
     graph->shutdown();graph=std::make_unique<pipeline::EnhanceGraph>(context,ring,&core);graphBytes=0;return false;
 }
+bool PreviewGpuSession::carry(){
+    // RTX 30/40 patched FG sessions own process state for one device lifetime.
+    if(!context.initialized()||!context.adapter().isNvidia||
+        ngx::FgCompatibilitySession::requested(context.adapter().vendorId,context.adapter().deviceId)||
+        FAILED(context.device()->GetDeviceRemovedReason())||!ring.initialized()||!ring.drainQueue())return false;
+    graph->shutdown();recent.evict("next-file");
+    graph=std::make_unique<pipeline::EnhanceGraph>(context,ring,&core);
+    prepared.reset();graphBytes=0;carried=true;
+    return true;
+}
 void PreviewGpuSession::shutdown(){
     if(ring.initialized())ring.drainQueue();
     if(graph){graph->shutdown();graph.reset();}recent.evict("device-close");

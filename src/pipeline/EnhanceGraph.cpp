@@ -2603,7 +2603,7 @@ bool EnhanceGraph::initNgxFeatures(const std::atomic<bool>* rdna3StartupCancel)
     // A cold NGX initialization can outlast several UI requests. Finish
     // this graph once it starts, so a change of runtime or FG key cannot
     // discard that work and immediately pay for another cold graph.
-    supersededCheck_={};
+    if(!supersededPastColdCore_)supersededCheck_={};
     coreCreatedHere=true;
     coreHost_ = std::make_shared<ngx::NgxCoreHost>();
     if(fgCompatibility_&&!fgCompatibility_->beginInitialization())return false;

@@ -15,6 +15,7 @@ struct PreviewGpuSession {
     std::unique_ptr<pipeline::EnhanceGraph> graph=std::make_unique<pipeline::EnhanceGraph>(context,ring,&core);
     uint64_t graphBytes=0;
     std::optional<RecentGraphCache::Key> prepared;
+    bool carried=false;   // handed from one file to the next, see carry()
     ~PreviewGpuSession();
     bool initialize(unsigned slots=16);
     static bool computeAllowed(const gfx::AdapterInfo&,const pipeline::EnhanceGraphDesc&);
@@ -24,6 +25,9 @@ struct PreviewGpuSession {
     bool prepare(EnhancementSettings,unsigned width,unsigned height);
     bool prepareCore(EnhancementSettings,unsigned width,unsigned height);   // R5: NGX core only
     bool adopt(const EnhancementSettings&,const pipeline::EnhanceGraphDesc&);
+    // End of a file while another one waits to open: drop everything that belongs to
+    // the file, keep the device and its NGX core (creating that core takes about 2 s).
+    bool carry();
     void shutdown();
 };
 }

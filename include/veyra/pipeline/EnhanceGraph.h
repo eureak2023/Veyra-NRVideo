@@ -699,7 +699,10 @@ public:
     // (optical flow, frame generation, NGX core, each NR/SR feature) whether a newer
     // request replaced it. Then initialize() returns false with supersededAbort() set,
     // no backend marked as failed, and an NGX core it created kept for the next build.
-    void setSupersededCheck(std::function<bool()> check){supersededCheck_=std::move(check);}
+    // A cold NGX core normally ends the asking: that graph is finished. pastColdCore keeps
+    // asking after it, for a graph nobody can use any more (its file was closed).
+    void setSupersededCheck(std::function<bool()> check,bool pastColdCore=false){
+        supersededCheck_=std::move(check);supersededPastColdCore_=pastColdCore;}
     bool supersededAbort()const{return supersededAbort_;}
     // Startup preparation can use a separate allocator/fence ring on the same
     // queue. Transfer only a prepared graph whose private ring has drained.
@@ -818,6 +821,7 @@ public:
 private:
     std::function<bool()> supersededCheck_;
     bool supersededAbort_=false;
+    bool supersededPastColdCore_=false;
     bool supersededAt(const char* stage);
 public:
     struct Metrics {

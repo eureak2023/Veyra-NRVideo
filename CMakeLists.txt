@@ -1545,6 +1545,10 @@ include_directories(${FFMPEG_INCLUDE_DIRS})
   target_compile_features(veyra_raw_file_start_tests PRIVATE cxx_std_20)
   target_compile_options(veyra_raw_file_start_tests PRIVATE /utf-8)
   target_link_libraries(veyra_raw_file_start_tests PRIVATE veyra_engine)
+  add_executable(veyra_file_switch_tests tests/integration/FileSwitchTests.cpp)
+  target_compile_features(veyra_file_switch_tests PRIVATE cxx_std_20)
+  target_compile_options(veyra_file_switch_tests PRIVATE /utf-8)
+  target_link_libraries(veyra_file_switch_tests PRIVATE veyra_engine dxgi)
   # Mosaic restoration through a real session: the engine's own seek path, the live
   # toggle and sharing the GPU with NR. Needs the sidecar bundle and an NVIDIA GPU;
   # it skips when the bundle is absent, so a source build can still run it.
@@ -2585,7 +2589,7 @@ endif()
 # processes overflow the stack at start-up (0xC00000FD) before testing anything.
 foreach(engine_test veyra_audio_track_output_tests veyra_capture_latency_tests veyra_fg_admission_tests
         veyra_fg_settings_tests veyra_fg_sustained_tests veyra_file_safety_tests veyra_network_buffer_tests
-        veyra_network_interlace_tests veyra_nr_runtime_switch_tests veyra_player_tracks_tests veyra_raw_file_start_tests
+        veyra_network_interlace_tests veyra_nr_runtime_switch_tests veyra_player_tracks_tests veyra_raw_file_start_tests veyra_file_switch_tests
         veyra_playlist_window_tests veyra_presentation_pacing_tests veyra_scheduling_chain_tests
         veyra_screen_capture_tests veyra_screenshot_combination_tests)
   if(TARGET ${engine_test})

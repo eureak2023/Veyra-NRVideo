@@ -76,7 +76,10 @@ bool CaptureGraphPreparation::start(gfx::D3D12DeviceContext& ctx,const gfx::Comm
                 if(SUCCEEDED(hr))r->event=CreateEventW(nullptr,FALSE,FALSE,nullptr);
                 if(r->event&&r->ring.initialize(ctx.device(),queue,r->fence.Get(),r->event,slots,status)){
                     r->graph=std::make_unique<pipeline::EnhanceGraph>(ctx,r->ring,&core);
-                    if(cancelled()||!r->graph->initialize(desc,&cancelled_))r->failure=r->graph->failedBackend();
+                    r->graph->setSupersededCheck(cancelled,true);
+                    const bool initialized=!cancelled()&&r->graph->initialize(desc,&cancelled_);
+                    r->graph->setSupersededCheck({});   // the graph outlives this worker
+                    if(!initialized)r->failure=r->graph->failedBackend();
                     else if(r->graph->fsrSrRequested()&&!r->graph->fsrSrEnabled())r->failure=FailedBackend::Sr;
                     else if(r->graph->fsrEnabled()&&!r->graph->fsrActive())r->failure=FailedBackend::Fg;
                     else if(!cancelled()&&r->graph->createViews()){
