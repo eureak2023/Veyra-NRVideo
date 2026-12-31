@@ -79,7 +79,7 @@ void QmlPlayerBridge::tickSubtitles() {
     bool changed = false;
     const auto& n = i.snapshot.network;
     // The URL may have no extension. Wait for the playback demuxer to identify the stream.
-    if (i.subMedia.empty() && i.liveKind == QLatin1String("url") &&
+    if (i.subMedia.empty() && i.liveKind == QLatin1String("url") && i.onlineSourcePageUrl.isEmpty() &&
         i.openingSessionId != 0 && i.snapshot.sessionId == i.openingSessionId &&
         !i.snapshot.failed && n.httpMatroskaSubtitles && n.state != media::NetworkStats::State::Failed) {
         requestSubtitleScan(i.sourceLabel, i.subSidecarHint);
@@ -156,6 +156,10 @@ void QmlPlayerBridge::tickSubtitles() {
                 veyra::log::info("subtitle",std::format("external loaded tracks={} file=*.{}",added,QFileInfo(file).suffix().toStdString()));
             }
             changed=true;
+            if (!i.onlinePendingSubFiles.isEmpty()) {
+                const QString nextSub = i.onlinePendingSubFiles.takeFirst();
+                loadSubtitleFile(nextSub);
+            }
         }
     }
     if (i.subAlignReady.exchange(false) && i.subAlignGeneration == i.subGeneration &&

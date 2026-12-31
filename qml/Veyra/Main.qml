@@ -95,7 +95,7 @@ Window {
     // The floating playback bar now sits inside the picture's bottom edge in 极简 mode,
     // matching fullscreen with zero overhang below the window.
     readonly property rect screenArea: veyra.screenAvailableAt(root.x + root.width / 2, root.y + 20)
-    readonly property real maxPictureHeight: Math.max(200, root.screenArea.height - 16)
+    readonly property real maxPictureHeight: Math.max(200, root.screenArea.height)
     readonly property real pictureHeight: Math.min(Math.round(width / filmAspect), maxPictureHeight)
     // The same height for a given width. Window geometry code uses this instead of
     // pictureHeight: inside onWidthChanged (and right after `width = w`) the binding
@@ -125,7 +125,7 @@ Window {
     function keepPillOnScreen() {
         const a = root.screenArea
         const bottom = a.y + a.height
-        if (y + pictureHeight + 8 > bottom) y = Math.max(a.y, bottom - pictureHeight - 8)
+        if (y + pictureHeight > bottom) y = Math.max(a.y, bottom - pictureHeight)
     }
     // .vy.cine transition: height .7s var(--spring-soft)
     Behavior on height {
@@ -479,6 +479,7 @@ Window {
         // page then offers its source menu in fullscreen too.
         visible: !root.fullscreen || root.page === "home" || root.page === "set" || root.quickPanelShown
             || (root.page === "min" && !veyra.hasSource && !veyra.sourceLoading && !root.pictureHeld)
+        enabled: !dialogs.anyModalOpen || root.onboardingActive
         // Each page is shown while current or while sinking out; the sinking one
         // takes no input (.page.leave { pointer-events: none }).
         HomePage {
@@ -667,6 +668,7 @@ Window {
     // The dock floats above every page and retracts on its own.
     TopDock {
         id: dock
+        enabled: !dialogs.anyModalOpen && !root.onboardingActive
         width: root.videoAreaWidth
         controllerPanelAvailable: root.controllerEntryAvailable
         controllerPanelOpen: controllerPanel.opened
@@ -864,7 +866,9 @@ Window {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: 16
-        width: Math.min(330, Math.max(180, parent.width - 424))
+        // Clear of a docked controller panel (its own window over the right edge).
+        anchors.rightMargin: 16 + root.controllerInset
+        width: Math.min(330, Math.max(180, root.videoAreaWidth - 424))
         maximumHeight: Math.max(120, root.height - (root.page === "node" ? Math.min(root.height * 0.6, 460) : 90))
         visible: root.quickPanelShown && veyra.hasSource
         onCloseRequested: root.closeQuickPanel()
@@ -1435,13 +1439,19 @@ Window {
     // D3D12 picture and the optional subtitle / GameSub recording overlays.
     Loader {
         id: recordingIndicator
-        active: root.visible && root.fullscreen && veyra.recording
+        active: root.visible && root.fullscreen && veyra.recording && veyra.preferences.recordingTimerVisible !== false
         sourceComponent: RecordingIndicator {
             owner: root
             paused: veyra.recordingState.paused === true
             elapsed: veyra.formatTime(Math.floor(veyra.recordingState.seconds || 0)).padStart(5, "0")
             interactive: !root.fullLocked && !root.ps5InputLocked && !veyra.moonlightCaptured && dialogs.dialog === ""
+            offset: Qt.point(Number(veyra.preferences.recordingTimerOffsetX || 0),
+                             Number(veyra.preferences.recordingTimerOffsetY || 0))
             onPauseRequested: pause => veyra.setRecordingPaused(pause)
+            onOffsetCommitted: (dx, dy) => {
+                veyra.setPreference("recordingTimerOffsetX", dx)
+                veyra.setPreference("recordingTimerOffsetY", dy)
+            }
             Component.onCompleted: {
                 veyra.excludeRecordingIndicator(this)
                 show()
@@ -1739,7 +1749,7 @@ Window {
         id: updateBanner
         z: 35
         anchors.top: parent.top
-        anchors.topMargin: 12
+        anchors.topMargin: 14 + root.topChromeInset
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.min(500, root.width - 32)
         onOpenRequested: {
@@ -1764,7 +1774,7 @@ Window {
         property bool on: false
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: 12
+        anchors.topMargin: 14 + root.topChromeInset
         // Over the picture: cut out of the video window.
         objectName: "videoCover"
         property real coverRadius: 9
@@ -1973,6 +1983,12 @@ Window {
         }
         function onNavigate(p) {
             onboarding.close()
+            if (p === "settings-online") {
+                root.settingsSection = "online"
+                if (root.settingsPage) root.settingsPage.section = "online"
+                root.goPage("set")
+                return
+            }
             // A dialog key opens the dialog; anything else is a page.
             if (p === "network" || p === "capture" || p === "ps5" || p === "moonlight" || p === "xbox" || p === "screen"
                 || p === "subtitle" || p === "translation" || p === "audio" || p === "save" || p === "manage") {

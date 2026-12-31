@@ -12,6 +12,9 @@
 #include "veyra/gfx/NvidiaVrr.h"
 #include "veyra/pipeline/AmdNrProvider.h"
 #include "veyra/media/NetworkInput.h"
+#include "veyra/media/OnlineStream.h"
+#include "veyra/media/BilibiliStream.h"
+#include "veyra/ui/DanmakuOverlay.h"
 #include "veyra/media/FormatBadgeWindow.h"
 #include "veyra/ngx/DlssgLite.h"
 #include "veyra/RuntimePaths.h"
@@ -43,6 +46,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QPointer>
+#include <QProcess>
 #include <QFileInfo>
 #include <QDesktopServices>
 #include <QStandardPaths>
@@ -414,6 +418,46 @@ struct QmlPlayerBridge::Impl {
     QPointer<QNetworkReply> m3uReply;
     uint64_t m3uFetchGen = 0;
     bool m3uBusy = false;
+    // --- online streaming (Bilibili / YouTube / Twitch) ---
+    std::unique_ptr<media::BilibiliClient> biliClient;
+    std::unique_ptr<media::TwitchChatClient> twitchChat;
+    media::OnlineAuthState onlineAuth;
+    QString biliQrState, biliQrImage, biliQrMessage;
+    bool onlineResolving = false;
+    QString onlineResolveStatus;
+    uint64_t onlineResolveGen = 0;
+    media::OnlineStreamResult onlineActiveStream;
+    QString onlineSourcePageUrl;
+    QString lastOnlineAttemptUrl;
+    QString lastOnlinePlatformLabel;
+    QString lastOnlineError;
+    bool onlineFailed = false;
+    uint64_t onlinePlaybackSession = 0;
+    QStringList onlinePendingSubFiles;
+    DanmakuScheduler danmakuScheduler;
+    DanmakuOverlayRenderer danmakuRenderer;
+    QElapsedTimer danmakuClock;
+    int64_t danmakuLastPublishMs = -1;
+    bool danmakuPublished = false;
+    QProcess* ytDlpProcess = nullptr;
+    HANDLE ytDlpJob = nullptr;
+    QProcess* streamlinkProbeProcess = nullptr;
+    HANDLE streamlinkProbeJob = nullptr;
+    QProcess* streamlinkRelayProcess = nullptr;
+    HANDLE streamlinkRelayJob = nullptr;
+    QTimer* streamlinkReadyTimer = nullptr;
+    quint16 streamlinkRelayPort = 0;
+    QNetworkAccessManager* onlineSubNam = nullptr;
+    QNetworkAccessManager* onlineToolNam = nullptr;
+    QPointer<QNetworkReply> onlineToolReply;
+    QProcess* onlineToolExtract = nullptr;
+    HANDLE onlineToolExtractJob = nullptr;
+    bool onlineToolsBusy = false;
+    bool onlineToolsCancel = false;
+    int onlineToolsPercent = 0;
+    QString onlineToolsStatus;
+    uint64_t onlineToolsGen = 0;
+    QVariantMap onlineToolsCache;
     // --- subtitles (ported from the Win32 shell, same semantics) ---
     std::unique_ptr<engine::SubtitleLoader> subLoader;
     // Embedded-subtitle scan of a file on a server (#48): reads only while playback has its own
@@ -748,7 +792,7 @@ struct QmlPlayerBridge::Impl {
     bool lastRecActive = false, lastRecPaused = false, lastRecFailed = false, lastRecFinishing = false, lastRecAudio = false, lastRecMic = false;
     uint64_t lastRecFrames = 0, lastRecDropped = 0, lastRecSaved = 0;
     int lastRecFiles = 0, lastRecQuarterSec = -1;
-    std::wstring lastRecPath, lastRecError, lastRecNote, lastRecEncoder;
+    std::wstring lastRecPath, lastRecSavedPath, lastRecError, lastRecNote, lastRecEncoder;
     bool hasLastVirtualCam = false;
     bool lastVcActive = false, lastVcInstalled = false, lastVcFailed = false, lastVcSysInstalled = false, lastVcInstalling = false, lastVcOutdated = false;
     uint32_t lastVcW = 0, lastVcH = 0, lastVcFpsLim = 0, lastVcProcW = 0, lastVcProcH = 0;
@@ -761,6 +805,8 @@ struct QmlPlayerBridge::Impl {
     uint64_t lastRpSaved = 0;
     std::wstring lastRpErr, lastRpPath, lastRpEnc, lastRpMicErr;
     std::atomic<bool> overlayScanRunning{false};
+    std::shared_ptr<std::atomic<uint64_t>> vrrDrsSyncGen = std::make_shared<std::atomic<uint64_t>>(0);
+    bool nvidiaDrsRestartPending = false;
     QString runStatus, runLevel, runDetail, runAction, runHint;
     QStringList runOptions;
     double effectiveOutputFps=-1;
@@ -779,6 +825,7 @@ struct QmlPlayerBridge::Impl {
     uint64_t displayRecheckGeneration=0;
     std::chrono::steady_clock::time_point displayRecheckSince{};
     bool autoHdrManaged=false,autoHdrLastSignal=false;
+    bool pendingDisplaySrTarget=false;
     HMONITOR autoHdrMonitor=nullptr;
     std::optional<bool> autoHdrSavedState,autoHdrPendingWant;
     std::chrono::steady_clock::time_point autoHdrPendingSince{},autoHdrCooldownUntil{};
@@ -917,7 +964,9 @@ struct QmlPlayerBridge::Impl {
         prefs = doc.object().toVariantMap();
         // Viewing history of older builds; this one neither keeps nor uses it.
         bool history = prefs.remove(QStringLiteral("positions")) > 0;
-        if (prefs.value(QStringLiteral("lastSource")).toMap().value(QStringLiteral("kind")).toString() == QLatin1String("file"))
+        const auto lastKind = prefs.value(QStringLiteral("lastSource")).toMap()
+                                  .value(QStringLiteral("kind")).toString();
+        if (lastKind == QLatin1String("file") || lastKind == QLatin1String("network"))
             history |= prefs.remove(QStringLiteral("lastSource")) > 0;
         for (const char* key : {"rememberPosition", "autoResume", "startFullscreen"}) prefs.remove(QLatin1String(key));
         file.close();   // Windows does not replace a file that is open
