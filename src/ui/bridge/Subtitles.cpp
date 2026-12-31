@@ -4,6 +4,7 @@
 #include "../GameSubController.h"
 #include "../GameSubPaths.h"
 #include "../GameSubSubtitlePolicy.h"
+#include "../SubtitleTrackPolicy.h"
 #include <QColor>
 #include <QCoreApplication>
 #include <QDir>
@@ -29,6 +30,13 @@ bool subtitleIsChinese(const engine::SubtitleTrack& t) {
     const auto has = [](const std::wstring& s, const wchar_t* k) { return s.find(k) != std::wstring::npos; };
     return has(t.language, L"chi") || has(t.language, L"zho") || has(t.language, L"zh") || has(t.name, L"中") ||
            has(t.name, L"简") || has(t.name, L"繁");
+}
+// The track list as SubtitleTrackPolicy.h sees it.
+std::vector<SubtitleTrackFacts> subtitleFacts(const std::vector<engine::SubtitleTrack>& tracks) {
+    std::vector<SubtitleTrackFacts> facts;
+    facts.reserve(tracks.size());
+    for (const auto& track : tracks) facts.push_back({track.usable(), track.embedded, subtitleIsChinese(track)});
+    return facts;
 }
 } // namespace
 void ensureGdiplus() {
@@ -105,23 +113,14 @@ void QmlPlayerBridge::tickSubtitles() {
             i.subLoaded = count;
             if(result->complete&&(i.subStatus==tr("正在读取字幕")||i.subStatus==tr("字幕将在视频缓冲好后读取")))i.subStatus.clear();
             // External subtitle files (next to the video, same name) win over the tracks
-            // embedded in the container; among embedded tracks a Chinese one still comes
-            // first. A track the user picked stays picked.
-            int firstUsable = -1, firstChinese = -1, firstExternal = -1;
-            for (size_t k = 0; k < i.subTracks.size(); ++k) {
-                if (!i.subTracks[k].usable()) continue;
-                if (firstUsable < 0) firstUsable = int(k);
-                if (firstExternal < 0 && !i.subTracks[k].embedded) firstExternal = int(k);
-                if (firstChinese < 0 && subtitleIsChinese(i.subTracks[k])) firstChinese = int(k);
-            }
-            if (!i.subPrimaryChosen)
-                i.subPrimary = firstExternal >= 0 ? firstExternal : firstChinese >= 0 ? firstChinese : firstUsable;
-            if (!i.subSecondaryChosen && i.prefBool("subtitleSecondLanguage", false)) {
-                int candidate = -1;
-                for (size_t k = 0; k < i.subTracks.size(); ++k)
-                    if (i.subTracks[k].usable() && int(k) != i.subPrimary) { candidate = int(k); break; }
-                i.subSecondary = candidate;
-            }
+            // embedded in the container, and nothing embedded is shown beside one; among
+            // embedded tracks a Chinese one still comes first. See SubtitleTrackPolicy.h.
+            // A track the user picked stays picked.
+            const auto facts = subtitleFacts(i.subTracks);
+            if (!i.subPrimaryChosen) i.subPrimary = primarySubtitleTrack(facts);
+            if (!i.subSecondaryChosen)
+                i.subSecondary = i.prefBool("subtitleSecondLanguage", false)
+                               ? secondSubtitleTrack(facts, i.subPrimary) : -1;
             if (result->complete)
                 for (const auto& t : i.subTracks)
                     veyra::log::info("subtitle", std::format("track name={} codec={} embedded={} cues={} usable={}",
@@ -149,6 +148,10 @@ void QmlPlayerBridge::tickSubtitles() {
                 if(i.subSecondary>=0)i.subSecondary+=added;
                 if(i.subAlignTrack>=0)i.subAlignTrack+=added;
                 i.subPrimary=first;i.subPrimaryChosen=true;
+                // The file just loaded takes the primary line, so a container track on the
+                // second line goes with it - an external file is shown on its own
+                // (SubtitleTrackPolicy.h). Another external file may stay.
+                if(i.subSecondary>=0&&(size_t(i.subSecondary)>=i.subTracks.size()||i.subTracks[size_t(i.subSecondary)].embedded))i.subSecondary=-1;
                 i.subStatus=tr("已加载外部字幕：%1").arg(file);
                 veyra::log::info("subtitle",std::format("external loaded tracks={} file=*.{}",added,QFileInfo(file).suffix().toStdString()));
             }
